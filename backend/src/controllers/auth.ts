@@ -1,0 +1,134 @@
+import type { Request, Response } from "express";
+import { verify } from "argon2";
+import { User } from "../models/User.js";
+import { cookieName, cookieOptions } from "../config/session.js";
+import { ApiError } from "../middleware/errors.js";
+import { register } from "../services/register.js";
+
+function readBody(body: unknown, allowed: readonly string[]) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).some((key) => !allowed.includes(key))
+  ) {
+    throw new ApiError(
+      400,
+      "VALIDATION_ERROR",
+      "Send only the expected account fields.",
+    );
+  }
+  return body as Record<string, unknown>;
+}
+
+export async function loginAccount(req: Request, res: Response) {
+  const { email, password } = readBody(req.body, ["email", "password"]);
+  if (
+    typeof email !== "string" ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    typeof password !== "string" ||
+    !password ||
+    password.length > 128
+  ) {
+    throw new ApiError(
+      400,
+      "VALIDATION_ERROR",
+      "Enter a valid email and password.",
+    );
+  }
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+    "+passwordHash",
+  );
+  if (
+    !user ||
+    typeof user.passwordHash !== "string" ||
+    !(await verify(user.passwordHash, password))
+  ) {
+    throw new ApiError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Email or password is incorrect.",
+    );
+  }
+  await new Promise<void>((resolve, reject) =>
+    req.session.regenerate((error) => (error ? reject(error) : resolve())),
+  );
+  req.session.userId = user._id.toString();
+  await new Promise<void>((resolve, reject) =>
+    req.session.save((error) => (error ? reject(error) : resolve())),
+  );
+  res.json({ success: true, data: { authenticated: true } });
+}
+
+export async function currentAccount(req: Request, res: Response) {
+  const user = await User.findById(req.session.userId);
+  if (!user) throw new ApiError(401, "UNAUTHENTICATED", "Sign in to continue.");
+  res.json({
+    success: true,
+    data: {
+      user: {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt.toISOString(),
+      },
+    },
+  });
+}
+
+export async function logoutAccount(req: Request, res: Response) {
+  await new Promise<void>((resolve, reject) =>
+    req.session.destroy((error) => (error ? reject(error) : resolve())),
+  );
+  res
+    .clearCookie(cookieName, cookieOptions)
+    .json({ success: true, data: { authenticated: false } });
+}
+
+export async function registerAccount(request: Request, response: Response) {
+  const { name, email, password, confirmPassword } = readBody(request.body, [
+    "name",
+    "email",
+    "password",
+    "confirmPassword",
+  ]);
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+    throw new ApiError(
+      400,
+      "VALIDATION_ERROR",
+      "Enter a name of 1–100 characters.",
+    );
+  }
+  if (
+    typeof email !== "string" ||
+    email.trim().length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  ) {
+    throw new ApiError(400, "VALIDATION_ERROR", "Enter a valid email address.");
+  }
+  if (
+    typeof password !== "string" ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
+    throw new ApiError(
+      400,
+      "VALIDATION_ERROR",
+      "Use a password of 12–128 characters.",
+    );
+  }
+  if (confirmPassword !== password) {
+    throw new ApiError(400, "VALIDATION_ERROR", "Passwords do not match.");
+  }
+
+  const user = await register({
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  response
+    .set("Cache-Control", "no-store")
+    .status(201)
+    .json({ success: true, data: { user } });
+}

@@ -1,0 +1,176 @@
+"use client";
+
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import { useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
+import { authError, registerAccount } from "@/services/auth";
+import { useAuth } from "@/context/AuthContext";
+
+function PasswordField({
+  name,
+  label,
+  isNew,
+  error,
+}: {
+  name: string;
+  label: string;
+  isNew: boolean;
+  error?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <TextField
+      id={name}
+      name={name}
+      label={label}
+      type={visible ? "text" : "password"}
+      autoComplete={isNew ? "new-password" : "current-password"}
+      required
+      error={Boolean(error)}
+      helperText={
+        error ??
+        (isNew && name === "password"
+          ? "Use at least 12 characters."
+          : undefined)
+      }
+      slotProps={{
+        input: {
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                type="button"
+                edge="end"
+                aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <VisibilityOff /> : <Visibility />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  );
+}
+
+type Field = "name" | "email" | "password" | "confirmPassword";
+
+export function AuthForm({ mode }: { mode: "signup" | "login" }) {
+  const signup = mode === "signup";
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState("");
+  const router = useRouter();
+  const { signIn } = useAuth();
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setFailure("");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const nextErrors: Partial<Record<Field, string>> = {};
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    const confirmation = String(data.get("confirmPassword") ?? "");
+
+    if (signup && (!name || name.length > 100))
+      nextErrors.name = "Enter a name of 1–100 characters.";
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      nextErrors.email = "Enter a valid email address.";
+    if (!password) nextErrors.password = "Enter your password.";
+    else if (signup && (password.length < 12 || password.length > 128))
+      nextErrors.password = "Use a password of 12–128 characters.";
+    if (signup && !confirmation)
+      nextErrors.confirmPassword = "Confirm your password.";
+    else if (signup && confirmation !== password)
+      nextErrors.confirmPassword = "Passwords do not match.";
+
+    const firstError = Object.keys(nextErrors)[0];
+    setErrors(nextErrors);
+    if (firstError) {
+      const input = form.elements.namedItem(firstError);
+      if (input instanceof HTMLInputElement) input.focus();
+      return;
+    }
+    setPending(true);
+    try {
+      if (signup)
+        await registerAccount({
+          name,
+          email,
+          password,
+          confirmPassword: confirmation,
+        });
+      else await signIn(email, password);
+      form.reset();
+      router.replace(signup ? "/login?registered=1" : "/dashboard");
+    } catch (error) {
+      setFailure(authError(error));
+      setPending(false);
+    }
+  }
+
+  return (
+    <Stack
+      component="form"
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+      onChange={() => {
+        setFailure("");
+      }}
+      aria-busy={pending}
+      spacing={2.5}
+    >
+      {signup && (
+        <TextField
+          id="name"
+          name="name"
+          label="Full name"
+          autoComplete="name"
+          required
+          error={Boolean(errors.name)}
+          helperText={errors.name}
+        />
+      )}
+      <TextField
+        id="email"
+        name="email"
+        label="Email address"
+        type="email"
+        autoComplete="email"
+        required
+        error={Boolean(errors.email)}
+        helperText={errors.email}
+      />
+      <PasswordField
+        name="password"
+        label="Password"
+        isNew={signup}
+        error={errors.password}
+      />
+      {signup && (
+        <PasswordField
+          name="confirmPassword"
+          label="Confirm password"
+          isNew
+          error={errors.confirmPassword}
+        />
+      )}
+      {failure && <Alert severity="error">{failure}</Alert>}
+      <Button type="submit" variant="contained" size="large" loading={pending}>
+        {signup ? "Sign Up" : "Sign In"}
+      </Button>
+    </Stack>
+  );
+}

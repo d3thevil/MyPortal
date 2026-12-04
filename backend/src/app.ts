@@ -1,0 +1,26 @@
+import express, { type RequestHandler } from "express";
+import helmet from "helmet";
+import { handleError, notFound } from "./middleware/errors.js";
+import { healthRouter } from "./routes/health.js";
+import { createAuthRouter } from "./routes/auth.js";
+
+export function createApp(sessions: RequestHandler, origin: string) {
+  const app = express();
+  app.disable("x-powered-by");
+  const production = process.env.NODE_ENV === "production";
+  if (production) app.set("trust proxy", 1);
+  app.use(
+    helmet({
+      strictTransportSecurity: production,
+      contentSecurityPolicy: {
+        directives: { upgradeInsecureRequests: production ? [] : null },
+      },
+    }),
+  );
+
+  app.use("/api", healthRouter);
+  app.use("/api/auth", createAuthRouter(sessions, origin));
+  app.use(notFound);
+  app.use(handleError);
+  return app;
+}
