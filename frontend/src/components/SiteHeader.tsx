@@ -33,7 +33,7 @@ export function SiteHeader() {
             component={Link}
             href="/"
             startIcon={<DashboardOutlined />}
-            sx={{ fontSize: "1.15rem" }}
+            sx={{ fontSize: "1.15rem", fontWeight: 800, px: 1 }}
           >
             MyPortal
           </Button>
@@ -43,9 +43,6 @@ export function SiteHeader() {
             direction="row"
             spacing={0.5}
           >
-            <Button component={Link} href="/" color="inherit">
-              Home
-            </Button>
             {state.status === "authenticated" ? (
               <Button component={Link} href="/dashboard" variant="contained">
                 Dashboard

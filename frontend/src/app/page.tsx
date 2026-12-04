@@ -15,19 +15,28 @@ export default function HomePage() {
         <Card
           component="section"
           aria-labelledby="welcome-heading"
-          sx={{ p: { xs: 3, sm: 6, md: 8 } }}
+          sx={{
+            p: { xs: 4, sm: 7, md: 9 },
+            borderRadius: 4,
+            color: "white",
+            background:
+              "radial-gradient(ellipse at top right, #6547b0, transparent 70%), #241841",
+          }}
         >
           <Stack spacing={2.5} sx={{ alignItems: "flex-start" }}>
-            <DashboardOutlined color="primary" fontSize="large" />
+            <DashboardOutlined fontSize="large" />
+            <Typography variant="overline" sx={{ letterSpacing: ".16em" }}>
+              Your account hub
+            </Typography>
             <Typography id="welcome-heading" component="h1" variant="h1">
-              Welcome to MyPortal
+              Your profile, all in one place.
             </Typography>
             <Typography
-              color="text.secondary"
+              color="#e6dcff"
               sx={{ maxWidth: "48ch", fontSize: "1.125rem" }}
             >
-              A simple account portal with one place to view your profile and
-              account details.
+              Sign in to view your profile, email address, and account details
+              in your personal dashboard.
             </Typography>
             <Button
               component={Link}
@@ -35,11 +44,56 @@ export default function HomePage() {
               variant="contained"
               size="large"
               endIcon={<ArrowForward />}
+              sx={{
+                bgcolor: "white",
+                color: "#322157",
+                "&:hover": { bgcolor: "#eee9ff" },
+              }}
             >
               Get Started
             </Button>
           </Stack>
         </Card>
+        <Box
+          component="section"
+          aria-label="Portal features"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+            gap: 2,
+            mt: 3,
+          }}
+        >
+          {[
+            [
+              "01",
+              "Create an account",
+              "Set up your profile with your name and email.",
+            ],
+            [
+              "02",
+              "Open your dashboard",
+              "See your profile details and when you joined.",
+            ],
+            [
+              "03",
+              "Stay signed in",
+              "Refresh without signing in again, or sign out when you’re done.",
+            ],
+          ].map(([number, title, description]) => (
+            <Card key={number} sx={{ p: 3, borderRadius: 3 }}>
+              <Typography variant="overline" color="primary.main">
+                {number}
+              </Typography>
+              <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
+                {title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {description}
+              </Typography>
+            </Card>
+          ))}
+        </Box>
       </Container>
       <Box
         component="footer"

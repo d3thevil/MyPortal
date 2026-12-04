@@ -3,10 +3,10 @@ import { createTheme } from "@mui/material/styles";
 export const theme = createTheme({
   palette: {
     mode: "light",
-    primary: { main: "#1d4ed8", contrastText: "#ffffff" },
-    background: { default: "#f5f8ff", paper: "#ffffff" },
-    text: { primary: "#14213d", secondary: "#485873" },
-    divider: "#dbe4f2",
+    primary: { main: "#5642c5", contrastText: "#ffffff" },
+    background: { default: "#f7f7fc", paper: "#ffffff" },
+    text: { primary: "#211b38", secondary: "#5d5670" },
+    divider: "#e7e3f0",
   },
   typography: {
     fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -20,7 +20,10 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 12 },
   components: {
-    MuiButton: { defaultProps: { disableElevation: true } },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { minHeight: 44, paddingInline: 16 } },
+    },
     MuiCard: { defaultProps: { variant: "outlined" } },
     MuiTextField: { defaultProps: { variant: "outlined" } },
   },

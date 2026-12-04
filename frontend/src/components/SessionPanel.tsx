@@ -39,12 +39,20 @@ export function SessionPanel() {
   }
 
   return (
-    <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
-      <Card sx={{ p: 4 }}>
-        <Stack spacing={2}>
-          <Typography component="h1" variant="h4">
-            Dashboard
-          </Typography>
+    <Container component="main" maxWidth="md" sx={{ py: { xs: 4, md: 8 } }}>
+      <Stack spacing={1} sx={{ mb: 3 }}>
+        <Typography variant="overline" color="primary.main">
+          My account
+        </Typography>
+        <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>
+          Profile dashboard
+        </Typography>
+        <Typography color="text.secondary">
+          View your account details and manage your session.
+        </Typography>
+      </Stack>
+      <Card sx={{ p: { xs: 3, sm: 4 }, borderRadius: 3 }}>
+        <Stack spacing={3}>
           {error && <Alert severity="error">{error}</Alert>}
           {(state.status === "loading" || state.status === "guest") && (
             <CircularProgress aria-label="Checking session" />
@@ -57,7 +65,16 @@ export function SessionPanel() {
           )}
           {state.status === "authenticated" && (
             <>
-              <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+              <Stack
+                direction="row"
+                spacing={2}
+                sx={{
+                  alignItems: "center",
+                  bgcolor: "#f0ebff",
+                  p: 2,
+                  borderRadius: 2,
+                }}
+              >
                 <Avatar aria-hidden="true" sx={{ bgcolor: "primary.main" }}>
                   {Array.from(state.user.name)[0]?.toUpperCase()}
                 </Avatar>
@@ -69,7 +86,18 @@ export function SessionPanel() {
                   Welcome, {state.user.name}
                 </Typography>
               </Stack>
-              <Stack component="dl" spacing={2} sx={{ m: 0 }}>
+              <Box
+                component="dl"
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "minmax(0, 1fr)",
+                    sm: "repeat(2, minmax(0, 1fr))",
+                  },
+                  gap: 2,
+                  m: 0,
+                }}
+              >
                 {[
                   ["Full name", state.user.name],
                   ["Email address", state.user.email],
@@ -81,7 +109,15 @@ export function SessionPanel() {
                     ),
                   ],
                 ].map(([label, value]) => (
-                  <Box key={label}>
+                  <Box
+                    key={label}
+                    sx={{
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 2,
+                      p: 2,
+                    }}
+                  >
                     <Typography component="dt" sx={{ fontWeight: 600 }}>
                       {label}
                     </Typography>
@@ -94,9 +130,10 @@ export function SessionPanel() {
                     </Typography>
                   </Box>
                 ))}
-              </Stack>
+              </Box>
               <Button
-                variant="contained"
+                variant="outlined"
+                sx={{ alignSelf: "flex-start" }}
                 loading={pending}
                 onClick={handleLogout}
               >
