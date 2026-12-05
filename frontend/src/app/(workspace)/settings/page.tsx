@@ -1,7 +1,5 @@
-import { ProfileSettings } from "@/components/ProfileSettings";
-
-export const metadata = { title: "Settings | MyPortal" };
+import { redirect } from "next/navigation";
 
 export default function SettingsPage() {
-  return <ProfileSettings section="settings" />;
+  redirect("/profile");
 }

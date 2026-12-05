@@ -2,10 +2,8 @@
 
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
-import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import MenuOutlined from "@mui/icons-material/MenuOutlined";
-import ContrastOutlined from "@mui/icons-material/ContrastOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import {
   Alert,
@@ -21,16 +19,15 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useColorScheme } from "@mui/material/styles";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { authError } from "@/services/auth";
 import { PortalLink } from "./PortalLink";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { state, refresh, signOut } = useAuth();
-  const { mode, setMode } = useColorScheme();
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -113,7 +110,6 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
           [
             ["/dashboard", "Dashboard", DashboardOutlined],
             ["/profile", "My Profile", PersonOutlined],
-            ["/settings", "Settings", SettingsOutlined],
             ["/tasks", "My Tasks", ChecklistOutlined],
           ] as const
         ).map(([href, label, Icon]) => (
@@ -197,25 +193,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
           <Typography sx={{ flex: 1, fontWeight: 700 }}>
             MyPortal workspace
           </Typography>
-          <Tooltip
-            title={
-              mode === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-          >
-            <span>
-              <IconButton
-                aria-label={
-                  mode === "dark"
-                    ? "Switch to light mode"
-                    : "Switch to dark mode"
-                }
-                disabled={mode === undefined}
-                onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-              >
-                <ContrastOutlined />
-              </IconButton>
-            </span>
-          </Tooltip>
+          <ThemeToggle />
           <IconButton
             aria-label="Account menu"
             aria-haspopup="menu"

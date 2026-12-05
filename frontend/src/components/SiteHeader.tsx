@@ -6,6 +6,7 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { PortalLink as Link } from "./PortalLink";
+import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
@@ -42,7 +43,9 @@ export function SiteHeader() {
             aria-label="Main navigation"
             direction="row"
             spacing={0.5}
+            sx={{ alignItems: "center" }}
           >
+            <ThemeToggle />
             {state.status === "authenticated" ? (
               <Button component={Link} href="/dashboard" variant="contained">
                 Dashboard

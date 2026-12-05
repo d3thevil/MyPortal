@@ -1,12 +1,10 @@
-import ArrowForward from "@mui/icons-material/ArrowForward";
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { PortalLink as Link } from "@/components/PortalLink";
+import { HomeBannerAction } from "@/components/HomeBannerAction";
 
 export default function HomePage() {
   return (
@@ -35,23 +33,10 @@ export default function HomePage() {
               color="#e6dcff"
               sx={{ maxWidth: "48ch", fontSize: "1.125rem" }}
             >
-              Sign in to view your profile, email address, and account details
-              in your personal dashboard.
+              View your account details and manage your tasks from your personal
+              dashboard.
             </Typography>
-            <Button
-              component={Link}
-              href="/signup"
-              variant="contained"
-              size="large"
-              endIcon={<ArrowForward />}
-              sx={{
-                bgcolor: "white",
-                color: "#322157",
-                "&:hover": { bgcolor: "#eee9ff" },
-              }}
-            >
-              Get Started
-            </Button>
+            <HomeBannerAction />
           </Stack>
         </Card>
         <Box

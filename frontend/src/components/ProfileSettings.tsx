@@ -11,29 +11,20 @@ import {
   Snackbar,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { useColorScheme } from "@mui/material/styles";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { authError, changePassword, updateProfile } from "@/services/auth";
 
-export function ProfileSettings({
-  section,
-}: {
-  section: "profile" | "settings";
-}) {
+export function ProfileSettings() {
   const { state, refresh } = useAuth();
-  const { mode, setMode } = useColorScheme();
   const [dialog, setDialog] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   if (state.status !== "authenticated") return null;
   const { user } = state;
-  const profile = section === "profile";
 
   async function run(
     action: () => Promise<void>,
@@ -69,7 +60,7 @@ export function ProfileSettings({
   return (
     <Stack spacing={3} sx={{ maxWidth: 760 }}>
       <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>
-        {profile ? "My Profile" : "Settings"}
+        My Profile
       </Typography>
       {!dialog && error && <Alert severity="error">{error}</Alert>}
       <Card sx={{ p: { xs: 2, sm: 3 } }}>
@@ -86,68 +77,41 @@ export function ProfileSettings({
               dateStyle: "long",
             })}
           </Typography>
-          {profile ? (
-            <Stack
-              key={user.name}
-              component="form"
-              spacing={2}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const name = String(
-                  new FormData(event.currentTarget).get("name") ?? "",
-                ).trim();
-                if (!name) {
-                  setError("Enter your full name.");
-                  return;
-                }
-                void run(() => updateProfile(name), "Profile updated.");
-              }}
+          <Stack
+            key={user.name}
+            component="form"
+            spacing={2}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = String(
+                new FormData(event.currentTarget).get("name") ?? "",
+              ).trim();
+              if (!name) {
+                setError("Enter your full name.");
+                return;
+              }
+              void run(() => updateProfile(name), "Profile updated.");
+            }}
+          >
+            <TextField
+              name="name"
+              label="Full name"
+              defaultValue={user.name}
+              required
+              autoComplete="name"
+              slotProps={{ htmlInput: { maxLength: 100 } }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              loading={pending}
+              sx={{ alignSelf: "flex-start" }}
             >
-              <TextField
-                name="name"
-                label="Full name"
-                defaultValue={user.name}
-                required
-                autoComplete="name"
-                slotProps={{ htmlInput: { maxLength: 100 } }}
-              />
-              <Button
-                type="submit"
-                variant="contained"
-                loading={pending}
-                sx={{ alignSelf: "flex-start" }}
-              >
-                Save name
-              </Button>
-            </Stack>
-          ) : (
-            <Typography>{user.name}</Typography>
-          )}
+              Save name
+            </Button>
+          </Stack>
         </Stack>
       </Card>
-      {!profile && (
-        <Card sx={{ p: { xs: 2, sm: 3 } }}>
-          <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-            <Typography component="h2" variant="h6">
-              Appearance
-            </Typography>
-            <Typography color="text.secondary">
-              Your preference is saved in this browser.
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              value={mode ?? null}
-              aria-label="Color theme"
-              onChange={(_, value: unknown) => {
-                if (value === "light" || value === "dark") setMode(value);
-              }}
-            >
-              <ToggleButton value="light">Light</ToggleButton>
-              <ToggleButton value="dark">Dark</ToggleButton>
-            </ToggleButtonGroup>
-          </Stack>
-        </Card>
-      )}
       <Card sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
           <Typography component="h2" variant="h6">
