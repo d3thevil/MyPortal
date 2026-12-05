@@ -15,6 +15,7 @@ import {
   logout,
   type PortalUser,
 } from "@/services/auth";
+import { clearTaskCache } from "@/services/tasks";
 
 type AuthState =
   | { status: "loading" | "guest" | "error" }
@@ -30,28 +31,40 @@ const AuthContext = createContext<{
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
   const request = useRef<AbortController | null>(null);
+  const owner = useRef<string | undefined>(undefined);
+  const lastCheck = useRef(0);
+
+  const publish = useCallback((next: AuthState) => {
+    const id = next.status === "authenticated" ? next.user.id : undefined;
+    if (owner.current !== id) clearTaskCache();
+    owner.current = id;
+    setState(next);
+  }, []);
 
   const refresh = useCallback(async () => {
+    lastCheck.current = Date.now();
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     try {
       const user = await getCurrentUser(controller.signal);
       if (!controller.signal.aborted)
-        setState(
-          user ? { status: "authenticated", user } : { status: "guest" },
-        );
+        publish(user ? { status: "authenticated", user } : { status: "guest" });
     } catch {
-      if (!controller.signal.aborted) setState({ status: "error" });
+      if (!controller.signal.aborted) publish({ status: "error" });
     }
-  }, []);
+  }, [publish]);
 
   useEffect(() => {
     const initialCheck = window.setTimeout(() => void refresh(), 0);
-    window.addEventListener("focus", refresh);
+    const onFocus = () => {
+      if (Date.now() - lastCheck.current >= 30_000) void refresh();
+    };
+    window.addEventListener("focus", onFocus);
     return () => {
       window.clearTimeout(initialCheck);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", onFocus);
+      clearTaskCache();
       request.current?.abort();
     };
   }, [refresh]);
@@ -61,13 +74,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const user = await getCurrentUser();
     if (!user) throw new Error("Sign-in session was not established.");
     request.current?.abort();
-    setState({ status: "authenticated", user });
+    clearTaskCache();
+    lastCheck.current = Date.now();
+    publish({ status: "authenticated", user });
   }
 
   async function signOut() {
     await logout();
     request.current?.abort();
-    setState({ status: "guest" });
+    clearTaskCache();
+    lastCheck.current = Date.now();
+    publish({ status: "guest" });
   }
 
   return (

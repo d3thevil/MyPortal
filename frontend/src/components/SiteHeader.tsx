@@ -48,16 +48,14 @@ export function SiteHeader() {
                 Dashboard
               </Button>
             ) : (
-              state.status !== "loading" && (
-                <>
-                  <Button component={Link} href="/login">
-                    Sign In
-                  </Button>
-                  <Button component={Link} href="/signup" variant="contained">
-                    Sign Up
-                  </Button>
-                </>
-              )
+              <>
+                <Button component={Link} href="/login">
+                  Sign In
+                </Button>
+                <Button component={Link} href="/signup" variant="contained">
+                  Sign Up
+                </Button>
+              </>
             )}
           </Stack>
         </Stack>

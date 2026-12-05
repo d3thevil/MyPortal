@@ -260,7 +260,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
               {error}
             </Alert>
           )}
-          {children}
+          <Box key={state.user.id}>{children}</Box>
         </Box>
       </Box>
     </Box>

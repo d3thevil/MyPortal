@@ -22,7 +22,7 @@ export function TaskOverview() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void getTaskStats(controller.signal).then(
+    void getTaskStats().then(
       (data) => {
         if (!controller.signal.aborted) setResult({ data });
       },

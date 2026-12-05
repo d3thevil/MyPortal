@@ -86,10 +86,7 @@ export function TasksPanel() {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const data = await listTasks(
-          new URLSearchParams(query),
-          controller.signal,
-        );
+        const data = await listTasks(query);
         if (!controller.signal.aborted) setResult({ key, ...data });
       } catch (failure) {
         if (!controller.signal.aborted)
