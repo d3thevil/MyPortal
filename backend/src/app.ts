@@ -3,6 +3,8 @@ import helmet from "helmet";
 import { handleError, notFound } from "./middleware/errors.js";
 import { healthRouter } from "./routes/health.js";
 import { createAuthRouter } from "./routes/auth.js";
+import { createProfileRouter } from "./routes/profile.js";
+import { createTaskRouter } from "./routes/tasks.js";
 
 export function createApp(sessions: RequestHandler, origin: string) {
   const app = express();
@@ -20,6 +22,8 @@ export function createApp(sessions: RequestHandler, origin: string) {
 
   app.use("/api", healthRouter);
   app.use("/api/auth", createAuthRouter(sessions, origin));
+  app.use("/api/users/me", createProfileRouter(sessions, origin));
+  app.use("/api/tasks", createTaskRouter(sessions, origin));
   app.use(notFound);
   app.use(handleError);
   return app;

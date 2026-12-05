@@ -1,6 +1,16 @@
-import { Schema, model, type InferSchemaType } from "mongoose";
+import { Schema, model } from "mongoose";
 
-const userSchema = new Schema(
+export interface UserFields {
+  name: string;
+  email: string;
+  passwordHash: string;
+  sessionVersion?: number;
+  role?: "user" | "admin";
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const userSchema = new Schema<UserFields>(
   {
     name: { type: String, required: true, trim: true },
     email: {
@@ -11,6 +21,8 @@ const userSchema = new Schema(
       unique: true,
     },
     passwordHash: { type: String, required: true, select: false },
+    sessionVersion: { type: Number, default: 0, select: false },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
   },
   {
     timestamps: true,
@@ -20,11 +32,11 @@ const userSchema = new Schema(
           passwordHash?: string;
         } = result;
         delete publicFields.passwordHash;
+        Reflect.deleteProperty(publicFields, "sessionVersion");
         return publicFields;
       },
     },
   },
 );
 
-export type UserFields = InferSchemaType<typeof userSchema>;
 export const User = model("User", userSchema);

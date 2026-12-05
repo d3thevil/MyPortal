@@ -7,7 +7,11 @@ import { theme } from "./theme";
 
 export function PortalThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider
+      theme={theme}
+      defaultMode="light"
+      modeStorageKey="myportal-mode"
+    >
       <CssBaseline />
       {children}
     </ThemeProvider>

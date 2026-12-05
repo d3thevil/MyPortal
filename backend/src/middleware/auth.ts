@@ -1,17 +1,24 @@
 import type { RequestHandler } from "express";
 import { ApiError } from "./errors.js";
+import { User } from "../models/User.js";
 
-export const requireAuth: RequestHandler = (req, _res, next) => {
-  if (!req.session.userId) {
+export const requireAuth: RequestHandler = async (req, _res, next) => {
+  const user =
+    req.session.userId &&
+    (await User.findById(req.session.userId).select("+sessionVersion"));
+  if (!user || (user.sessionVersion ?? 0) !== (req.session.version ?? 0)) {
     throw new ApiError(401, "UNAUTHENTICATED", "Sign in to continue.");
   }
   next();
 };
 
-export function protectAuthWrites(origin: string): RequestHandler {
+export function protectAuthWrites(
+  origin: string,
+  requireJson = true,
+): RequestHandler {
   return (req, res, next) => {
     res.set("Cache-Control", "no-store");
-    if (req.method === "POST") {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
       if (
         req.get("origin") !== origin ||
         req.get("x-myportal-request") !== "1"
@@ -22,7 +29,7 @@ export function protectAuthWrites(origin: string): RequestHandler {
           "Request must come from the MyPortal website.",
         );
       }
-      if (!req.is("application/json")) {
+      if (requireJson && !req.is("application/json")) {
         throw new ApiError(
           415,
           "UNSUPPORTED_MEDIA_TYPE",

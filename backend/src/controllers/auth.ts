@@ -5,7 +5,7 @@ import { cookieName, cookieOptions } from "../config/session.js";
 import { ApiError } from "../middleware/errors.js";
 import { register } from "../services/register.js";
 
-function readBody(body: unknown, allowed: readonly string[]) {
+export function readBody(body: unknown, allowed: readonly string[]) {
   if (
     !body ||
     typeof body !== "object" ||
@@ -38,7 +38,7 @@ export async function loginAccount(req: Request, res: Response) {
     );
   }
   const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
-    "+passwordHash",
+    "+passwordHash +sessionVersion",
   );
   if (
     !user ||
@@ -51,14 +51,23 @@ export async function loginAccount(req: Request, res: Response) {
       "Email or password is incorrect.",
     );
   }
+  await establishSession(req, user._id.toString(), user.sessionVersion ?? 0);
+  res.json({ success: true, data: { authenticated: true } });
+}
+
+export async function establishSession(
+  req: Request,
+  userId: string,
+  version: number,
+) {
   await new Promise<void>((resolve, reject) =>
     req.session.regenerate((error) => (error ? reject(error) : resolve())),
   );
-  req.session.userId = user._id.toString();
+  req.session.userId = userId;
+  req.session.version = version;
   await new Promise<void>((resolve, reject) =>
     req.session.save((error) => (error ? reject(error) : resolve())),
   );
-  res.json({ success: true, data: { authenticated: true } });
 }
 
 export async function currentAccount(req: Request, res: Response) {
@@ -72,6 +81,7 @@ export async function currentAccount(req: Request, res: Response) {
         name: user.name,
         email: user.email,
         createdAt: user.createdAt.toISOString(),
+        role: user.role ?? "user",
       },
     },
   });

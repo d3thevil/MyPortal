@@ -1,7 +1,7 @@
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { AuthProvider } from "@/context/AuthContext";
 import { PortalThemeProvider } from "@/theme/ThemeProvider";
 
@@ -12,14 +12,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <InitColorSchemeScript
+          attribute="class"
+          defaultMode="light"
+          modeStorageKey="myportal-mode"
+        />
         <AppRouterCacheProvider>
           <PortalThemeProvider>
-            <AuthProvider>
-              <SiteHeader />
-              {children}
-            </AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
           </PortalThemeProvider>
         </AppRouterCacheProvider>
       </body>

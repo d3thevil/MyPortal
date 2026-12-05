@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const api = axios.create({
+export const api = axios.create({
   baseURL: "/api",
   timeout: 15000,
   headers: { "X-MyPortal-Request": "1" },
@@ -39,6 +39,7 @@ export interface PortalUser {
   name: string;
   email: string;
   createdAt: string;
+  role?: "user" | "admin";
 }
 
 interface RegistrationResponse {
@@ -65,10 +66,26 @@ export function authError(error: unknown) {
     const message = error.response?.data?.error?.message;
     if (
       status &&
-      [400, 401, 403, 409, 429].includes(status) &&
+      [400, 401, 403, 404, 409, 413, 415, 429, 502, 503].includes(status) &&
       typeof message === "string"
     )
       return message;
   }
   return "Could not complete the request. Check that the API is running and try again.";
+}
+
+export async function updateProfile(name: string) {
+  await api.patch("/users/me", { name });
+}
+
+export async function changePassword(
+  currentPassword: string,
+  password: string,
+  confirmPassword: string,
+) {
+  await api.patch("/users/me/password", {
+    currentPassword,
+    password,
+    confirmPassword,
+  });
 }
