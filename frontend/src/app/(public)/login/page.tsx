@@ -3,11 +3,6 @@ import { AuthPage } from "@/components/AuthPage";
 
 export const metadata: Metadata = { title: "Sign In | MyPortal" };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ registered?: string | string[] }>;
-}) {
-  const { registered } = await searchParams;
-  return <AuthPage mode="login" registered={registered === "1"} />;
+export default function LoginPage() {
+  return <AuthPage mode="login" />;
 }

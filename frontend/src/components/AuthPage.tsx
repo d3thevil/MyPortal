@@ -1,4 +1,4 @@
-import Alert from "@mui/material/Alert";
+import { Suspense } from "react";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import Avatar from "@mui/material/Avatar";
 import Card from "@mui/material/Card";
@@ -8,14 +8,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { AuthForm } from "./AuthForm";
 import { PortalLink } from "./PortalLink";
+import { RegistrationNotice } from "./RegistrationNotice";
 
-export function AuthPage({
-  mode,
-  registered,
-}: {
-  mode: "signup" | "login";
-  registered?: boolean;
-}) {
+export function AuthPage({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
 
   return (
@@ -35,8 +30,10 @@ export function AuthPage({
                 : "Sign in with your email to open your dashboard."}
             </Typography>
           </Stack>
-          {registered && (
-            <Alert severity="success">Account created successfully.</Alert>
+          {!signup && (
+            <Suspense fallback={null}>
+              <RegistrationNotice />
+            </Suspense>
           )}
           <AuthForm mode={mode} />
           <Typography
