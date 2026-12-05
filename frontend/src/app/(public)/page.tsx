@@ -1,95 +1,113 @@
-import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import Container from "@mui/material/Container";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
+import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
+import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
+import styles from "./home.module.css";
+
+const features = [
+  {
+    icon: ChecklistOutlined,
+    title: "Organize your tasks",
+    description:
+      "Set priorities and due dates, then find what needs your attention with search and filters.",
+  },
+  {
+    icon: DonutLargeOutlined,
+    title: "See your progress",
+    description:
+      "Check what’s pending, what’s in progress, and what you’ve finished from one dashboard.",
+  },
+  {
+    icon: PersonOutlined,
+    title: "Make it yours",
+    description:
+      "Update your name or password in My Profile and switch between light and dark mode from the header.",
+  },
+];
 
 export default function HomePage() {
   return (
     <>
-      <Container component="main" maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-        <Card
-          component="section"
-          aria-labelledby="welcome-heading"
-          sx={{
-            p: { xs: 4, sm: 7, md: 9 },
-            borderRadius: 4,
-            color: "white",
-            background:
-              "radial-gradient(ellipse at top right, #6547b0, transparent 70%), #241841",
-          }}
-        >
-          <Stack spacing={2.5} sx={{ alignItems: "flex-start" }}>
-            <DashboardOutlined fontSize="large" />
-            <Typography variant="overline" sx={{ letterSpacing: ".16em" }}>
-              Your account hub
-            </Typography>
-            <Typography id="welcome-heading" component="h1" variant="h1">
-              Your profile, all in one place.
-            </Typography>
-            <Typography
-              color="#e6dcff"
-              sx={{ maxWidth: "48ch", fontSize: "1.125rem" }}
-            >
-              View your account details and manage your tasks from your personal
+      <main className={styles.main}>
+        <section className={styles.hero} aria-labelledby="home-title">
+          <div className={styles.intro}>
+            <p className={styles.eyebrow}>
+              <AutoAwesomeOutlined fontSize="small" aria-hidden="true" /> YOUR
+              PERSONAL WORKSPACE
+            </p>
+            <h1 id="home-title">
+              Less clutter.
+              <br />
+              <span>More progress.</span>
+            </h1>
+            <p className={styles.lead}>
+              Keep your tasks, deadlines, and progress together in one personal
               dashboard.
-            </Typography>
-            <HomeBannerAction />
-          </Stack>
-        </Card>
-        <Box
-          component="section"
-          aria-label="Portal features"
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-            gap: 2,
-            mt: 3,
-          }}
+            </p>
+            <div className={styles.actions}>
+              <HomeBannerAction />
+              <a href="#features">
+                Explore features <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+          <figure className={styles.preview}>
+            <figcaption>
+              <span>Workspace overview</span>
+              <span className={styles.sample}>Sample data</span>
+            </figcaption>
+            <div className={styles.progress}>
+              <div>
+                <small>Task completion</small>
+                <strong>60%</strong>
+                <small>3 of 5 tasks complete</small>
+              </div>
+              <div className={styles.ring} aria-hidden="true">
+                <ChecklistOutlined />
+              </div>
+            </div>
+            <p className={styles.recent}>RECENT TASKS</p>
+            <ul className={styles.tasks}>
+              <li>
+                <span>Review weekly goals</span>
+                <span className={styles.done}>Completed</span>
+              </li>
+              <li>
+                <span>Draft project outline</span>
+                <span className={styles.active}>In progress</span>
+              </li>
+              <li>
+                <span>Plan next week</span>
+                <span className={styles.pending}>Pending</span>
+              </li>
+            </ul>
+          </figure>
+        </section>
+        <section
+          id="features"
+          className={styles.features}
+          aria-labelledby="features-title"
         >
-          {[
-            [
-              "01",
-              "Create an account",
-              "Set up your profile with your name and email.",
-            ],
-            [
-              "02",
-              "Open your dashboard",
-              "See your profile details and when you joined.",
-            ],
-            [
-              "03",
-              "Stay signed in",
-              "Refresh without signing in again, or sign out when you’re done.",
-            ],
-          ].map(([number, title, description]) => (
-            <Card key={number} sx={{ p: 3, borderRadius: 3 }}>
-              <Typography variant="overline" color="primary.main">
-                {number}
-              </Typography>
-              <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-                {title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {description}
-              </Typography>
-            </Card>
-          ))}
-        </Box>
-      </Container>
-      <Box
-        component="footer"
-        sx={{ borderTop: 1, borderColor: "divider", py: 3 }}
-      >
-        <Container maxWidth="lg">
-          <Typography variant="body2" color="text.secondary">
-            MyPortal · Account portal
-          </Typography>
-        </Container>
-      </Box>
+          <p className={styles.kicker}>INSIDE MYPORTAL</p>
+          <h2 id="features-title">From to-do to done</h2>
+          <div className={styles.grid}>
+            {features.map(({ icon: Icon, title, description }) => (
+              <article key={title} className={styles.card}>
+                <div className={styles.icon}>
+                  <Icon aria-hidden="true" />
+                </div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className={styles.footer}>
+        <strong>MyPortal</strong>
+        <span>Your personal workspace for tasks and progress.</span>
+      </footer>
     </>
   );
 }
