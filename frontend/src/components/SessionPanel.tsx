@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { authError } from "@/services/auth";
 import { useAuth } from "@/context/AuthContext";
 
-export function SessionPanel() {
+export function SessionPanel({ registered }: { registered: boolean }) {
   const router = useRouter();
   const { state, refresh, signOut } = useAuth();
   const [pending, setPending] = useState(false);
@@ -65,6 +65,9 @@ export function SessionPanel() {
           )}
           {state.status === "authenticated" && (
             <>
+              {registered && (
+                <Alert severity="success">Account created successfully.</Alert>
+              )}
               <Stack
                 direction="row"
                 spacing={2}

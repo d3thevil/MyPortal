@@ -104,16 +104,24 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     }
     setPending(true);
     try {
-      if (signup)
+      if (signup) {
         await registerAccount({
           name,
           email,
           password,
           confirmPassword: confirmation,
         });
-      else await signIn(email, password);
+      }
+      try {
+        await signIn(email, password);
+      } catch (error) {
+        if (!signup) throw error;
+        form.reset();
+        router.replace("/login?registered=1");
+        return;
+      }
       form.reset();
-      router.replace(signup ? "/login?registered=1" : "/dashboard");
+      router.replace(signup ? "/dashboard?registered=1" : "/dashboard");
     } catch (error) {
       setFailure(authError(error));
       setPending(false);
