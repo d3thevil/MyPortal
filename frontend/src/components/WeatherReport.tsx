@@ -1,4 +1,5 @@
-import { condition, type Forecast } from "@/services/weather";
+import { condition, type Forecast, type Place } from "@/services/weather";
+import { AirQualityCard } from "./AirQualityCard";
 import s from "./WeatherReport.module.css";
 
 const clock = (value: string | null) => value?.slice(11, 16) || "—";
@@ -6,11 +7,11 @@ const value = (n: number | null, suffix: string) =>
   n == null ? "—" : `${Math.round(n)}${suffix}`;
 export function WeatherReport({
   data,
-  label,
+  place,
   fahrenheit,
 }: {
   data: Forecast;
-  label: string;
+  place: Place;
   fahrenheit: boolean;
 }) {
   const { current: c, hourly: h, daily: d } = data;
@@ -30,7 +31,7 @@ export function WeatherReport({
       <section className={`${s.sky} ${s[c.is_day ? sky : "night"]}`}>
         <div className={s.top}>
           <div>
-            <h2>{label}</h2>
+            <h2>{place.label}</h2>
             <div>
               {c.time.replace("T", " · ")} · {data.timezone}
             </div>
@@ -55,6 +56,10 @@ export function WeatherReport({
           ))}
         </dl>
       </section>
+      <AirQualityCard
+        key={`${place.latitude}:${place.longitude}:${c.time}`}
+        place={place}
+      />
       <h2>Next 12 hours</h2>
       <p>Local time · Chance of precipitation</p>
       <ul className={s.hours} tabIndex={0} aria-label="Hourly forecast">

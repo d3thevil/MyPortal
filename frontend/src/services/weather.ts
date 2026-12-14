@@ -55,6 +55,32 @@ export async function findCities(name: string, signal: AbortSignal) {
     }),
   );
 }
+export type AirQuality = {
+  time: string;
+  us_aqi: number;
+  pm2_5: number | null;
+  pm10: number | null;
+};
+const airCache = new Map<string, { expires: number; data: AirQuality }>();
+export async function airQuality(place: Place, signal: AbortSignal) {
+  const params = new URLSearchParams({
+    latitude: place.latitude.toFixed(2),
+    longitude: place.longitude.toFixed(2),
+    timezone: "auto",
+    current: "us_aqi,pm2_5,pm10",
+  }).toString();
+  const hit = airCache.get(params);
+  if (hit && hit.expires > Date.now()) return hit.data;
+  const { current } = await request<{ current: AirQuality }>(
+    `https://air-quality-api.open-meteo.com/v1/air-quality?${params}`,
+    signal,
+  );
+  if (!current?.time || !Number.isFinite(current.us_aqi) || current.us_aqi < 0)
+    throw new Error("Missing AQI");
+  if (airCache.size >= 12) airCache.clear();
+  airCache.set(params, { expires: Date.now() + 600000, data: current });
+  return current;
+}
 const cache = new Map<string, { expires: number; data: Forecast }>();
 export async function forecast(place: Place, signal: AbortSignal) {
   const params = new URLSearchParams({

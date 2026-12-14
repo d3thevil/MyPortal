@@ -31,7 +31,8 @@ export default function WeatherPanel() {
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Place[]>([]);
   const [matches, setMatches] = useState<Place[]>([]);
-  const [report, setReport] = useState<{ label: string; data: Forecast }>();
+  const [report, setReport] = useState<{ place: Place; data: Forecast }>();
+  const debounce = useRef<number | undefined>(undefined);
   const [unit, setUnit] = useState("C");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -57,6 +58,7 @@ export default function WeatherPanel() {
     }, 0);
     return () => {
       clearTimeout(timer);
+      clearTimeout(debounce.current);
       active.current?.abort();
     };
   }, []);
@@ -69,6 +71,7 @@ export default function WeatherPanel() {
     }
   }
   function start(message: string) {
+    clearTimeout(debounce.current);
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -77,10 +80,10 @@ export default function WeatherPanel() {
     setMatches([]);
     return controller.signal;
   }
-  async function search() {
+  async function search(name: string) {
     const signal = start("Finding cities…");
     try {
-      const places = await findCities(query.trim(), signal);
+      const places = await findCities(name, signal);
       if (signal.aborted) return;
       if (!places.length)
         setError("No matches. Check the spelling or try a nearby city.");
@@ -96,7 +99,7 @@ export default function WeatherPanel() {
     try {
       const data = await forecast(place, signal);
       if (signal.aborted) return;
-      setReport({ label: place.label, data });
+      setReport({ place, data });
       setQuery("");
       if (save)
         remember(
@@ -173,13 +176,13 @@ export default function WeatherPanel() {
           </ToggleButtonGroup>
         </Stack>
         <Typography color="text.secondary">
-          See current conditions, the next 12 hours, and a seven-day forecast.
+          Check air quality, current conditions, and the seven-day forecast.
         </Typography>
         <Stack
           component="form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (query.trim().length >= 2) void search();
+            if (query.trim().length >= 2 && !busy) void search(query.trim());
           }}
           direction={{ xs: "column", sm: "row" }}
           spacing={1}
@@ -194,7 +197,14 @@ export default function WeatherPanel() {
               setMatches([]);
               setBusy("");
               setError("");
-              setQuery(e.target.value);
+              const input = e.target.value;
+              setQuery(input);
+              clearTimeout(debounce.current);
+              if (input.trim().length >= 3)
+                debounce.current = window.setTimeout(
+                  () => void search(input.trim()),
+                  350,
+                );
             }}
             slotProps={{ htmlInput: { maxLength: 100 } }}
           />
@@ -215,16 +225,13 @@ export default function WeatherPanel() {
             Use my location
           </Button>
         </Stack>
-        <Typography variant="body2" color="text.secondary">
-          Open-Meteo receives your search or approximate coordinates. Device
-          location is used only on request. Recent city selections stay in this
-          browser.
-        </Typography>
         {busy && <Typography role="status">{busy}</Typography>}
         {error && <Alert severity="warning">{error}</Alert>}
         {matches.length > 0 ? (
           <Stack>
-            <Typography role="status">Choose a location</Typography>
+            <Typography role="status">
+              Choose a location ({matches.length})
+            </Typography>
             {matches.map((p) => (
               <Button
                 key={`${p.latitude}:${p.longitude}`}
@@ -259,27 +266,31 @@ export default function WeatherPanel() {
             )}
           </Stack>
         )}
+        <Typography variant="body2" color="text.secondary">
+          <Link href="https://open-meteo.com/">Open-Meteo</Link> receives your
+          search as you type and approximate coordinates for forecasts. Device
+          location is optional. Recent cities stay in this browser.
+        </Typography>
       </Stack>
       {report && (
         <WeatherReport
-          label={report.label}
+          place={report.place}
           data={report.data}
           fahrenheit={unit === "F"}
         />
       )}
-      <Typography
-        component="footer"
-        variant="body2"
-        color="text.secondary"
-        sx={{ mt: 3 }}
-      >
-        Weather by <Link href="https://open-meteo.com/">Open-Meteo</Link> ·
-        Locations by <Link href="https://www.geonames.org/">GeoNames</Link> ·{" "}
+      <details style={{ marginTop: 16, fontSize: "0.85rem" }}>
+        <summary style={{ cursor: "pointer" }}>
+          Data sources &amp; licensing
+        </summary>
+        Forecasts from <Link href="https://open-meteo.com/">Open-Meteo</Link>,
+        locations from <Link href="https://www.geonames.org/">GeoNames</Link>.
+        Data adapted and rounded under{" "}
         <Link href="https://creativecommons.org/licenses/by/4.0/">
           CC BY 4.0
-        </Link>{" "}
-        · Values rounded and formatted.
-      </Typography>
+        </Link>
+        .
+      </details>
     </Container>
   );
 }

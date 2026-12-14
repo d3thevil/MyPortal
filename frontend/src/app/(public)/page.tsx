@@ -94,8 +94,8 @@ export default function HomePage() {
             <span>
               <strong>Weather forecast</strong>
               <br />
-              Search a city for current conditions, hourly forecasts, and the
-              week ahead.
+              Search a city for air quality, current conditions, and the week
+              ahead.
             </span>
             <b>Open forecast →</b>
           </PortalLink>
