@@ -1,0 +1,135 @@
+.report {
+  margin: 1.5rem 0;
+}
+.report h2 {
+  margin: 1.8rem 0 0.3rem;
+  letter-spacing: -0.035em;
+}
+.report p {
+  margin: 0;
+  color: var(--mui-palette-text-secondary);
+}
+.sky {
+  color: white;
+  padding: clamp(1.2rem, 4vw, 3rem);
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--glow, #597aba), transparent 65%),
+    linear-gradient(135deg, #181c46, #403673);
+  overflow-wrap: anywhere;
+}
+.sun {
+  --glow: #b77349;
+}
+.night {
+  --glow: #533d92;
+}
+.rain {
+  --glow: #235476;
+}
+.snow {
+  --glow: #5789a3;
+}
+.cloud {
+  --glow: #566899;
+}
+.sky h2 {
+  margin-top: 0;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap-reverse;
+}
+.symbol {
+  font-size: clamp(4rem, 11vw, 8rem);
+  line-height: 1.2;
+  filter: drop-shadow(0 10px 15px #080a343d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .symbol {
+    animation: drift 2s ease-in-out 2 alternate;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(-10px) rotate(6deg);
+  }
+}
+.temp {
+  display: block;
+  font-size: clamp(3rem, 8vw, 5rem);
+  letter-spacing: -0.06em;
+}
+.details {
+  border-top: 1px solid #ffffff52;
+  padding-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 1rem;
+  margin: 1.6rem 0 0;
+}
+.details dt {
+  color: #e0e5ff;
+  font-size: 0.87rem;
+}
+.details dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.hours,
+.days {
+  list-style: none;
+  padding: 0;
+}
+.hours {
+  display: flex;
+  overflow: auto;
+  gap: 0.6rem;
+  padding-bottom: 0.5rem;
+}
+.hours li,
+.days {
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 1rem;
+}
+.hours li {
+  display: grid;
+  text-align: center;
+  gap: 0.4rem;
+  flex: 1 0 5rem;
+  padding: 1rem 0.45rem;
+}
+.hours span {
+  font-size: 1.6rem;
+}
+.hours small {
+  color: var(--mui-palette-primary-main);
+}
+.days li {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 1rem;
+}
+.days li + li {
+  border-top: 1px solid var(--mui-palette-divider);
+}
+@media (max-width: 520px) {
+  .days li {
+    grid-template-columns: 1fr auto;
+  }
+  .days strong {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .days li > span {
+    grid-column: 1/-1;
+  }
+}

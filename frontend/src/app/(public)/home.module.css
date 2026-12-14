@@ -166,6 +166,35 @@
   padding: clamp(2.5rem, 6vw, 5rem) 0;
   scroll-margin-top: 1rem;
 }
+.weather {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 3rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 1.4rem;
+  border: 1px solid var(--mui-palette-divider);
+  background:
+    linear-gradient(115deg, #55baff25, #ad89ff20),
+    var(--mui-palette-background-paper);
+}
+.weather span {
+  flex: 1 1 16rem;
+  line-height: 1.65;
+}
+.weather strong {
+  font-size: 1.2rem;
+}
+.weather b,
+.weather svg {
+  color: var(--mui-palette-primary-main);
+}
+.weather:hover b {
+  text-decoration: underline;
+}
 .kicker {
   color: var(--mui-palette-primary-main);
   margin: 0 0 0.45rem;

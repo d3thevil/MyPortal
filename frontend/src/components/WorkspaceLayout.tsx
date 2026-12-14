@@ -1,6 +1,7 @@
 "use client";
 
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
+import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import MenuOutlined from "@mui/icons-material/MenuOutlined";
@@ -111,6 +112,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
             ["/dashboard", "Dashboard", DashboardOutlined],
             ["/profile", "My Profile", PersonOutlined],
             ["/tasks", "My Tasks", ChecklistOutlined],
+            ["/weather", "Weather", WbSunnyOutlined],
           ] as const
         ).map(([href, label, Icon]) => (
           <Tooltip key={href} title={compact ? label : ""} placement="right">

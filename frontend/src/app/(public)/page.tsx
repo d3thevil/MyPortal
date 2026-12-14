@@ -3,6 +3,8 @@ import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
+import { PortalLink } from "@/components/PortalLink";
+import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import styles from "./home.module.css";
 
 const features = [
@@ -33,23 +35,21 @@ export default function HomePage() {
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <AutoAwesomeOutlined fontSize="small" aria-hidden="true" /> YOUR
-              PERSONAL WORKSPACE
+              <AutoAwesomeOutlined fontSize="small" aria-hidden="true" />{" "}
+              WEATHER &amp; TASKS
             </p>
             <h1 id="home-title">
-              Less clutter.
+              Check the sky.
               <br />
-              <span>More progress.</span>
+              <span>Plan your day.</span>
             </h1>
             <p className={styles.lead}>
-              Keep your tasks, deadlines, and progress together in one personal
-              dashboard.
+              Check the forecast, organize your tasks, and track your progress
+              in one place.
             </p>
             <div className={styles.actions}>
               <HomeBannerAction />
-              <a href="#features">
-                Explore features <span aria-hidden="true">↓</span>
-              </a>
+              <PortalLink href="/weather">Check weather →</PortalLink>
             </div>
           </div>
           <figure className={styles.preview}>
@@ -89,8 +89,18 @@ export default function HomePage() {
           className={styles.features}
           aria-labelledby="features-title"
         >
-          <p className={styles.kicker}>INSIDE MYPORTAL</p>
-          <h2 id="features-title">From to-do to done</h2>
+          <PortalLink className={styles.weather} href="/weather">
+            <WbSunnyOutlined fontSize="large" />
+            <span>
+              <strong>Weather forecast</strong>
+              <br />
+              Search a city for current conditions, hourly forecasts, and the
+              week ahead.
+            </span>
+            <b>Open forecast →</b>
+          </PortalLink>
+          <p className={styles.kicker}>WITH A MYPORTAL ACCOUNT</p>
+          <h2 id="features-title">Your personal workspace</h2>
           <div className={styles.grid}>
             {features.map(({ icon: Icon, title, description }) => (
               <article key={title} className={styles.card}>
@@ -106,7 +116,7 @@ export default function HomePage() {
       </main>
       <footer className={styles.footer}>
         <strong>MyPortal</strong>
-        <span>Your personal workspace for tasks and progress.</span>
+        <span>Weather forecasts · Personal task dashboard</span>
       </footer>
     </>
   );
