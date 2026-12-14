@@ -1,135 +1,243 @@
+.report,
+.lower {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
 .report {
-  margin: 1.5rem 0;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
 }
-.report h2 {
-  margin: 1.8rem 0 0.3rem;
-  letter-spacing: -0.035em;
-}
-.report p {
-  margin: 0;
-  color: var(--mui-palette-text-secondary);
-}
-.sky {
-  color: white;
-  padding: clamp(1.2rem, 4vw, 3rem);
-  border-radius: 1.6rem;
-  background:
-    radial-gradient(ellipse at 90% 0%, var(--glow, #597aba), transparent 65%),
-    linear-gradient(135deg, #181c46, #403673);
+.sky,
+.card {
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 26px;
   overflow-wrap: anywhere;
 }
-.sun {
-  --glow: #b77349;
-}
-.night {
-  --glow: #533d92;
-}
-.rain {
-  --glow: #235476;
-}
-.snow {
-  --glow: #5789a3;
-}
-.cloud {
-  --glow: #566899;
-}
-.sky h2 {
-  margin-top: 0;
-  font-size: clamp(1.4rem, 4vw, 2.2rem);
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
 }
 .top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap-reverse;
+  max-width: 56%;
+  line-height: 1.65;
 }
-.symbol {
-  font-size: clamp(4rem, 11vw, 8rem);
+.report h2 {
+  margin: 0;
+  letter-spacing: -0.035em;
   line-height: 1.2;
-  filter: drop-shadow(0 10px 15px #080a343d);
+  font-size: 1.35rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .symbol {
-    animation: drift 2s ease-in-out 2 alternate;
-  }
-}
-@keyframes drift {
-  to {
-    transform: translateY(-10px) rotate(6deg);
-  }
+.sky h2 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: 6px;
 }
 .temp {
   display: block;
-  font-size: clamp(3rem, 8vw, 5rem);
-  letter-spacing: -0.06em;
+  font-size: clamp(4rem, 8vw, 6rem);
+  letter-spacing: -0.065em;
+  line-height: 1.18;
+  font-weight: 500;
+}
+.temp sup {
+  font-size: 0.36em;
+  vertical-align: super;
+  letter-spacing: 0;
 }
 .details {
-  border-top: 1px solid #ffffff52;
-  padding-top: 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 1rem;
-  margin: 1.6rem 0 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 26px 0 0;
+  background: #101c49bd;
+  border: 1px solid #ffffff29;
+  border-radius: 18px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
 }
 .details dt {
-  color: #e0e5ff;
-  font-size: 0.87rem;
+  color: #e3eaff;
+  font-size: 0.84rem;
 }
 .details dd {
   margin: 0;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
+}
+.card {
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  box-shadow: 0 10px 30px #11204808;
+  min-width: 0;
+}
+.card p {
+  margin: 5px 0 16px;
+  font-size: 0.9rem;
+  color: var(--mui-palette-text-secondary);
 }
 .hours,
 .days {
-  list-style: none;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 .hours {
   display: flex;
-  overflow: auto;
-  gap: 0.6rem;
-  padding-bottom: 0.5rem;
-}
-.hours li,
-.days {
-  background: var(--mui-palette-background-paper);
-  border: 1px solid var(--mui-palette-divider);
-  border-radius: 1rem;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
 }
 .hours li {
   display: grid;
-  text-align: center;
-  gap: 0.4rem;
-  flex: 1 0 5rem;
-  padding: 1rem 0.45rem;
+  justify-items: center;
+  gap: 6px;
+  flex: 1 0 76px;
+  padding: 14px 4px;
+  scroll-snap-align: start;
+  background: var(--mui-palette-action-hover);
+  border-radius: 16px;
+  font-size: 0.875rem;
+}
+.hours li:hover,
+.hours li:first-child {
+  background: var(--mui-palette-action-selected);
 }
 .hours span {
-  font-size: 1.6rem;
+  font-size: 1.7rem;
+}
+.hours strong {
+  font-size: 1.15rem;
 }
 .hours small {
   color: var(--mui-palette-primary-main);
 }
 .days li {
   display: grid;
-  grid-template-columns: 1fr 1.2fr auto;
-  gap: 0.5rem;
+  grid-template-columns: 1fr 1.65fr 2fr;
   align-items: center;
-  padding: 1rem;
+  gap: 12px;
+  padding: 13px 0;
+  font-size: 0.92rem;
 }
 .days li + li {
   border-top: 1px solid var(--mui-palette-divider);
 }
-@media (max-width: 520px) {
-  .days li {
-    grid-template-columns: 1fr auto;
+.range {
+  display: grid;
+  grid-template-columns: 3em 1fr 3em;
+  align-items: center;
+  gap: 8px;
+  text-align: right;
+  color: var(--mui-palette-text-secondary);
+}
+.range strong {
+  color: var(--mui-palette-text-primary);
+}
+.range span,
+.range i {
+  border-radius: 10px;
+  height: 7px;
+}
+.range span {
+  position: relative;
+  background: var(--mui-palette-action-selected);
+}
+.range i {
+  position: absolute;
+  background: linear-gradient(90deg, #6092f7, #bd86ef, #fa9965);
+  min-width: 4px;
+  transform-origin: left;
+}
+.air {
+  text-align: center;
+  margin: 22px 0 14px;
+}
+.air strong {
+  display: grid;
+  place-items: center;
+  width: 136px;
+  aspect-ratio: 1;
+  margin: 0 auto 12px;
+  border: 9px solid;
+  border-radius: 50%;
+  font-size: 2.6rem;
+  letter-spacing: -0.06em;
+}
+.air b {
+  display: block;
+  margin-bottom: 20px;
+}
+.air div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--mui-palette-divider);
+}
+@media (min-width: 960px) {
+  .lower {
+    grid-template-columns: 1.9fr 1fr;
   }
-  .days strong {
-    grid-column: 2;
-    grid-row: 1;
+}
+@media (max-width: 700px) {
+  .top {
+    max-width: 100%;
+    text-shadow: 0 1px 5px #121537;
+  }
+  .top h2 {
+    max-width: 70%;
+  }
+  .details {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 6px;
+    padding: 12px;
+  }
+  .details dd {
+    font-size: 0.91rem;
+  }
+  .days li {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 4px;
   }
   .days li > span {
+    grid-row: 2;
     grid-column: 1/-1;
+  }
+  .range {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 3px;
+  }
+  .range span {
+    min-width: 36px;
+  }
+}
+@media (max-width: 380px) {
+  .details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hours li,
+  .card {
+    animation: appear 0.44s ease-out backwards;
+  }
+  .range i {
+    animation: grow 0.85s ease-out backwards;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
   }
 }

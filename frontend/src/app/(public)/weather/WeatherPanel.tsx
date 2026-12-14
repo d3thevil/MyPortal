@@ -7,7 +7,7 @@ import {
   Container,
   Link,
   Stack,
-  TextField,
+  InputBase,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
@@ -20,6 +20,9 @@ import {
   type Forecast,
 } from "@/services/weather";
 import { WeatherReport } from "@/components/WeatherReport";
+import Search from "@mui/icons-material/Search";
+import { WeatherScene } from "@/components/WeatherScene";
+import s from "./WeatherPanel.module.css";
 
 const storageKey = "myportal-weather-cities";
 const suggestions: Place[] = [
@@ -147,7 +150,7 @@ export default function WeatherPanel() {
     );
   }
   return (
-    <Container maxWidth="md" component="main" sx={{ py: { xs: 3, sm: 6 } }}>
+    <Container maxWidth="lg" component="main" sx={{ py: { xs: 3, sm: 4 } }}>
       <Stack spacing={2}>
         <Stack
           direction="row"
@@ -175,60 +178,69 @@ export default function WeatherPanel() {
             ))}
           </ToggleButtonGroup>
         </Stack>
-        <Typography color="text.secondary">
-          Check air quality, current conditions, and the seven-day forecast.
-        </Typography>
-        <Stack
-          component="form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (query.trim().length >= 2 && !busy) void search(query.trim());
-          }}
-          direction={{ xs: "column", sm: "row" }}
-          spacing={1}
-        >
-          <TextField
-            fullWidth
-            label="City or town"
-            placeholder="Try Mumbai"
-            value={query}
-            onChange={(e) => {
-              active.current?.abort();
-              setMatches([]);
-              setBusy("");
-              setError("");
-              const input = e.target.value;
-              setQuery(input);
-              clearTimeout(debounce.current);
-              if (input.trim().length >= 3)
-                debounce.current = window.setTimeout(
-                  () => void search(input.trim()),
-                  350,
-                );
+        <div className={report ? s.compact : s.intro}>
+          {!report && (
+            <>
+              <WeatherScene />
+              <div className={s.copy}>
+                <h2>Where to next?</h2>
+                <p>Explore local skies, air quality and the week ahead.</p>
+              </div>
+            </>
+          )}
+          <form
+            className={s.tools}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (query.trim().length >= 2 && !busy) void search(query.trim());
             }}
-            slotProps={{ htmlInput: { maxLength: 100 } }}
-          />
-          <Button
-            type="submit"
-            disabled={!!busy || query.trim().length < 2}
-            variant="contained"
           >
-            Search
-          </Button>
-          <Button
-            onClick={locate}
-            disabled={!!busy}
-            startIcon={<MyLocationOutlined />}
-            variant="outlined"
-            sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
-          >
-            Use my location
-          </Button>
-        </Stack>
+            <div className={s.search}>
+              <InputBase
+                fullWidth
+                placeholder="Search city or town"
+                value={query}
+                onChange={(e) => {
+                  active.current?.abort();
+                  setMatches([]);
+                  setBusy("");
+                  setError("");
+                  const input = e.target.value;
+                  setQuery(input);
+                  clearTimeout(debounce.current);
+                  if (input.trim().length >= 3)
+                    debounce.current = window.setTimeout(
+                      () => void search(input.trim()),
+                      350,
+                    );
+                }}
+                slotProps={{
+                  input: { maxLength: 100, "aria-label": "City or town" },
+                }}
+              />
+              <button
+                aria-label="Search"
+                type="submit"
+                disabled={!!busy || query.trim().length < 2}
+              >
+                <Search />
+              </button>
+            </div>
+            <button
+              type="button"
+              className={s.locate}
+              onClick={locate}
+              disabled={!!busy}
+            >
+              <MyLocationOutlined fontSize="small" />
+              Use my location
+            </button>
+          </form>
+        </div>
         {busy && <Typography role="status">{busy}</Typography>}
         {error && <Alert severity="warning">{error}</Alert>}
         {matches.length > 0 ? (
-          <Stack>
+          <Stack className={s.matches}>
             <Typography role="status">
               Choose a location ({matches.length})
             </Typography>
@@ -266,7 +278,7 @@ export default function WeatherPanel() {
             )}
           </Stack>
         )}
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="caption" color="text.secondary">
           <Link href="https://open-meteo.com/">Open-Meteo</Link> receives your
           search as you type and approximate coordinates for forecasts. Device
           location is optional. Recent cities stay in this browser.
@@ -274,6 +286,7 @@ export default function WeatherPanel() {
       </Stack>
       {report && (
         <WeatherReport
+          key={`${report.place.latitude}:${report.place.longitude}`}
           place={report.place}
           data={report.data}
           fahrenheit={unit === "F"}

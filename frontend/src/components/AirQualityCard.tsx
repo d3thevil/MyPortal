@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Card, Stack, Typography, Link } from "@mui/material";
+import { Typography, Link } from "@mui/material";
+import s from "./WeatherReport.module.css";
 import { airQuality, type AirQuality, type Place } from "@/services/weather";
 
 const bands = [
@@ -30,25 +31,23 @@ export function AirQualityCard({ place }: { place: Place }) {
   const index = Math.round(air?.us_aqi ?? 0);
   const [, category, color] = bands.find(([max]) => index <= max) ?? bands[5];
   return (
-    <Card
-      component="section"
-      sx={{ mt: 2, p: 2.5, borderLeft: air ? `5px solid ${color}` : undefined }}
-    >
-      <Typography component="h3" variant="h6">
-        Air quality
-      </Typography>
+    <section className={s.card}>
+      <h2>Air quality</h2>
+      <p>US Air Quality Index</p>
       <div role="status">
         {air ? (
-          <Stack
-            direction="row"
-            sx={{ alignItems: "center", flexWrap: "wrap", gap: 2, my: 1 }}
-          >
-            <strong>
-              US AQI {index} · {category}
-            </strong>
-            <span>PM2.5: {particles(air.pm2_5)}</span>
-            <span>PM10: {particles(air.pm10)}</span>
-          </Stack>
+          <div className={s.air}>
+            <strong style={{ borderColor: color }}>{index}</strong>
+            <b>{category}</b>
+            <div>
+              <span>PM2.5</span>
+              {particles(air.pm2_5)}
+            </div>
+            <div>
+              <span>PM10</span>
+              {particles(air.pm10)}
+            </div>
+          </div>
         ) : air === null ? (
           "Air quality unavailable for this location."
         ) : (
@@ -64,6 +63,6 @@ export function AirQualityCard({ place }: { place: Place }) {
           Open-Meteo
         </Link>
       </Typography>
-    </Card>
+    </section>
   );
 }

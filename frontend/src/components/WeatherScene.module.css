@@ -1,0 +1,120 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--zenith), var(--edge) 70%);
+}
+.dusk {
+  --zenith: #5650ba;
+  --edge: #ffa990;
+}
+.night {
+  --zenith: #101436;
+  --edge: #7167be;
+}
+.sun {
+  --zenith: #217dd4;
+  --edge: #ffcf91;
+}
+.rain {
+  --zenith: #253759;
+  --edge: #7b9cb5;
+}
+.cloud {
+  --zenith: #4768ad;
+  --edge: #ebc6bd;
+}
+.snow {
+  --zenith: #497098;
+  --edge: #e0f7ff;
+}
+.scene svg,
+.scene::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene::after {
+  content: "";
+  background: linear-gradient(90deg, #111b45ed, #1b214fc9 35%, transparent 74%);
+}
+.orb {
+  position: absolute;
+  width: min(15%, 16vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff1bd;
+  top: 24%;
+  left: 65%;
+  box-shadow:
+    0 0 60px #ffe8a4aa,
+    0 0 0 20px #ffffff16,
+    0 0 0 44px #ffffff10;
+}
+.night .orb {
+  background: #eff6ff;
+  box-shadow: 0 0 55px #dddcff99;
+}
+@media (max-width: 700px) {
+  .scene svg {
+    width: 155%;
+    left: -52%;
+  }
+  .scene .orb {
+    width: 19%;
+    left: 72%;
+    top: 14%;
+  }
+  .scene::after {
+    background:
+      linear-gradient(105deg, #111b45e8, transparent 105%),
+      linear-gradient(transparent 30%, #111b45aa);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clouds {
+    animation: drift 4.8s ease-out both;
+  }
+  .orb {
+    animation: rise 1.3s ease-out both;
+  }
+  .glints {
+    animation: shine 1.2s ease-in-out 4 alternate;
+  }
+  .fall {
+    animation: fall 1.6s linear 3 both;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-60px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(45px);
+  }
+}
+@keyframes shine {
+  to {
+    opacity: 0.2;
+    transform: translateX(12px);
+  }
+}
+@keyframes fall {
+  0% {
+    opacity: 0.4;
+  }
+  25%,
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-12px, 65px);
+    opacity: 0.4;
+  }
+}
