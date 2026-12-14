@@ -1,4 +1,4 @@
-.mobile {
+.menu {
   position: relative;
 }
 .trigger {
@@ -44,7 +44,9 @@
   box-shadow: 0 14px 44px #10102e38;
   transform-origin: top right;
 }
-.panel a {
+.panel a,
+.logout,
+.identity {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -70,10 +72,27 @@
   border-radius: 50%;
   background: currentColor;
 }
-@media (min-width: 600px) {
-  .mobile {
-    display: none;
-  }
+.identity {
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--mui-palette-divider);
+  border-radius: 0;
+  margin-bottom: 4px;
+}
+.logout {
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  color: var(--mui-palette-error-main);
+}
+.logout:hover {
+  background: var(--mui-palette-action-hover);
+}
+.logout:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 @media (max-width: 369px) {
   .weatherText {

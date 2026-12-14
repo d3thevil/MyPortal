@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -16,6 +17,7 @@ import {
   type PortalUser,
 } from "@/services/auth";
 import { clearTaskCache } from "@/services/tasks";
+import { useRouter } from "next/navigation";
 
 type AuthState =
   | { status: "loading" | "guest" | "error" }
@@ -29,6 +31,7 @@ const AuthContext = createContext<{
 } | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [state, setState] = useState<AuthState>({ status: "loading" });
   const request = useRef<AbortController | null>(null);
   const owner = useRef<string | undefined>(undefined);
@@ -84,7 +87,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     request.current?.abort();
     clearTaskCache();
     lastCheck.current = Date.now();
-    publish({ status: "guest" });
+    // Leave the protected route in the same transition as clearing the session.
+    startTransition(() => {
+      router.replace("/");
+      publish({ status: "guest" });
+    });
   }
 
   return (

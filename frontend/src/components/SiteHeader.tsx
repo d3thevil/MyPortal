@@ -4,6 +4,11 @@ import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import LoginOutlined from "@mui/icons-material/LoginOutlined";
+import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
+import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import { Alert, Avatar, Snackbar } from "@mui/material";
+import { authError } from "@/services/auth";
 import PersonAddOutlined from "@mui/icons-material/PersonAddOutlined";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
@@ -17,20 +22,18 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
-  const { state } = useAuth();
   const path = usePathname();
   const weather = path === "/weather";
   return (
     <AppBar
       component="header"
-      position="static"
+      position="sticky"
       color="inherit"
       elevation={0}
       sx={{
         borderBottom: 1,
         borderColor: "divider",
-        position: { xs: "sticky", sm: "static" },
-        zIndex: { xs: "appBar", sm: "auto" },
+        zIndex: "appBar",
         top: 0,
       }}
     >
@@ -52,7 +55,7 @@ export function SiteHeader() {
               fontSize: { xs: "1.05rem", sm: "1.15rem" },
               fontWeight: 800,
               px: { xs: 0, sm: 1 },
-              mr: { xs: "auto", sm: 0 },
+              mr: "auto",
               "@media(max-width:350px)": {
                 "& .MuiButton-startIcon": { display: "none" },
               },
@@ -67,24 +70,18 @@ export function SiteHeader() {
             startIcon={<WbSunnyOutlined />}
             aria-current={weather ? "page" : undefined}
             sx={{
-              mr: { sm: "auto" },
-              bgcolor: {
-                xs: weather ? "primary.main" : "action.hover",
-                sm: weather ? "action.selected" : "transparent",
+              bgcolor: weather ? "primary.main" : "action.hover",
+              minWidth: 44,
+              px: 1.3,
+              borderRadius: "24px",
+              color: weather ? "primary.contrastText" : "primary.main",
+              "&:hover": {
+                bgcolor: weather ? "primary.main" : "action.selected",
               },
-              "@media(max-width:599.95px)": {
-                minWidth: 44,
-                px: 1.3,
-                borderRadius: "24px",
-                color: weather ? "primary.contrastText" : "primary.main",
-                "&:hover": {
-                  bgcolor: weather ? "primary.main" : "action.selected",
-                },
-                "& .MuiButton-startIcon": {
-                  ml: 0,
-                  mr: 0.75,
-                  color: weather ? "inherit" : "#dc9020",
-                },
+              "& .MuiButton-startIcon": {
+                ml: 0,
+                mr: 0.75,
+                color: weather ? "inherit" : "#dc9020",
               },
               "@media(max-width:369px)": { "& .MuiButton-startIcon": { m: 0 } },
             }}
@@ -103,31 +100,7 @@ export function SiteHeader() {
             }}
           >
             <ThemeToggle />
-            <MobileMenu
-              key={path}
-              path={path}
-              signedIn={state.status === "authenticated"}
-            />
-            <Stack
-              direction="row"
-              spacing={0.5}
-              sx={{ display: { xs: "none", sm: "flex" } }}
-            >
-              {state.status === "authenticated" ? (
-                <Button component={Link} href="/dashboard" variant="contained">
-                  Dashboard
-                </Button>
-              ) : (
-                <>
-                  <Button component={Link} href="/login">
-                    Sign In
-                  </Button>
-                  <Button component={Link} href="/signup" variant="contained">
-                    Sign Up
-                  </Button>
-                </>
-              )}
-            </Stack>
+            <NavigationMenu key={path} path={path} />
           </Stack>
         </Stack>
       </Container>
@@ -135,7 +108,24 @@ export function SiteHeader() {
   );
 }
 
-function MobileMenu({ path, signedIn }: { path: string; signedIn: boolean }) {
+function NavigationMenu({ path }: { path: string }) {
+  const { state, signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const user = state.status === "authenticated" ? state.user : null;
+  const [error, setError] = useState("");
+  async function logout() {
+    setError("");
+    setSigningOut(true);
+    try {
+      await signOut();
+      setOpen(false);
+      trigger.current?.focus();
+    } catch (failure) {
+      setError(authError(failure));
+    } finally {
+      setSigningOut(false);
+    }
+  }
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -151,14 +141,10 @@ function MobileMenu({ path, signedIn }: { path: string; signedIn: boolean }) {
         trigger.current?.focus();
       }
     }
-    const wide = window.matchMedia("(min-width:600px)");
-    const close = () => setOpen(false);
-    wide.addEventListener("change", close);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
     document.addEventListener("keydown", escape);
     return () => {
-      wide.removeEventListener("change", close);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
@@ -167,28 +153,48 @@ function MobileMenu({ path, signedIn }: { path: string; signedIn: boolean }) {
   const links = [
     { href: "/", label: "Home", Icon: HomeOutlined },
     { href: "/weather", label: "Weather", Icon: WbSunnyOutlined },
-    ...(signedIn
-      ? [{ href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined }]
+    ...(user
+      ? [
+          { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
+          { href: "/tasks", label: "My Tasks", Icon: ChecklistOutlined },
+          { href: "/profile", label: "My Profile", Icon: PersonOutlined },
+        ]
       : [
           { href: "/login", label: "Sign In", Icon: LoginOutlined },
           { href: "/signup", label: "Sign Up", Icon: PersonAddOutlined },
         ]),
   ];
   return (
-    <div className={styles.mobile} ref={root}>
+    <div className={styles.menu} ref={root}>
       <button
         type="button"
         ref={trigger}
         className={styles.trigger}
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
-        aria-controls="mobile-links"
+        aria-controls="portal-links"
         onClick={() => setOpen((v) => !v)}
       >
         <span />
         <span />
       </button>
-      <div className={styles.panel} id="mobile-links" hidden={!open}>
+      <div className={styles.panel} id="portal-links" hidden={!open}>
+        {user && (
+          <div className={styles.identity}>
+            <Avatar
+              aria-hidden="true"
+              sx={{
+                width: 32,
+                height: 32,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+              }}
+            >
+              {Array.from(user.name)[0]?.toUpperCase()}
+            </Avatar>
+            {user.name}
+          </div>
+        )}
         {links.map(({ href, label, Icon }) => (
           <Link
             key={href}
@@ -200,7 +206,23 @@ function MobileMenu({ path, signedIn }: { path: string; signedIn: boolean }) {
             {label}
           </Link>
         ))}
+        {user && (
+          <button
+            type="button"
+            className={styles.logout}
+            disabled={signingOut}
+            onClick={() => void logout()}
+          >
+            <LogoutOutlined fontSize="small" />
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        )}
       </div>
+      <Snackbar open={!!error} onClose={() => setError("")}>
+        <Alert severity="error" onClose={() => setError("")}>
+          {error}
+        </Alert>
+      </Snackbar>
     </div>
   );
 }

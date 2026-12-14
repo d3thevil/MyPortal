@@ -3,6 +3,7 @@ import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/context/AuthContext";
+import { SiteHeader } from "@/components/SiteHeader";
 import { PortalThemeProvider } from "@/theme/ThemeProvider";
 
 export const metadata: Metadata = {
@@ -22,7 +23,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <AppRouterCacheProvider>
           <PortalThemeProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <SiteHeader />
+              {children}
+            </AuthProvider>
           </PortalThemeProvider>
         </AppRouterCacheProvider>
       </body>
