@@ -23,7 +23,6 @@ import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
   const path = usePathname();
-  const weather = path === "/weather";
   return (
     <AppBar
       component="header"
@@ -62,31 +61,6 @@ export function SiteHeader() {
             }}
           >
             MyPortal
-          </Button>
-          <Button
-            component={Link}
-            href="/weather"
-            aria-label="Weather"
-            startIcon={<WbSunnyOutlined />}
-            aria-current={weather ? "page" : undefined}
-            sx={{
-              bgcolor: weather ? "primary.main" : "action.hover",
-              minWidth: 44,
-              px: 1.3,
-              borderRadius: "24px",
-              color: weather ? "primary.contrastText" : "primary.main",
-              "&:hover": {
-                bgcolor: weather ? "primary.main" : "action.selected",
-              },
-              "& .MuiButton-startIcon": {
-                ml: 0,
-                mr: 0.75,
-                color: weather ? "inherit" : "#dc9020",
-              },
-              "@media(max-width:369px)": { "& .MuiButton-startIcon": { m: 0 } },
-            }}
-          >
-            <span className={styles.weatherText}>Weather</span>
           </Button>
           <Stack
             component="nav"
@@ -175,8 +149,12 @@ function NavigationMenu({ path }: { path: string }) {
         aria-controls="portal-links"
         onClick={() => setOpen((v) => !v)}
       >
-        <span />
-        <span />
+        <span className={styles.icon} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        {open ? "Close" : "Menu"}
       </button>
       <div className={styles.panel} id="portal-links" hidden={!open}>
         {user && (

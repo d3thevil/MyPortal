@@ -2,33 +2,40 @@
   position: relative;
 }
 .trigger {
-  display: grid;
-  place-content: center;
-  gap: 6px;
-  width: 44px;
-  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
   border: 0;
   border-radius: 15px;
   cursor: pointer;
   color: var(--mui-palette-primary-contrastText);
   background: var(--mui-palette-primary-main);
 }
-.trigger span {
+.icon {
+  display: grid;
+  gap: 4px;
+}
+.icon span {
   height: 2px;
   width: 20px;
   background: currentColor;
   border-radius: 3px;
 }
-.trigger span:last-child {
-  width: 14px;
-  justify-self: end;
+.trigger[aria-expanded="true"] .icon span:first-child {
+  transform: translateY(6px) rotate(45deg);
 }
-.trigger[aria-expanded="true"] span:first-child {
-  transform: translateY(4px) rotate(45deg);
+.trigger[aria-expanded="true"] .icon span:nth-child(2) {
+  opacity: 0;
 }
-.trigger[aria-expanded="true"] span:last-child {
-  width: 20px;
-  transform: translateY(-4px) rotate(-45deg);
+.trigger[aria-expanded="true"] .icon span:last-child {
+  transform: translateY(-6px) rotate(-45deg);
 }
 .panel {
   position: absolute;
@@ -94,16 +101,11 @@
   opacity: 0.65;
   cursor: wait;
 }
-@media (max-width: 369px) {
-  .weatherText {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .trigger span {
+  .icon span {
     transition:
       transform 0.2s ease,
-      width 0.2s ease;
+      opacity 0.2s ease;
   }
   .panel:not([hidden]) {
     animation: reveal 0.22s ease-out;
