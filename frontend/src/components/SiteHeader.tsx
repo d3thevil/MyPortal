@@ -30,6 +30,7 @@ export function SiteHeader() {
         borderBottom: 1,
         borderColor: "divider",
         position: { xs: "sticky", sm: "static" },
+        zIndex: { xs: "appBar", sm: "auto" },
         top: 0,
       }}
     >
