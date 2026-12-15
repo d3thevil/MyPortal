@@ -3,7 +3,6 @@
 import {
   Alert,
   Button,
-  Card,
   Dialog,
   DialogActions,
   DialogContent,
@@ -17,6 +16,10 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { authError, changePassword, updateProfile } from "@/services/auth";
 
+import { WorkspaceBanner } from "./WorkspaceBanner";
+import s from "./Workspace.module.css";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 export function ProfileSettings() {
   const { state, refresh } = useAuth();
   const [dialog, setDialog] = useState(false);
@@ -58,71 +61,96 @@ export function ProfileSettings() {
   }
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 760 }}>
-      <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>
-        My Profile
-      </Typography>
+    <Stack spacing={3}>
+      <WorkspaceBanner
+        label="Account settings"
+        title="My Profile"
+        visual={
+          <span aria-hidden="true">
+            {user.name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => Array.from(word)[0])
+              .join("")
+              .toUpperCase()}
+          </span>
+        }
+      >
+        <p>{user.name}</p>
+      </WorkspaceBanner>
       {!dialog && error && <Alert severity="error">{error}</Alert>}
-      <Card sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack spacing={2}>
-          <Typography component="h2" variant="h6">
-            Account information
-          </Typography>
-          <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
-            {user.email} · {user.role === "admin" ? "Administrator" : "User"}
-          </Typography>
-          <Typography color="text.secondary">
-            Joined{" "}
-            {new Date(user.createdAt).toLocaleDateString(undefined, {
-              dateStyle: "long",
-            })}
-          </Typography>
-          <Stack
-            key={user.name}
-            component="form"
-            spacing={2}
-            onSubmit={(event) => {
-              event.preventDefault();
-              const name = String(
-                new FormData(event.currentTarget).get("name") ?? "",
-              ).trim();
-              if (!name) {
-                setError("Enter your full name.");
-                return;
-              }
-              void run(() => updateProfile(name), "Profile updated.");
-            }}
-          >
-            <TextField
-              name="name"
-              label="Full name"
-              defaultValue={user.name}
-              required
-              autoComplete="name"
-              slotProps={{ htmlInput: { maxLength: 100 } }}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              loading={pending}
-              sx={{ alignSelf: "flex-start" }}
+      <div className={s.grid}>
+        <section className={s.panel}>
+          <Stack spacing={2}>
+            <Typography component="h2" variant="h6">
+              <PersonOutlined />
+              Account information
+            </Typography>
+            <Typography
+              color="text.secondary"
+              sx={{ overflowWrap: "anywhere" }}
             >
-              Save name
+              {user.email} · {user.role === "admin" ? "Administrator" : "User"}
+            </Typography>
+            <Typography color="text.secondary">
+              Joined{" "}
+              {new Date(user.createdAt).toLocaleDateString(undefined, {
+                dateStyle: "long",
+              })}
+            </Typography>
+            <Stack
+              key={user.name}
+              component="form"
+              spacing={2}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const name = String(
+                  new FormData(event.currentTarget).get("name") ?? "",
+                ).trim();
+                if (!name) {
+                  setError("Enter your full name.");
+                  return;
+                }
+                void run(() => updateProfile(name), "Profile updated.");
+              }}
+            >
+              <TextField
+                name="name"
+                label="Full name"
+                defaultValue={user.name}
+                required
+                autoComplete="name"
+                slotProps={{ htmlInput: { maxLength: 100 } }}
+              />
+              <Button
+                type="submit"
+                variant="contained"
+                loading={pending}
+                sx={{ alignSelf: "flex-start" }}
+              >
+                Save name
+              </Button>
+            </Stack>
+          </Stack>
+        </section>
+        <section className={s.panel}>
+          <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+            <Typography component="h2" variant="h6">
+              <LockOutlined />
+              Security
+            </Typography>
+            <Typography color="text.secondary">
+              Changing your password signs you out on other devices.
+            </Typography>
+            <Button variant="outlined" disabled={pending} onClick={openDialog}>
+              Change password
             </Button>
           </Stack>
-        </Stack>
-      </Card>
-      <Card sx={{ p: { xs: 2, sm: 3 } }}>
-        <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-          <Typography component="h2" variant="h6">
-            Security
-          </Typography>
-          <Button variant="outlined" disabled={pending} onClick={openDialog}>
-            Change password
-          </Button>
-        </Stack>
-      </Card>
+        </section>
+      </div>
       <Dialog
+        slotProps={{ paper: { className: s.dialog } }}
         open={dialog}
         onClose={closeDialog}
         aria-labelledby="profile-dialog-title"

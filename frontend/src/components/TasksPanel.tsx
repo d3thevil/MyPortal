@@ -14,13 +14,7 @@ import {
   Skeleton,
   Snackbar,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
   TablePagination,
-  TableRow,
   TextField,
   Typography,
 } from "@mui/material";
@@ -36,12 +30,15 @@ import {
   type TaskInput,
 } from "@/services/tasks";
 
-type Editor = { kind: "create" } | { kind: "edit" | "delete"; task: Task };
-const statusColors = {
-  pending: "default",
-  in_progress: "info",
-  completed: "success",
-} as const;
+import { WorkspaceBanner } from "./WorkspaceBanner";
+import s from "./Workspace.module.css";
+import { TaskStatus } from "./TaskStatus";
+import { TaskComposer } from "./TaskComposer";
+import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
+import EventOutlined from "@mui/icons-material/EventOutlined";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+type Editor = { kind: "edit" | "delete"; task: Task };
 const priorityColors = {
   low: "default",
   medium: "warning",
@@ -105,7 +102,7 @@ export function TasksPanel() {
     setError("");
     setEditor(next);
   };
-  const task = editor && editor.kind !== "create" ? editor.task : undefined;
+  const task = editor?.task;
 
   async function submit(values: FormData) {
     if (!editor || pending) return;
@@ -127,15 +124,9 @@ export function TasksPanel() {
             priority: values.get("priority") as TaskInput["priority"],
             dueDate: String(values.get("dueDate") ?? "") || null,
           },
-          task?._id,
+          editor.task._id,
         );
-      setNotice(
-        editor.kind === "delete"
-          ? "Task deleted."
-          : editor.kind === "edit"
-            ? "Task updated."
-            : "Task added.",
-      );
+      setNotice(editor.kind === "delete" ? "Task deleted." : "Task updated.");
       changeFilters({});
       setRevision((value) => value + 1);
       setEditor(null);
@@ -148,82 +139,99 @@ export function TasksPanel() {
 
   return (
     <Stack spacing={3}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
+      <WorkspaceBanner
+        label="Task planner"
+        title="My Tasks"
+        visual={<ChecklistOutlined />}
       >
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>
-            My Tasks
-          </Typography>
-          <Typography color="text.secondary">
-            Organize your work and track its progress.
-          </Typography>
-        </Box>
-        <Button variant="contained" onClick={() => open({ kind: "create" })}>
-          Add task
-        </Button>
-      </Stack>
-      <Box
-        sx={{
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2, minmax(0, 1fr))",
-            lg: "2fr 1fr 1fr 1.5fr",
-          },
+        <p>Plan your work and track deadlines.</p>
+      </WorkspaceBanner>
+      <TaskComposer
+        onSaved={() => {
+          setNotice("Task added.");
+          changeFilters({});
+          setRevision((value) => value + 1);
         }}
-      >
-        <TextField
-          label="Search tasks"
-          value={filters.search}
-          onChange={(event) => changeFilters({ search: event.target.value })}
-          slotProps={{ htmlInput: { maxLength: 100 } }}
-        />
-        <TextField
-          select
-          label="Status"
-          value={filters.status}
-          onChange={(event) => changeFilters({ status: event.target.value })}
-          slotProps={{ inputLabel: { shrink: true } }}
+      />
+      <div className={s.filters}>
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              xs: "minmax(0,1fr)",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "2fr 1fr 1fr 1.5fr",
+            },
+          }}
         >
-          <MenuItem value="">All statuses</MenuItem>
-          {Object.entries(statuses).map(([value, label]) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          label="Priority"
-          value={filters.priority}
-          onChange={(event) => changeFilters({ priority: event.target.value })}
-          slotProps={{ inputLabel: { shrink: true } }}
-        >
-          <MenuItem value="">All priorities</MenuItem>
-          {Object.entries(priorities).map(([value, label]) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          label="Sort by"
-          value={filters.sort}
-          onChange={(event) => changeFilters({ sort: event.target.value })}
-        >
-          <MenuItem value="createdAt:desc">Newest first</MenuItem>
-          <MenuItem value="createdAt:asc">Oldest first</MenuItem>
-          <MenuItem value="dueDate:asc">Earliest due date</MenuItem>
-          <MenuItem value="dueDate:desc">Latest due date</MenuItem>
-          <MenuItem value="priority:desc">Highest priority</MenuItem>
-          <MenuItem value="priority:asc">Lowest priority</MenuItem>
-        </TextField>
-      </Box>
+          <TextField
+            label="Search tasks"
+            value={filters.search}
+            onChange={(event) => changeFilters({ search: event.target.value })}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
+          />
+          <TextField
+            select
+            label="Status"
+            value={filters.status}
+            onChange={(event) => changeFilters({ status: event.target.value })}
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: { displayEmpty: true },
+            }}
+          >
+            <MenuItem value="">All statuses</MenuItem>
+            {Object.entries(statuses).map(([value, label]) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Priority"
+            value={filters.priority}
+            onChange={(event) =>
+              changeFilters({ priority: event.target.value })
+            }
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: { displayEmpty: true },
+            }}
+          >
+            <MenuItem value="">All priorities</MenuItem>
+            {Object.entries(priorities).map(([value, label]) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Sort by"
+            value={filters.sort}
+            onChange={(event) => changeFilters({ sort: event.target.value })}
+          >
+            <MenuItem value="createdAt:desc">Newest first</MenuItem>
+            <MenuItem value="createdAt:asc">Oldest first</MenuItem>
+            <MenuItem value="dueDate:asc">Earliest due date</MenuItem>
+            <MenuItem value="dueDate:desc">Latest due date</MenuItem>
+            <MenuItem value="priority:desc">Highest priority</MenuItem>
+            <MenuItem value="priority:asc">Lowest priority</MenuItem>
+          </TextField>
+        </Box>
+        {(filters.search || filters.priority || filters.status) && (
+          <Button
+            sx={{ mt: 1 }}
+            onClick={() =>
+              changeFilters({ search: "", priority: "", status: "" })
+            }
+          >
+            Clear filters
+          </Button>
+        )}
+      </div>
       {!current ? (
         <Stack role="status" aria-label="Loading tasks">
           {[0, 1, 2].map((row) => (
@@ -254,99 +262,70 @@ export function TasksPanel() {
           </Typography>
         </Paper>
       ) : (
-        <Paper variant="outlined">
-          <TableContainer>
-            <Table aria-label="My tasks">
-              <TableHead>
-                <TableRow>
-                  {["Task", "Status", "Priority", "Due date", "Actions"].map(
-                    (label) => (
-                      <TableCell key={label}>{label}</TableCell>
-                    ),
-                  )}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {current.tasks.map((item) => (
-                  <TableRow key={item._id}>
-                    <TableCell
-                      component="th"
-                      scope="row"
-                      sx={{
-                        minWidth: 140,
-                        maxWidth: 320,
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      <Typography sx={{ fontWeight: 600 }}>
-                        {item.title}
-                      </Typography>
-                      {item.description && (
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{
-                            whiteSpace: "pre-wrap",
-                            display: "-webkit-box",
-                            WebkitBoxOrient: "vertical",
-                            WebkitLineClamp: 2,
-                            overflow: "hidden",
-                          }}
-                        >
-                          {item.description}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        label={statuses[item.status]}
-                        color={statusColors[item.status]}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        label={priorities[item.priority]}
-                        color={priorityColors[item.priority]}
-                      />
-                    </TableCell>
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      {item.dueDate
-                        ? new Date(item.dueDate).toLocaleDateString(undefined, {
-                            timeZone: "UTC",
-                            dateStyle: "medium",
-                          })
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <Stack direction="row">
-                        <Button
-                          aria-label={`Edit ${item.title}`}
-                          onClick={() => open({ kind: "edit", task: item })}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          color="error"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => open({ kind: "delete", task: item })}
-                        >
-                          Delete
-                        </Button>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {!current.tasks.length && (
-                  <TableRow>
-                    <TableCell colSpan={5}>No tasks on this page.</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+        <div>
+          <div className={s.row}>
+            <h2>
+              {current.total} {current.total === 1 ? "task" : "tasks"}
+            </h2>
+          </div>
+          <ul
+            aria-label="My tasks"
+            className={s.tasks}
+            style={{ marginTop: 16 }}
+          >
+            {current.tasks.map((item, index) => (
+              <li
+                key={item._id}
+                className={s.task}
+                style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+              >
+                <div className={s.row}>
+                  <TaskStatus status={item.status} />
+                  <Chip
+                    variant="outlined"
+                    size="small"
+                    label={`${priorities[item.priority]} priority`}
+                    color={priorityColors[item.priority]}
+                  />
+                </div>
+                <h3>{item.title}</h3>
+                {item.description && <p>{item.description}</p>}
+                <div className={s.meta}>
+                  <EventOutlined fontSize="small" />
+                  {item.dueDate
+                    ? `Due ${new Date(item.dueDate).toLocaleDateString(undefined, { timeZone: "UTC", dateStyle: "medium" })}`
+                    : "No due date"}
+                </div>
+                <div className={s.actions}>
+                  <Button
+                    startIcon={<EditOutlined />}
+                    aria-label={`Edit ${item.title}`}
+                    onClick={() => open({ kind: "edit", task: item })}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    startIcon={<DeleteOutlined />}
+                    color="error"
+                    aria-label={`Delete ${item.title}`}
+                    onClick={() => open({ kind: "delete", task: item })}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {!current.tasks.length && <p>No tasks on this page.</p>}
           <TablePagination
+            sx={{
+              "& .MuiToolbar-root": {
+                flexWrap: "wrap",
+                justifyContent: "center",
+                px: 0,
+              },
+              "& .MuiTablePagination-spacer": { display: "none" },
+            }}
             component="div"
             count={current.total}
             page={Math.min(
@@ -360,9 +339,10 @@ export function TasksPanel() {
               changeFilters({ limit: Number(event.target.value) })
             }
           />
-        </Paper>
+        </div>
       )}
       <Dialog
+        slotProps={{ paper: { className: s.dialog } }}
         open={editor !== null}
         onClose={() => {
           if (!pending) setEditor(null);
@@ -380,11 +360,7 @@ export function TasksPanel() {
             }}
           >
             <DialogTitle id="task-dialog-title">
-              {editor.kind === "delete"
-                ? "Delete task?"
-                : editor.kind === "edit"
-                  ? "Edit task"
-                  : "Add task"}
+              {editor.kind === "delete" ? "Delete task?" : "Edit task"}
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2} sx={{ pt: 1 }}>

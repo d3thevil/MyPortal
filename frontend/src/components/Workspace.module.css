@@ -1,0 +1,372 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(24px, 4vw, 50px);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 100% 110%, #227f91, transparent 51%),
+    radial-gradient(ellipse at 70% -40%, #9465fc, transparent 60%),
+    linear-gradient(115deg, #211b48, #463796 80%);
+  color: white;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#fff6 1px, transparent 1.5px) 0 0/23px 23px;
+  mask-image: linear-gradient(110deg, transparent 38%, black);
+}
+.copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.copy > span {
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #d7d1ff;
+}
+.copy h1 {
+  font-size: clamp(1.85rem, 4vw, 3.15rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  margin: 8px 0;
+  line-height: 1.12;
+}
+.copy p {
+  margin: 0;
+  color: #eeecff;
+}
+.copy .action {
+  background: white;
+  color: #37287e;
+  margin-top: 20px;
+  border-radius: 14px;
+}
+.copy .action:hover {
+  background: #e6fffa;
+}
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(116px, 14vw, 168px);
+  aspect-ratio: 1;
+  margin-inline: 6%;
+  border-radius: 50%;
+  background: #191c5155;
+  box-shadow:
+    0 0 0 12px #ffffff0c,
+    0 0 0 30px #ffffff08;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+}
+.orbit::before,
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: -16% -52%;
+  border: 1px solid #ffffff4a;
+  border-radius: 50%;
+  transform: rotate(-26deg);
+  z-index: -1;
+}
+.orbit::after {
+  inset: -30% -85%;
+  border-color: #ffffff29;
+}
+.orbit > svg {
+  font-size: 1.2em;
+  color: #abffe2;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.15;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #ffffff26;
+  stroke-width: 7;
+}
+.ring circle + circle {
+  stroke: #8efad6;
+}
+.ring strong {
+  font-size: clamp(1.45rem, 3vw, 2.55rem);
+  letter-spacing: -0.05em;
+}
+.ring small {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.grid,
+.metrics,
+.tasks {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.panel,
+.metric,
+.task,
+.filters {
+  padding: clamp(18px, 2.4vw, 30px);
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+  border-radius: 22px;
+  box-shadow: 0 6px 24px #13113206;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.panel h2,
+.row h2 {
+  font-size: 1.22rem;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel h2 svg {
+  color: var(--mui-palette-primary-main);
+}
+.row,
+.actions,
+.meta,
+.metric dt,
+.recent li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.row,
+.recent li {
+  justify-content: space-between;
+}
+.metric {
+  padding: clamp(14px, 2vw, 23px);
+}
+.metric dt,
+.panel dt,
+.meta,
+.task p,
+.recent small {
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.88rem;
+}
+.metric dd {
+  margin: 8px 0 14px;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+.metric span {
+  height: 6px;
+  display: block;
+  background: var(--mui-palette-action-selected);
+  border-radius: 6px;
+}
+.metric i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+}
+.all i {
+  background: #967af6;
+}
+.pending i {
+  background: #faa643;
+}
+.in_progress i {
+  background: #459df1;
+}
+.completed i {
+  background: #24bf98;
+}
+.recent,
+.panel dl,
+.tasks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.recent li,
+.panel dl > div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--mui-palette-divider);
+}
+.recent li:last-child,
+.panel dl > div:last-child {
+  border: 0;
+}
+.recent small {
+  display: block;
+  margin-top: 4px;
+}
+.panel dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+}
+.tasks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.task h3,
+.task p {
+  margin: 0;
+}
+.task p {
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task .meta {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.actions {
+  border-top: 1px solid var(--mui-palette-divider);
+  padding-top: 6px;
+  justify-content: flex-end;
+  gap: 0;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  border-radius: 16px;
+  padding: 6px 10px;
+  background: var(--mui-palette-action-hover);
+}
+.status i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.dialog {
+  border-radius: 24px !important;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .banner {
+    padding: 22px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .orbit {
+    width: 94px;
+    margin: 0 0 0 auto;
+  }
+  .copy {
+    flex: 1 1 165px;
+  }
+  .orbit::after,
+  .orbit::before {
+    display: none;
+  }
+  .ring small {
+    font-size: 0.68rem;
+  }
+  .copy h1 {
+    font-size: 1.7rem;
+  }
+  .copy p {
+    font-size: 0.88rem;
+  }
+  .panel,
+  .task,
+  .filters {
+    padding: 16px;
+  }
+  .actions button {
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banner,
+  .panel,
+  .metric,
+  .task {
+    animation: enter 0.42s ease-out backwards;
+  }
+  .ring circle + circle {
+    animation: draw 0.95s ease-out;
+  }
+  .metric i {
+    animation: grow 0.8s ease-out;
+  }
+  .orbit {
+    animation: float 1.8s ease-in-out 2 alternate;
+  }
+  .task {
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+  .task:hover,
+  .task:focus-within {
+    transform: translateY(-3px);
+    border-color: var(--mui-palette-primary-main);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-6px);
+  }
+}

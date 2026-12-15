@@ -2,21 +2,34 @@
 
 import {
   Alert,
-  Box,
   Button,
-  Card,
   LinearProgress,
   Stack,
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { authError } from "@/services/auth";
-import { getTaskStats, statuses, type TaskStats } from "@/services/tasks";
+import { getTaskStats, type TaskStats } from "@/services/tasks";
 import { PortalLink } from "./PortalLink";
 
+import { WorkspaceBanner } from "./WorkspaceBanner";
+import s from "./Workspace.module.css";
+import { ProgressOrbit } from "./WorkspaceBanner";
+import ArrowForward from "@mui/icons-material/ArrowForward";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
+import { TaskStatus } from "./TaskStatus";
 type Result = { data: TaskStats } | { error: string };
 
-export function TaskOverview() {
+export function TaskOverview({
+  name,
+  email,
+  createdAt,
+}: {
+  name: string;
+  email: string;
+  createdAt: string;
+}) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
 
@@ -33,28 +46,36 @@ export function TaskOverview() {
     return () => controller.abort();
   }, [attempt]);
 
+  const stats = result && "data" in result ? result.data : undefined;
   return (
-    <Stack
-      component="section"
-      aria-labelledby="task-overview-heading"
-      spacing={2}
-    >
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-        }}
+    <Stack spacing={3}>
+      <WorkspaceBanner
+        label="Dashboard"
+        title={`Welcome, ${name}`}
+        visual={
+          stats ? (
+            <ProgressOrbit value={stats.completionPercentage} />
+          ) : (
+            <ChecklistOutlined />
+          )
+        }
       >
-        <Typography id="task-overview-heading" component="h2" variant="h5">
-          Task overview
-        </Typography>
-        <Button component={PortalLink} href="/tasks" variant="outlined">
+        <p>
+          {stats?.total
+            ? `${stats.completed} of ${stats.total} tasks complete`
+            : stats
+              ? "Add your first task to start tracking progress."
+              : "Your task overview"}
+        </p>
+        <Button
+          component={PortalLink}
+          href="/tasks"
+          className={s.action}
+          endIcon={<ArrowForward />}
+        >
           My Tasks
         </Button>
-      </Stack>
+      </WorkspaceBanner>
       {!result ? (
         <Stack role="status" spacing={1}>
           <Typography color="text.secondary">Loading task overview…</Typography>
@@ -78,162 +99,107 @@ export function TaskOverview() {
           {result.error}
         </Alert>
       ) : (
-        <OverviewContent stats={result.data} />
+        <Metrics stats={result.data} />
       )}
+      <div className={s.grid}>
+        {stats && (
+          <section className={s.panel}>
+            <h2>
+              <ChecklistOutlined />
+              Recently added
+            </h2>
+            {stats.recentTasks.length === 0 ? (
+              <p>No tasks yet.</p>
+            ) : (
+              <ul className={s.recent}>
+                {stats.recentTasks.map((task) => (
+                  <li key={task._id}>
+                    <div>
+                      <b>{task.title}</b>
+                      {task.dueDate && (
+                        <small>
+                          Due{" "}
+                          {new Date(task.dueDate).toLocaleDateString(
+                            undefined,
+                            { dateStyle: "medium", timeZone: "UTC" },
+                          )}
+                        </small>
+                      )}
+                    </div>
+                    <TaskStatus status={task.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button
+              component={PortalLink}
+              href="/tasks"
+              endIcon={<ArrowForward />}
+            >
+              {stats.total ? "View all tasks" : "Get started"}
+            </Button>
+          </section>
+        )}
+        <section className={s.panel}>
+          <h2>
+            <PersonOutlined />
+            Account details
+          </h2>
+          <dl>
+            {[
+              ["Full name", name],
+              ["Email address", email],
+              [
+                "Account created",
+                new Date(createdAt).toLocaleDateString(undefined, {
+                  dateStyle: "long",
+                }),
+              ],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button
+            component={PortalLink}
+            href="/profile"
+            endIcon={<ArrowForward />}
+          >
+            My Profile
+          </Button>
+        </section>
+      </div>
     </Stack>
   );
 }
-
-function OverviewContent({ stats }: { stats: TaskStats }) {
-  const breakdown = [
-    { label: "Pending", count: stats.pending, color: "text.secondary" },
-    { label: "In progress", count: stats.inProgress, color: "info.main" },
-    { label: "Completed", count: stats.completed, color: "success.main" },
-  ];
-
+function Metrics({ stats }: { stats: TaskStats }) {
+  const items = [
+    ["Total tasks", stats.total, "all"],
+    ["Pending", stats.pending, "pending"],
+    ["In progress", stats.inProgress, "in_progress"],
+    ["Completed", stats.completed, "completed"],
+  ] as const;
   return (
-    <>
-      <Box
-        component="dl"
-        sx={{
-          m: 0,
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: {
-            xs: "repeat(2, minmax(0, 1fr))",
-            lg: "repeat(4, minmax(0, 1fr))",
-          },
-        }}
-      >
-        {[{ label: "Total tasks", count: stats.total }, ...breakdown].map(
-          ({ label, count }) => (
-            <Card component="div" key={label} sx={{ p: 2 }}>
-              <Typography component="dt" variant="body2" color="text.secondary">
-                {label}
-              </Typography>
-              <Typography
-                component="dd"
-                variant="h4"
-                sx={{ m: 0, fontWeight: 700 }}
-              >
-                {count}
-              </Typography>
-            </Card>
-          ),
-        )}
-      </Box>
-      <Box
-        sx={{
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: {
-            xs: "minmax(0, 1fr)",
-            lg: "repeat(2, minmax(0, 1fr))",
-          },
-        }}
-      >
-        <Card sx={{ p: { xs: 2, sm: 3 } }}>
-          <Stack spacing={2}>
-            <Typography component="h3" variant="h6">
-              Task status breakdown
-            </Typography>
-            <Typography color="text.secondary">
-              {stats.completed} of {stats.total} tasks completed (
-              {stats.completionPercentage}%).
-            </Typography>
-            <Stack
-              direction="row"
-              aria-hidden="true"
-              sx={{
-                height: 12,
-                bgcolor: "action.selected",
-                borderRadius: 2,
-                overflow: "hidden",
+    <dl className={s.metrics} aria-label="Task overview">
+      {items.map(([label, count, color], index) => (
+        <div
+          key={label}
+          className={`${s.metric} ${s[color]}`}
+          style={{ animationDelay: `${index * 60}ms` }}
+        >
+          <dt>{label}</dt>
+          <dd>{count}</dd>
+          <span aria-hidden="true">
+            <i
+              style={{
+                width: `${stats.total ? (count / stats.total) * 100 : 0}%`,
               }}
-            >
-              {stats.total > 0 &&
-                breakdown.map(
-                  ({ label, count, color }) =>
-                    count > 0 && (
-                      <Box key={label} sx={{ flex: count, bgcolor: color }} />
-                    ),
-                )}
-            </Stack>
-            <Stack
-              component="ul"
-              spacing={1}
-              sx={{ m: 0, p: 0, listStyle: "none" }}
-            >
-              {breakdown.map(({ label, count, color }) => (
-                <Stack
-                  component="li"
-                  key={label}
-                  direction="row"
-                  spacing={1}
-                  sx={{ alignItems: "center" }}
-                >
-                  <Box
-                    aria-hidden="true"
-                    sx={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      bgcolor: color,
-                    }}
-                  />
-                  <Typography>
-                    {label}: {count}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
-          </Stack>
-        </Card>
-        <Card sx={{ p: { xs: 2, sm: 3 } }}>
-          <Stack spacing={2}>
-            <Typography component="h3" variant="h6">
-              Recently added
-            </Typography>
-            {stats.recentTasks.length === 0 ? (
-              <Typography color="text.secondary">
-                No tasks yet. Add one from My Tasks to get started.
-              </Typography>
-            ) : (
-              <Stack
-                component="ul"
-                spacing={1}
-                sx={{
-                  m: 0,
-                  p: 0,
-                  listStyle: "none",
-                  "& > li + li": {
-                    pt: 1,
-                    borderTop: 1,
-                    borderColor: "divider",
-                  },
-                }}
-              >
-                {stats.recentTasks.map((task) => (
-                  <Box
-                    component="li"
-                    key={task._id}
-                    sx={{ overflowWrap: "anywhere" }}
-                  >
-                    <Typography sx={{ fontWeight: 600 }}>
-                      {task.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {statuses[task.status]}
-                      {task.dueDate &&
-                        ` · Due ${new Date(task.dueDate).toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" })}`}
-                    </Typography>
-                  </Box>
-                ))}
-              </Stack>
-            )}
-          </Stack>
-        </Card>
-      </Box>
-    </>
+            />
+          </span>
+        </div>
+      ))}
+    </dl>
   );
 }
