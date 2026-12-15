@@ -1,0 +1,49 @@
+.panel {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+.panel h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.panel p {
+  color: var(--mui-palette-text-secondary);
+}
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid var(--mui-palette-divider);
+  padding-bottom: 12px;
+}
+.list strong {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.thumb {
+  width: 64px;
+  height: 64px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: var(--mui-palette-action-hover);
+  border-radius: 8px;
+}
+.list button {
+  padding-inline: 8px;
+}
+.panel span[role="status"] {
+  display: block;
+  margin-top: 8px;
+}
