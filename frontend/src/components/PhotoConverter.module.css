@@ -30,6 +30,11 @@
 .panel p {
   color: var(--mui-palette-text-secondary);
 }
+.panel h2.step {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mui-palette-divider);
+}
 .list {
   list-style: none;
   padding: 0;

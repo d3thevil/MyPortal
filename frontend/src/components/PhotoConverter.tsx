@@ -1,11 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Stack } from "@mui/material";
-import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
-import { WorkspaceBanner } from "./WorkspaceBanner";
 import { photoPdf, type PhotoPage } from "@/services/photoPdf";
 import s from "./PhotoConverter.module.css";
-import { PortalLink } from "./PortalLink";
 
 type Photo = PhotoPage & { url: string; name: string };
 async function prepare(file: File): Promise<Photo> {
@@ -184,18 +181,8 @@ export function PhotoConverter() {
   }
   return (
     <Stack spacing={3}>
-      <WorkspaceBanner
-        label="PDF Tools"
-        title="Photos to PDF"
-        visual={<DescriptionOutlined />}
-      >
-        <p>One photo per page. Your files stay on this device.</p>
-      </WorkspaceBanner>
-      <Button component={PortalLink} href="/pdf-tools/merge" variant="outlined">
-        Merge existing MyPortal photo PDFs →
-      </Button>
       <section className={s.panel}>
-        <h2>Choose your photos</h2>
+        <h2>1. Choose photos</h2>
         <p>
           Up to 12 JPG or PNG images, 10 MB each. Pages automatically fit
           portrait or landscape photos.
@@ -222,7 +209,7 @@ export function PhotoConverter() {
       </section>
       {error && <Alert severity="warning">{error}</Alert>}
       <section className={s.panel}>
-        <h2>Page order</h2>
+        <h2>2. Arrange and export</h2>
         {!photos.length && (
           <p>Choose photos to preview and arrange your pages.</p>
         )}

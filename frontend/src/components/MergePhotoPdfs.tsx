@@ -58,7 +58,7 @@ export function MergePhotoPdfs() {
   }
   return (
     <section className={s.panel}>
-      <h2>Merge MyPortal photo PDFs</h2>
+      <h2>1. Choose PDFs</h2>
       <p>
         Combine two or more PDFs exported by Photos to PDF. Files from other
         apps are not supported. Up to 12 files, 120 pages and 30 MB total.
@@ -83,6 +83,10 @@ export function MergePhotoPdfs() {
         Choose PDFs
       </Button>
       {error && <Alert severity="warning">{error}</Alert>}
+      <h2 className={s.step}>2. Arrange and download</h2>
+      {!items.length && (
+        <p>Your selected files will appear here in merge order.</p>
+      )}
       <ol className={s.list}>
         {items.map((f, i) => (
           <li key={f.id}>

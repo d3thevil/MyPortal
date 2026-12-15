@@ -1,0 +1,138 @@
+.hero {
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: 26px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 95% 100%, #237987, transparent 50%),
+    linear-gradient(115deg, #27204e, #54419e);
+}
+.hero h1,
+.toolHeader h1 {
+  margin: 6px 0;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  font-size: clamp(2rem, 5vw, 3.3rem);
+}
+.hero p,
+.card p {
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+.hero small,
+.top small,
+.toolHeader small {
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.section,
+.top,
+.foot,
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section {
+  margin: 26px 0 14px;
+}
+.section h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.section span,
+.note,
+.card p {
+  color: var(--mui-palette-text-secondary);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 30px);
+  background: var(--mui-palette-background-paper);
+  color: inherit;
+  text-decoration: none;
+}
+.card h3 {
+  margin: 20px 0 0;
+  letter-spacing: -0.035em;
+  font-size: 1.45rem;
+}
+.top,
+.foot {
+  justify-content: space-between;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--wash);
+  flex: none;
+}
+.photos {
+  --ink: #54359c;
+  --wash: #eee4ff;
+}
+.merge {
+  --ink: #006251;
+  --wash: #d4f4e8;
+}
+.foot {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--mui-palette-primary-main);
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--mui-palette-primary-main);
+}
+.card:focus-visible,
+.toolHeader a:focus-visible {
+  outline: 3px solid var(--mui-palette-primary-main);
+  outline-offset: 3px;
+}
+.note {
+  margin: 18px 0;
+  font-size: 0.88rem;
+}
+.toolHeader {
+  margin-bottom: 18px;
+}
+.toolHeader a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mui-palette-primary-main);
+  text-underline-offset: 4px;
+}
+.titleRow {
+  margin: 10px 0 22px;
+}
+.toolHeader h1 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card,
+  .foot svg {
+    transition: transform 0.18s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .card:hover .foot svg {
+    transform: translateX(3px);
+  }
+}

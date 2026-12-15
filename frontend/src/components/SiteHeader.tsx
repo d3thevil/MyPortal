@@ -179,7 +179,13 @@ function NavigationMenu({ path }: { path: string }) {
           <Link
             key={href}
             href={href}
-            aria-current={path === href ? "page" : undefined}
+            aria-current={
+              path === href
+                ? "page"
+                : href === "/pdf-tools" && path.startsWith("/pdf-tools/")
+                  ? "location"
+                  : undefined
+            }
             onClick={() => setOpen(false)}
           >
             <Icon fontSize="small" />
