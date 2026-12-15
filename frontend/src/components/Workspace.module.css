@@ -167,7 +167,7 @@
 .metric {
   padding: clamp(14px, 2vw, 23px);
 }
-.metric dt,
+.metricLabel,
 .panel dt,
 .meta,
 .task p,
@@ -175,7 +175,8 @@
   color: var(--mui-palette-text-secondary);
   font-size: 0.88rem;
 }
-.metric dd {
+.metricCount {
+  display: block;
   margin: 8px 0 14px;
   font-size: 2rem;
   line-height: 1.2;
@@ -193,6 +194,61 @@
   height: 100%;
   border-radius: inherit;
   transform-origin: left;
+}
+.metric {
+  color: inherit;
+  text-decoration: none;
+}
+.metric:hover,
+.metric:focus-visible {
+  border-color: var(--mui-palette-primary-main);
+}
+.metric:focus-visible,
+.back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.metricLabel,
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.metricLabel svg {
+  color: var(--mui-palette-primary-main);
+}
+.sectionHeading {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sectionHeading h2,
+.sectionHeading p {
+  margin: 0;
+}
+.sectionHeading h2 {
+  font-size: 1.23rem;
+}
+.sectionHeading p {
+  font-size: 0.9rem;
+  color: var(--mui-palette-text-secondary);
+}
+.back {
+  display: inline-block;
+  color: white;
+  font-size: 0.86rem;
+  margin-left: 14px;
+  text-underline-offset: 4px;
+  padding-block: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .metricLabel svg {
+    transition: transform 0.18s;
+  }
+  .metric:hover .metricLabel svg,
+  .metric:focus-visible .metricLabel svg {
+    transform: translateX(3px);
+  }
 }
 .all i {
   background: #967af6;

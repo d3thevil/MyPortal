@@ -47,6 +47,16 @@ export function TaskOverview({
   }, [attempt]);
 
   const stats = result && "data" in result ? result.data : undefined;
+  const next = !stats
+    ? ["/tasks", "Open My Tasks"]
+    : stats.inProgress
+      ? ["/tasks?status=in_progress", "Continue in-progress work"]
+      : stats.pending
+        ? ["/tasks?status=pending", "Review pending tasks"]
+        : [
+            "/tasks?compose=1",
+            stats.total ? "Start another task" : "Create your first task",
+          ];
   return (
     <Stack spacing={3}>
       <WorkspaceBanner
@@ -69,11 +79,11 @@ export function TaskOverview({
         </p>
         <Button
           component={PortalLink}
-          href="/tasks"
+          href={next[0]}
           className={s.action}
           endIcon={<ArrowForward />}
         >
-          My Tasks
+          {next[1]}
         </Button>
       </WorkspaceBanner>
       {!result ? (
@@ -99,7 +109,13 @@ export function TaskOverview({
           {result.error}
         </Alert>
       ) : (
-        <Metrics stats={result.data} />
+        <section>
+          <div className={s.sectionHeading}>
+            <h2>Task overview</h2>
+            <p>Select a status to see its tasks.</p>
+          </div>
+          <Metrics stats={result.data} />
+        </section>
       )}
       <div className={s.grid}>
         {stats && (
@@ -109,7 +125,7 @@ export function TaskOverview({
               Recently added
             </h2>
             {stats.recentTasks.length === 0 ? (
-              <p>No tasks yet.</p>
+              <p>Your latest tasks will appear here as you add them.</p>
             ) : (
               <ul className={s.recent}>
                 {stats.recentTasks.map((task) => (
@@ -133,7 +149,7 @@ export function TaskOverview({
             )}
             <Button
               component={PortalLink}
-              href="/tasks"
+              href={stats.total ? "/tasks" : "/tasks?compose=1"}
               endIcon={<ArrowForward />}
             >
               {stats.total ? "View all tasks" : "Get started"}
@@ -182,15 +198,20 @@ function Metrics({ stats }: { stats: TaskStats }) {
     ["Completed", stats.completed, "completed"],
   ] as const;
   return (
-    <dl className={s.metrics} aria-label="Task overview">
+    <div className={s.metrics}>
       {items.map(([label, count, color], index) => (
-        <div
+        <PortalLink
+          href={color === "all" ? "/tasks" : `/tasks?status=${color}`}
+          aria-label={`View ${label.toLowerCase()}: ${count}`}
           key={label}
           className={`${s.metric} ${s[color]}`}
           style={{ animationDelay: `${index * 60}ms` }}
         >
-          <dt>{label}</dt>
-          <dd>{count}</dd>
+          <div className={s.metricLabel}>
+            {label}
+            <ArrowForward aria-hidden="true" fontSize="small" />
+          </div>
+          <strong className={s.metricCount}>{count}</strong>
           <span aria-hidden="true">
             <i
               style={{
@@ -198,8 +219,8 @@ function Metrics({ stats }: { stats: TaskStats }) {
               }}
             />
           </span>
-        </div>
+        </PortalLink>
       ))}
-    </dl>
+    </div>
   );
 }

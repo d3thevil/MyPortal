@@ -19,6 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { authError } from "@/services/auth";
 import {
   listTasks,
@@ -46,14 +47,17 @@ const priorityColors = {
 } as const;
 
 export function TasksPanel() {
-  const [filters, setFilters] = useState({
+  const route = useSearchParams();
+  const rawStatus = route.get("status") ?? "";
+  const status = Object.hasOwn(statuses, rawStatus) ? rawStatus : "";
+  const [localFilters, setFilters] = useState({
     search: "",
-    status: "",
     priority: "",
     sort: "createdAt:desc",
     page: 0,
     limit: 10,
   });
+  const filters = { ...localFilters, status };
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -96,8 +100,18 @@ export function TasksPanel() {
     };
   }, [query, key]);
 
-  const changeFilters = (update: Partial<typeof filters>) =>
+  const changeFilters = ({
+    status: nextStatus,
+    ...update
+  }: Partial<typeof filters>) => {
+    if (nextStatus !== undefined) {
+      const url = new URL(window.location.href);
+      if (nextStatus) url.searchParams.set("status", nextStatus);
+      else url.searchParams.delete("status");
+      window.history.replaceState(null, "", url);
+    }
     setFilters((previous) => ({ ...previous, page: 0, ...update }));
+  };
   const open = (next: Editor) => {
     setError("");
     setEditor(next);
@@ -147,6 +161,7 @@ export function TasksPanel() {
         <p>Plan your work and track deadlines.</p>
       </WorkspaceBanner>
       <TaskComposer
+        initiallyOpen={route.get("compose") === "1"}
         onSaved={() => {
           setNotice("Task added.");
           changeFilters({});

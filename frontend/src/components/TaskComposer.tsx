@@ -21,9 +21,15 @@ function localDate(offset: number) {
   ].join("-");
 }
 
-export function TaskComposer({ onSaved }: { onSaved: () => void }) {
+export function TaskComposer({
+  onSaved,
+  initiallyOpen = false,
+}: {
+  onSaved: () => void;
+  initiallyOpen?: boolean;
+}) {
   const input = useRef<HTMLInputElement>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyOpen);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [pending, setPending] = useState(false);

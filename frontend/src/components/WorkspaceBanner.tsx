@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import s from "./Workspace.module.css";
+import { PortalLink } from "./PortalLink";
 
 export function WorkspaceBanner({
   label,
@@ -16,6 +17,11 @@ export function WorkspaceBanner({
     <div className={s.banner}>
       <div className={s.copy}>
         <span>{label}</span>
+        {label !== "Dashboard" && (
+          <PortalLink href="/dashboard" className={s.back}>
+            ← Dashboard
+          </PortalLink>
+        )}
         <h1>{title}</h1>
         {children}
       </div>
