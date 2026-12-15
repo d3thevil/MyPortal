@@ -10,6 +10,23 @@
   margin: 0;
   font-size: 1.35rem;
 }
+.panel label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.panel select {
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+  color: inherit;
+}
 .panel p {
   color: var(--mui-palette-text-secondary);
 }

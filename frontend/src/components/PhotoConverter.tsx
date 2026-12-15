@@ -5,6 +5,7 @@ import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
 import { WorkspaceBanner } from "./WorkspaceBanner";
 import { photoPdf, type PhotoPage } from "@/services/photoPdf";
 import s from "./PhotoConverter.module.css";
+import { PortalLink } from "./PortalLink";
 
 type Photo = PhotoPage & { url: string; name: string };
 async function prepare(file: File): Promise<Photo> {
@@ -14,9 +15,17 @@ async function prepare(file: File): Promise<Photo> {
     [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v)
   ))
     throw new Error("not a JPG or PNG");
+  const page = await encode(file, 2000, 0.88);
+  return { ...page, name: file.name, url: URL.createObjectURL(page.jpeg) };
+}
+async function encode(
+  file: Blob,
+  maxEdge: number,
+  quality: number,
+): Promise<PhotoPage> {
   const bitmap = await createImageBitmap(file);
   try {
-    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -29,15 +38,13 @@ async function prepare(file: File): Promise<Photo> {
       canvas.toBlob(
         (b) => (b ? resolve(b) : reject(new Error("could not read image"))),
         "image/jpeg",
-        0.88,
+        quality,
       ),
     );
     return {
       jpeg,
       width: canvas.width,
       height: canvas.height,
-      name: file.name,
-      url: URL.createObjectURL(jpeg),
     };
   } finally {
     bitmap.close();
@@ -45,6 +52,20 @@ async function prepare(file: File): Promise<Photo> {
 }
 
 export function PhotoConverter() {
+  const [limit, setLimit] = useState(0),
+    [processing, setProcessing] = useState(false);
+  const [output, setOutput] = useState<{
+    source: Photo[];
+    limit: number;
+    url: string;
+    size: number;
+  } | null>(null);
+  useEffect(
+    () => () => {
+      if (output) URL.revokeObjectURL(output.url);
+    },
+    [output],
+  );
   const [photos, setPhotos] = useState<Photo[]>([]),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
@@ -111,17 +132,54 @@ export function PhotoConverter() {
     });
     setMessage("");
   }
-  function download() {
+  const result =
+    output?.source === photos && output.limit === limit ? output : null;
+  async function build() {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    setProcessing(true);
+    setMessage("");
+    setError("");
+    setOutput(null);
     try {
-      const url = URL.createObjectURL(photoPdf(photos));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "myportal-photos.pdf";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      setMessage("Your PDF is ready. Check your downloads.");
+      let pdf = photoPdf(photos);
+      for (const [edge, q] of [
+        [2000, 0.76],
+        [1650, 0.7],
+        [1400, 0.65],
+        [1200, 0.6],
+      ]) {
+        if (!limit || pdf.size <= limit) break;
+        const pages: PhotoPage[] = [];
+        for (const p of photos) {
+          if (!mounted.current) return;
+          pages.push(await encode(p.jpeg, edge, q));
+        }
+        pdf = photoPdf(pages);
+      }
+      if (!mounted.current) return;
+      if (limit && pdf.size > limit) {
+        setError(
+          "Cannot meet this limit without further reducing readability. Remove pages or choose a larger limit.",
+        );
+        return;
+      }
+      setOutput({
+        source: photos,
+        limit,
+        url: URL.createObjectURL(pdf),
+        size: pdf.size,
+      });
     } catch {
-      setError("Could not create the PDF. Try fewer photos.");
+      if (mounted.current)
+        setError("Could not create the PDF. Try fewer photos.");
+    } finally {
+      working.current = false;
+      if (mounted.current) {
+        setProcessing(false);
+        setBusy(false);
+      }
     }
   }
   return (
@@ -133,6 +191,9 @@ export function PhotoConverter() {
       >
         <p>One photo per page. Your files stay on this device.</p>
       </WorkspaceBanner>
+      <Button component={PortalLink} href="/pdf-tools/merge" variant="outlined">
+        Merge existing MyPortal photo PDFs →
+      </Button>
       <section className={s.panel}>
         <h2>Choose your photos</h2>
         <p>
@@ -209,14 +270,52 @@ export function PhotoConverter() {
             </li>
           ))}
         </ol>
-        <Button
-          variant="contained"
-          disabled={busy || !photos.length}
-          onClick={download}
-        >
-          Download PDF
-        </Button>
-        <span role="status">{busy ? " Preparing photos…" : message}</span>
+        <label>
+          File size target{" "}
+          <select
+            value={limit}
+            disabled={busy}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setError("");
+            }}
+          >
+            <option value={0}>Best quality (no limit)</option>
+            <option value={2000000}>2 MB</option>
+            <option value={5000000}>5 MB</option>
+          </select>
+        </label>
+        {result && (
+          <p role="status">
+            {result.size.toLocaleString()} bytes
+            {limit ? ` of ${limit.toLocaleString()} allowed` : ""} ·{" "}
+            {photos.length} pages ·{" "}
+            <a href={result.url} target="_blank" rel="noreferrer">
+              Preview PDF
+            </a>
+          </p>
+        )}
+        {result ? (
+          <Button
+            component="a"
+            href={result.url}
+            download="myportal-photos.pdf"
+            variant="contained"
+          >
+            Download PDF
+          </Button>
+        ) : (
+          <Button
+            variant="contained"
+            disabled={busy || !photos.length}
+            onClick={() => void build()}
+          >
+            Prepare PDF
+          </Button>
+        )}
+        <span role="status">
+          {processing ? "Preparing PDF…" : busy ? "Preparing photos…" : message}
+        </span>
       </section>
     </Stack>
   );
