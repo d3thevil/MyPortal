@@ -145,7 +145,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .sheets {
     transform-origin: center;
-    animation: paperFloat 2.2s ease-in-out 2;
+    animation: paperFloat 2.2s ease-in-out infinite;
   }
   .card,
   .foot svg {

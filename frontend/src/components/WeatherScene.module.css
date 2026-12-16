@@ -76,16 +76,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .clouds {
-    animation: drift 4.8s ease-out both;
+    animation: drift 8s ease-in-out infinite alternate;
   }
   .orb {
-    animation: rise 1.3s ease-out both;
+    animation: rise 5s ease-in-out infinite alternate;
   }
   .glints {
-    animation: shine 1.2s ease-in-out 4 alternate;
+    animation: shine 2.4s ease-in-out infinite alternate;
   }
   .fall {
-    animation: fall 1.6s linear 3 both;
+    animation: fall 1.6s linear infinite;
   }
 }
 @keyframes drift {
@@ -95,8 +95,7 @@
 }
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(45px);
+    transform: translateY(8px);
   }
 }
 @keyframes shine {
@@ -107,7 +106,7 @@
 }
 @keyframes fall {
   0% {
-    opacity: 0.4;
+    opacity: 0;
   }
   25%,
   75% {
@@ -115,6 +114,6 @@
   }
   100% {
     transform: translate(-12px, 65px);
-    opacity: 0.4;
+    opacity: 0;
   }
 }
