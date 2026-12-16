@@ -1,10 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import { Button, Alert } from "@mui/material";
-import { photoPdf, type PhotoPage } from "@/services/photoPdf";
-import { readPhotoPdf } from "@/services/portalPdfMerge";
+import type { PDFDocument } from "pdf-lib";
 import s from "./PhotoConverter.module.css";
-type Item = { id: number; name: string; size: number; pages: PhotoPage[] };
+type Item = { id: number; name: string; size: number; doc: PDFDocument };
 export function MergePhotoPdfs() {
   const [items, setItems] = useState<Item[]>([]),
     [busy, setBusy] = useState(false),
@@ -12,38 +11,41 @@ export function MergePhotoPdfs() {
     [notice, setNotice] = useState("");
   const picker = useRef<HTMLInputElement>(null),
     seq = useRef(0);
-  const count = items.reduce((a, x) => a + x.pages.length, 0);
+  const count = items.reduce((a, x) => a + x.doc.getPageCount(), 0);
   async function add(files: File[]) {
     setError("");
     setNotice("");
     if (!files.length) return;
-    if (
-      files.length + items.length > 12 ||
-      [...items, ...files].reduce((a, x) => a + x.size, 0) > 30_000_000
-    ) {
-      setError("Choose up to 12 PDFs and 30 MB in total.");
-      return;
-    }
     setBusy(true);
     try {
+      const { readPdf } = await import("@/services/pdfMerge");
       const extra: Item[] = [];
+      const rejected: string[] = [];
+      let bytes = items.reduce((sum, item) => sum + item.size, 0);
+      let pages = count;
       for (const f of files) {
         try {
+          if (items.length + extra.length >= 12 || bytes + f.size > 30_000_000)
+            throw new Error("Selection limit: 12 files and 30 MB total.");
+          const doc = await readPdf(f);
+          if (pages + doc.getPageCount() > 120)
+            throw new Error("Selection limit: 120 pages total.");
           extra.push({
             name: f.name,
             size: f.size,
             id: seq.current++,
-            pages: await readPhotoPdf(f),
+            doc,
           });
+          bytes += f.size;
+          pages += doc.getPageCount();
         } catch (cause) {
-          throw new Error(
+          rejected.push(
             `${f.name}: ${cause instanceof Error ? cause.message : "Could not read PDF."}`,
           );
         }
       }
-      if (count + extra.reduce((a, x) => a + x.pages.length, 0) > 120)
-        throw new Error("Choose up to 120 pages total.");
       setItems([...items, ...extra]);
+      setError(rejected.join("\n"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read PDFs.");
     } finally {
@@ -60,8 +62,12 @@ export function MergePhotoPdfs() {
     <section className={s.panel}>
       <h2>1. Choose PDFs</h2>
       <p>
-        Combine two or more PDFs exported by Photos to PDF. Files from other
-        apps are not supported. Up to 12 files, 120 pages and 30 MB total.
+        Choose two or more unlocked PDFs. Files stay on this device. Up to 12
+        files, 120 pages and 30 MB total.
+      </p>
+      <p>
+        The download combines pages. Keep your originals for signatures,
+        attachments, and interactive forms.
       </p>
       <input
         ref={picker}
@@ -82,7 +88,11 @@ export function MergePhotoPdfs() {
       >
         Choose PDFs
       </Button>
-      {error && <Alert severity="warning">{error}</Alert>}
+      {error && (
+        <Alert severity="warning" sx={{ whiteSpace: "pre-line" }}>
+          {error}
+        </Alert>
+      )}
       <h2 className={s.step}>2. Arrange and download</h2>
       {!items.length && (
         <p>Your selected files will appear here in merge order.</p>
@@ -91,7 +101,7 @@ export function MergePhotoPdfs() {
         {items.map((f, i) => (
           <li key={f.id}>
             <strong>
-              {i + 1}. {f.name} · {f.pages.length} pages
+              {i + 1}. {f.name} · {f.doc.getPageCount()} pages
             </strong>
             <div>
               <Button disabled={busy || i === 0} onClick={() => move(i, -1)}>
@@ -120,10 +130,14 @@ export function MergePhotoPdfs() {
       <Button
         variant="contained"
         disabled={busy || items.length < 2}
-        onClick={() => {
+        onClick={async () => {
+          setBusy(true);
+          setNotice("");
+          setError("");
           try {
+            const { mergePdfs } = await import("@/services/pdfMerge");
             const url = URL.createObjectURL(
-              photoPdf(items.flatMap((x) => x.pages)),
+              await mergePdfs(items.map((x) => x.doc)),
             );
             const a = document.createElement("a");
             a.href = url;
@@ -133,12 +147,14 @@ export function MergePhotoPdfs() {
             setNotice(`Download started · ${count} pages`);
           } catch {
             setError("Could not merge the selected PDFs.");
+          } finally {
+            setBusy(false);
           }
         }}
       >
         Download merged PDF
       </Button>
-      <span role="status">{busy ? "Checking PDFs…" : notice}</span>
+      <span role="status">{busy ? "Processing PDFs…" : notice}</span>
     </section>
   );
 }

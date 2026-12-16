@@ -15,12 +15,12 @@ const tools = {
     Icon: PhotoLibraryOutlined,
   },
   merge: {
-    name: "Merge MyPortal PDFs",
+    name: "Merge PDFs",
     category: "Organize",
     href: "/pdf-tools/merge",
     description:
-      "Combine unchanged photo PDFs exported by MyPortal, in the order you choose. PDFs from other apps aren’t supported.",
-    input: "MyPortal photo PDFs",
+      "Combine PDFs from different apps into one document in the order you choose.",
+    input: "Unlocked PDFs",
     Icon: FileCopyOutlined,
   },
 } as const;

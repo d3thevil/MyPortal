@@ -1,6 +1,6 @@
 import { MergePhotoPdfs } from "@/components/MergePhotoPdfs";
 import { PdfToolHeader } from "@/components/PdfDirectory";
-export const metadata = { title: "Merge photo PDFs | MyPortal" };
+export const metadata = { title: "Merge PDFs | MyPortal" };
 export default function MergePage() {
   return (
     <>
