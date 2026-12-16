@@ -1,10 +1,24 @@
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(4rem, 20vw, 14rem);
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 2rem);
   padding: clamp(24px, 4vw, 52px);
   border-radius: 26px;
   color: white;
   background:
     radial-gradient(ellipse at 95% 100%, #237987, transparent 50%),
     linear-gradient(115deg, #27204e, #54419e);
+}
+.paperArt {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+@keyframes paperFloat {
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
 }
 .hero h1,
 .toolHeader h1 {
@@ -125,6 +139,10 @@
   font-size: clamp(1.7rem, 4vw, 2.6rem);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sheets {
+    transform-origin: center;
+    animation: paperFloat 2.2s ease-in-out 2;
+  }
   .card,
   .foot svg {
     transition: transform 0.18s ease;

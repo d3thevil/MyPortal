@@ -188,12 +188,21 @@
 .weather strong {
   font-size: 1.2rem;
 }
-.weather b,
+.featureLink,
 .weather svg {
   color: var(--mui-palette-primary-main);
 }
-.weather:hover b {
-  text-decoration: underline;
+.featureLink {
+  display: inline-block;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.card .featureLink {
+  margin-top: 1rem;
+}
+.featureLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 .kicker {
   color: var(--mui-palette-primary-main);

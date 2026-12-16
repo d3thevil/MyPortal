@@ -1,13 +1,20 @@
 import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
-import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import styles from "./home.module.css";
 
 const features = [
+  {
+    icon: PictureAsPdfOutlined,
+    title: "Create and merge PDFs",
+    description:
+      "Turn JPG or PNG photos into a PDF, or combine unlocked PDFs in the order you choose. Your files stay on this device.",
+    action: { href: "/pdf-tools", label: "Open PDF tools →" },
+  },
   {
     icon: ChecklistOutlined,
     title: "Organize your tasks",
@@ -20,12 +27,6 @@ const features = [
     description:
       "Check what’s pending, what’s in progress, and what you’ve finished from one dashboard.",
   },
-  {
-    icon: PersonOutlined,
-    title: "Make it yours",
-    description:
-      "Update your name or password in My Profile and switch between light and dark mode from the header.",
-  },
 ];
 
 export default function HomePage() {
@@ -36,7 +37,7 @@ export default function HomePage() {
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
               <AutoAwesomeOutlined fontSize="small" aria-hidden="true" />{" "}
-              WEATHER &amp; TASKS
+              WEATHER · TASKS · PDF TOOLS
             </p>
             <h1 id="home-title">
               Check the sky.
@@ -44,8 +45,8 @@ export default function HomePage() {
               <span>Plan your day.</span>
             </h1>
             <p className={styles.lead}>
-              Check the forecast, organize your tasks, and track your progress
-              in one place.
+              Check the forecast, keep track of your tasks, and create or merge
+              PDFs right on your device.
             </p>
             <div className={styles.actions}>
               <HomeBannerAction />
@@ -89,7 +90,7 @@ export default function HomePage() {
           className={styles.features}
           aria-labelledby="features-title"
         >
-          <PortalLink className={styles.weather} href="/weather">
+          <div className={styles.weather}>
             <WbSunnyOutlined fontSize="large" />
             <span>
               <strong>Weather forecast</strong>
@@ -97,18 +98,25 @@ export default function HomePage() {
               Search a city for air quality, current conditions, and the week
               ahead.
             </span>
-            <b>Open forecast →</b>
-          </PortalLink>
+            <PortalLink className={styles.featureLink} href="/weather">
+              Open forecast →
+            </PortalLink>
+          </div>
           <p className={styles.kicker}>WITH A MYPORTAL ACCOUNT</p>
           <h2 id="features-title">Your personal workspace</h2>
           <div className={styles.grid}>
-            {features.map(({ icon: Icon, title, description }) => (
+            {features.map(({ icon: Icon, title, description, action }) => (
               <article key={title} className={styles.card}>
                 <div className={styles.icon}>
                   <Icon aria-hidden="true" />
                 </div>
                 <h3>{title}</h3>
                 <p>{description}</p>
+                {action && (
+                  <PortalLink className={styles.featureLink} href={action.href}>
+                    {action.label}
+                  </PortalLink>
+                )}
               </article>
             ))}
           </div>
@@ -116,7 +124,7 @@ export default function HomePage() {
       </main>
       <footer className={styles.footer}>
         <strong>MyPortal</strong>
-        <span>Weather forecasts · Personal task dashboard</span>
+        <span>Weather forecasts · Personal tasks · PDF tools</span>
       </footer>
     </>
   );
