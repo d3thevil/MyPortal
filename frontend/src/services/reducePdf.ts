@@ -1,9 +1,30 @@
 import { PDFName, PDFRawStream } from "pdf-lib";
 import { readPdf } from "./pdfMerge";
 
-export async function reducePdf(file: Blob): Promise<Blob | null> {
+export async function reducePdf(
+  file: Blob,
+  percent = 99,
+): Promise<Blob | null> {
+  if (!Number.isInteger(percent) || percent < 1 || percent > 99)
+    throw new Error("Choose a reduction between 1% and 99%.");
   if (file.size > 30_000_000) throw new Error("Choose a PDF under 30 MB.");
   const doc = await readPdf(file);
+  const target = Math.floor((file.size * (100 - percent)) / 100);
+  const save = async () =>
+    new Blob(
+      [
+        new Uint8Array(
+          await doc.save({
+            useObjectStreams: true,
+            updateFieldAppearances: false,
+          }),
+        ),
+      ],
+      { type: "application/pdf" },
+    );
+  let best = await save();
+  let estimatedSavings = 0;
+  if (best.size <= target) return best;
   for (const [ref, stream] of doc.context.enumerateIndirectObjects()) {
     if (!(stream instanceof PDFRawStream) || stream.contents.length < 128)
       continue;
@@ -19,12 +40,17 @@ export async function reducePdf(file: Blob): Promise<Blob | null> {
     const dict = stream.dict.clone();
     dict.set(PDFName.of("Filter"), PDFName.of("FlateDecode"));
     doc.context.assign(ref, PDFRawStream.of(dict, packed.contents));
+    estimatedSavings += stream.contents.length - packed.contents.length - 32;
+    if (estimatedSavings >= best.size - target) {
+      const candidate = await save();
+      if (candidate.size < best.size) best = candidate;
+      if (best.size <= target) return best;
+      estimatedSavings = 0;
+    }
   }
-  const bytes = await doc.save({
-    useObjectStreams: true,
-    updateFieldAppearances: false,
-  });
-  return bytes.length < file.size
-    ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" })
-    : null;
+  if (estimatedSavings > 0) {
+    const candidate = await save();
+    if (candidate.size < best.size) best = candidate;
+  }
+  return best.size < file.size ? best : null;
 }
