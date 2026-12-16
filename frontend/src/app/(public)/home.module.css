@@ -13,9 +13,7 @@
   border: 1px solid #504277;
   border-radius: clamp(1.25rem, 3vw, 2.5rem);
   color: #fff;
-  background:
-    radial-gradient(ellipse at 80% 36%, #214957, transparent 55%),
-    radial-gradient(ellipse at 30% 120%, #303453, transparent 62%), #101c29;
+  background: var(--portal-banner);
 }
 
 .intro {
@@ -121,8 +119,7 @@
   font-size: clamp(0.95rem, 2vw, 1.55rem);
   letter-spacing: -0.04em;
 }
-.plate small,
-.legend {
+.plate small {
   font:
     600 0.65rem/1.2 ui-monospace,
     monospace;
@@ -166,15 +163,26 @@
   z-index: 1;
   --delay: 0ms;
 }
-.legend {
+.motionControl {
+  display: none;
   position: absolute;
   right: 0;
-  bottom: 0;
-  color: #b3d9db;
+  top: 100%;
+  align-items: center;
+  font-size: 0.78rem;
+  color: white;
+  pointer-events: auto;
+  cursor: pointer;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .motionControl {
+    display: inline-flex;
+  }
+  .scene:has(input:checked) .plate {
+    animation-play-state: paused;
+  }
   .plate {
-    animation: assemble 2s var(--delay) ease-in-out 2;
+    animation: assemble 4.6s var(--delay) ease-in-out infinite;
   }
   @keyframes assemble {
     50% {
@@ -198,13 +206,12 @@
   flex-wrap: wrap;
   padding: clamp(1rem, 3vw, 2rem);
   margin-bottom: 3rem;
-  color: inherit;
+  color: white;
   text-decoration: none;
   border-radius: 1.4rem;
   border: 1px solid var(--mui-palette-divider);
-  background:
-    linear-gradient(115deg, #55baff25, #ad89ff20),
-    var(--mui-palette-background-paper);
+  background: var(--portal-banner);
+  border-inline-start: 5px solid var(--portal-gold);
 }
 .weather span {
   flex: 1 1 16rem;
@@ -213,8 +220,17 @@
 .weather strong {
   font-size: 1.2rem;
 }
-.featureLink,
 .weather svg {
+  color: #302713;
+  background: var(--portal-gold);
+  padding: 0.55rem;
+  border-radius: 0.85rem;
+  box-sizing: content-box;
+}
+.weather .featureLink {
+  color: var(--portal-gold);
+}
+.featureLink {
   color: var(--mui-palette-primary-main);
 }
 .featureLink {
@@ -245,10 +261,24 @@
   gap: 1rem;
 }
 .card {
+  --tile: var(--portal-lavender);
   padding: 1.4rem;
   border: 1px solid var(--mui-palette-divider);
   border-radius: 1.2rem;
-  background: var(--mui-palette-background-paper);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--tile) 15%, transparent),
+      transparent 65%
+    ),
+    var(--mui-palette-background-paper);
+  box-shadow: 0 4px 0 var(--mui-palette-divider);
+}
+.card:nth-child(2) {
+  --tile: var(--portal-mint);
+}
+.card:nth-child(3) {
+  --tile: var(--portal-gold);
 }
 .icon {
   display: inline-grid;
@@ -256,8 +286,9 @@
   width: 2.7rem;
   height: 2.7rem;
   border-radius: 0.75rem;
-  color: var(--mui-palette-primary-main);
-  background: color-mix(in srgb, currentColor 11%, transparent);
+  color: #192a34;
+  background: var(--tile);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tile) 64%, #192a34);
 }
 .card h3 {
   margin: 0.9rem 0 0.35rem;

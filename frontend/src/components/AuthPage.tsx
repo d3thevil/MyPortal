@@ -18,7 +18,7 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
       <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: 3 }}>
         <Stack spacing={3}>
           <Stack spacing={1.25}>
-            <Avatar sx={{ bgcolor: "#eee9ff", color: "primary.main" }}>
+            <Avatar sx={{ bgcolor: "var(--portal-mint)", color: "#153533" }}>
               <LockOutlined />
             </Avatar>
             <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>

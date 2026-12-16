@@ -53,7 +53,10 @@ export default function HomePage() {
               <PortalLink href="/weather">Check weather →</PortalLink>
             </div>
           </div>
-          <div className={styles.scene} aria-hidden="true">
+          <div className={styles.scene}>
+            <label className={styles.motionControl}>
+              <input type="checkbox" /> Pause animation
+            </label>
             <div className={styles.deck} />
             {[
               { name: "Forecast", Icon: WbSunnyOutlined, layer: styles.sky },
@@ -64,7 +67,11 @@ export default function HomePage() {
                 layer: styles.paper,
               },
             ].map(({ name, Icon, layer }, i) => (
-              <div key={name} className={`${styles.plate} ${layer}`}>
+              <div
+                key={name}
+                aria-hidden="true"
+                className={`${styles.plate} ${layer}`}
+              >
                 <span className={styles.moduleIcon}>
                   <Icon />
                 </span>
@@ -72,7 +79,6 @@ export default function HomePage() {
                 <small>0{i + 1}</small>
               </div>
             ))}
-            <span className={styles.legend}>FIG. 01 / WORKSPACE LAYERS</span>
           </div>
         </section>
         <section

@@ -6,9 +6,7 @@
   padding: clamp(24px, 4vw, 52px);
   border-radius: 26px;
   color: white;
-  background:
-    radial-gradient(ellipse at 95% 100%, #237987, transparent 50%),
-    linear-gradient(115deg, #27204e, #54419e);
+  background: var(--portal-banner);
 }
 .paperArt {
   display: block;

@@ -5,18 +5,20 @@ export const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: "#5642c5", contrastText: "#ffffff" },
-        background: { default: "#f7f7fc", paper: "#ffffff" },
-        text: { primary: "#211b38", secondary: "#5d5670" },
-        divider: "#e7e3f0",
+        primary: { main: "#14665f", contrastText: "#ffffff" },
+        secondary: { main: "#635299" },
+        background: { default: "#f3f7f7", paper: "#ffffff" },
+        text: { primary: "#152a35", secondary: "#475e67" },
+        divider: "#cbdadb",
       },
     },
     dark: {
       palette: {
-        primary: { main: "#c2b5ff", contrastText: "#231644" },
-        background: { default: "#101523", paper: "#182133" },
-        text: { primary: "#f4f1ff", secondary: "#bcbad0" },
-        divider: "#354158",
+        primary: { main: "#9de9da", contrastText: "#102f30" },
+        secondary: { main: "#c6bcff" },
+        background: { default: "#101923", paper: "#192a34" },
+        text: { primary: "#eff7f6", secondary: "#b7cbce" },
+        divider: "#364f58",
       },
     },
   },
@@ -32,6 +34,17 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 12 },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        ":root": {
+          "--portal-banner":
+            "radial-gradient(ellipse at 80% 36%, #214957, transparent 55%), radial-gradient(ellipse at 30% 120%, #303453, transparent 62%), #101c29",
+          "--portal-gold": "#ffe49d",
+          "--portal-mint": "#9ce6df",
+          "--portal-lavender": "#c6bcff",
+        },
+      },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { minHeight: 44, paddingInline: 16 } },
