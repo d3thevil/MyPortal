@@ -37,12 +37,12 @@ export default function HomePage() {
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
               <AutoAwesomeOutlined fontSize="small" aria-hidden="true" />{" "}
-              WEATHER · TASKS · PDF TOOLS
+              MYPORTAL / PERSONAL WORKSPACE
             </p>
             <h1 id="home-title">
-              Check the sky.
+              Your day,
               <br />
-              <span>Plan your day.</span>
+              <span>assembled.</span>
             </h1>
             <p className={styles.lead}>
               Check the forecast, keep track of your tasks, and create or merge
@@ -53,37 +53,27 @@ export default function HomePage() {
               <PortalLink href="/weather">Check weather →</PortalLink>
             </div>
           </div>
-          <figure className={styles.preview}>
-            <figcaption>
-              <span>Workspace overview</span>
-              <span className={styles.sample}>Sample data</span>
-            </figcaption>
-            <div className={styles.progress}>
-              <div>
-                <small>Task completion</small>
-                <strong>60%</strong>
-                <small>3 of 5 tasks complete</small>
+          <div className={styles.scene} aria-hidden="true">
+            <div className={styles.deck} />
+            {[
+              { name: "Forecast", Icon: WbSunnyOutlined, layer: styles.sky },
+              { name: "Tasks", Icon: ChecklistOutlined, layer: styles.plan },
+              {
+                name: "PDF Tools",
+                Icon: PictureAsPdfOutlined,
+                layer: styles.paper,
+              },
+            ].map(({ name, Icon, layer }, i) => (
+              <div key={name} className={`${styles.plate} ${layer}`}>
+                <span className={styles.moduleIcon}>
+                  <Icon />
+                </span>
+                <strong>{name}</strong>
+                <small>0{i + 1}</small>
               </div>
-              <div className={styles.ring} aria-hidden="true">
-                <ChecklistOutlined />
-              </div>
-            </div>
-            <p className={styles.recent}>RECENT TASKS</p>
-            <ul className={styles.tasks}>
-              <li>
-                <span>Review weekly goals</span>
-                <span className={styles.done}>Completed</span>
-              </li>
-              <li>
-                <span>Draft project outline</span>
-                <span className={styles.active}>In progress</span>
-              </li>
-              <li>
-                <span>Plan next week</span>
-                <span className={styles.pending}>Pending</span>
-              </li>
-            </ul>
-          </figure>
+            ))}
+            <span className={styles.legend}>FIG. 01 / WORKSPACE LAYERS</span>
+          </div>
         </section>
         <section
           id="features"
