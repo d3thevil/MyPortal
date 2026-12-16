@@ -1,10 +1,20 @@
 import ArrowForward from "@mui/icons-material/ArrowForward";
+import CompressOutlined from "@mui/icons-material/CompressOutlined";
 import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
 import FileCopyOutlined from "@mui/icons-material/FileCopyOutlined";
 import { PortalLink } from "./PortalLink";
 import s from "./PdfDirectory.module.css";
 
 const tools = {
+  reduce: {
+    name: "Reduce PDF size",
+    category: "Optimize",
+    href: "/pdf-tools/reduce",
+    description:
+      "Compress one PDF on your device and download a copy only if it’s smaller.",
+    input: "One unlocked PDF",
+    Icon: CompressOutlined,
+  },
   photos: {
     name: "Photos to PDF",
     category: "Convert",

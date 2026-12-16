@@ -94,6 +94,10 @@
   background: var(--wash);
   flex: none;
 }
+.reduce {
+  --ink: #694719;
+  --wash: #fff0cc;
+}
 .photos {
   --ink: #54359c;
   --wash: #eee4ff;
