@@ -53,10 +53,7 @@ export default function HomePage() {
               <PortalLink href="/weather">Check weather →</PortalLink>
             </div>
           </div>
-          <div className={styles.scene}>
-            <label className={styles.motionControl}>
-              <input type="checkbox" /> Pause animation
-            </label>
+          <div className={styles.scene} aria-hidden="true">
             <div className={styles.deck} />
             {[
               { name: "Forecast", Icon: WbSunnyOutlined, layer: styles.sky },

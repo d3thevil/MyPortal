@@ -19,7 +19,6 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { PortalLink as Link } from "./PortalLink";
-import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
@@ -74,7 +73,6 @@ export function SiteHeader() {
               "& > span > button": { minWidth: 44, minHeight: 44 },
             }}
           >
-            <ThemeToggle />
             <NavigationMenu key={path} path={path} />
           </Stack>
         </Stack>
