@@ -1,9 +1,11 @@
 import { PDFName, PDFRawStream } from "pdf-lib";
 import { readPdf } from "./pdfMerge";
+import { reduceScan } from "./reduceScan";
 
 export async function reducePdf(
   file: Blob,
   percent = 99,
+  compressImages = false,
 ): Promise<Blob | null> {
   if (!Number.isInteger(percent) || percent < 1 || percent > 99)
     throw new Error("Choose a reduction between 1% and 99%.");
@@ -51,6 +53,23 @@ export async function reducePdf(
   if (estimatedSavings > 0) {
     const candidate = await save();
     if (candidate.size < best.size) best = candidate;
+  }
+  if (compressImages && best.size > target) {
+    let changed = false;
+    for (const [ref, stream] of doc.context.enumerateIndirectObjects()) {
+      if (!(stream instanceof PDFRawStream)) continue;
+      const replacement = await reduceScan(stream, target / best.size).catch(
+        () => null,
+      );
+      if (replacement) {
+        doc.context.assign(ref, replacement);
+        changed = true;
+      }
+    }
+    if (changed) {
+      const candidate = await save();
+      if (candidate.size < best.size) best = candidate;
+    }
   }
   return best.size < file.size ? best : null;
 }

@@ -7,6 +7,7 @@ export function PdfReducer() {
   const picker = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<File | null>(null);
   const [percent, setPercent] = useState(30);
+  const [compressImages, setCompressImages] = useState(false);
   function clearResult() {
     setResult(null);
     setMessage("");
@@ -23,7 +24,7 @@ export function PdfReducer() {
     setResult(null);
     try {
       const { reducePdf } = await import("@/services/reducePdf");
-      const blob = await reducePdf(file, percent);
+      const blob = await reducePdf(file, percent, compressImages);
       if (blob) {
         setResult({
           blob,
@@ -46,9 +47,8 @@ export function PdfReducer() {
     <section className={s.panel}>
       <h2>Reduce an unlocked PDF</h2>
       <p>
-        Choose one PDF up to 30 MB. This tool compresses document data on your
-        device without lowering image quality. Scans and already compressed PDFs
-        may not get smaller. Keep the original for digital signatures.
+        Choose one PDF up to 30 MB. Processing stays on your device. Keep the
+        original for digital signatures.
       </p>
       <input
         ref={picker}
@@ -77,7 +77,26 @@ export function PdfReducer() {
         </p>
       )}
       <label>
-        Reduce by {percent}%
+        Compression mode
+        <select
+          disabled={busy}
+          value={compressImages ? "scan" : "lossless"}
+          onChange={(e) => {
+            setCompressImages(e.target.value === "scan");
+            clearResult();
+          }}
+        >
+          <option value="lossless">Keep image quality</option>
+          <option value="scan">Stronger compression for JPEG scans</option>
+        </select>
+      </label>
+      <p>
+        {compressImages
+          ? "Supported JPEG images may lose fine detail. Check names, marks and small print before using the copy. Other image formats stay unchanged."
+          : "Images are left unchanged. If a scan barely shrinks, try stronger compression."}
+      </p>
+      <label>
+        Aim to reduce by {percent}%
         <input
           aria-label="Target size reduction"
           aria-valuetext={`${percent} percent smaller`}
