@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Alert, Card, Stack, Typography } from "@mui/material";
+import { Alert, Stack, Typography } from "@mui/material";
+import s from "./Shop.module.css";
 import { PortalLink } from "./PortalLink";
 import { receipt, money, type Receipt } from "@/services/shop";
 import { authError } from "@/services/auth";
@@ -26,7 +27,7 @@ export function ShopReceipt({ id }: { id: string }) {
       ) : !data ? (
         <p role="status">Loading order…</p>
       ) : (
-        <Card sx={{ p: 3 }}>
+        <section className={s.receipt}>
           <Stack spacing={2}>
             <Typography component="h1" variant="h4">
               Order placed
@@ -34,20 +35,25 @@ export function ShopReceipt({ id }: { id: string }) {
             <Alert severity="success">
               Your order has been recorded. No shipment or payment is scheduled.
             </Alert>
-            <p>Order reference: {data._id}</p>
+            <small className={s.category}>Order reference · {data._id}</small>
             <ul>
               {data.items.map((i) => (
-                <li key={i.sku}>
-                  {i.name} × {i.quantity} · {money(i.unitCents * i.quantity)}
+                <li key={i.sku} className={s.line}>
+                  <span>
+                    {i.name} × {i.quantity}
+                  </span>
+                  <strong>{money(i.unitCents * i.quantity)}</strong>
                 </li>
               ))}
             </ul>
             <strong>
               Order total: {money(data.totalCents)} · Cash on delivery
             </strong>
-            <p>Delivery address: {Object.values(data.address).join(", ")}</p>
+            <address>
+              Delivery address: {Object.values(data.address).join(", ")}
+            </address>
           </Stack>
-        </Card>
+        </section>
       )}
     </Stack>
   );

@@ -85,9 +85,6 @@ export function TaskOverview({
         >
           {next[1]}
         </Button>
-        <Button component={PortalLink} href="/shop" className={s.action}>
-          Browse shop
-        </Button>
       </WorkspaceBanner>
       {!result ? (
         <Stack role="status" spacing={1}>

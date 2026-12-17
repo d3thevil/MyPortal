@@ -9,11 +9,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import Phone from "@mui/icons-material/SmartphoneOutlined";
-import Tv from "@mui/icons-material/TvOutlined";
-import Audio from "@mui/icons-material/HeadphonesOutlined";
-import Bag from "@mui/icons-material/ShoppingBagOutlined";
-import { WorkspaceBanner } from "./WorkspaceBanner";
+import { ShopProductImage } from "./ShopProductImage";
+import { PortalLink } from "./PortalLink";
+import s from "./Shop.module.css";
 import { authError } from "@/services/auth";
 import {
   catalog,
@@ -101,16 +99,15 @@ export function DemoShop() {
   }
   return (
     <Stack spacing={3}>
-      <WorkspaceBanner
-        label="Shop"
-        title="The electronics shop"
-        visual={<Bag />}
-      >
+      <header className={s.mast}>
+        <PortalLink href="/dashboard">← Dashboard</PortalLink>
+        <h1>{review ? "Checkout" : "Electronics shop"}</h1>
         <p>
-          Browse phones, TVs and audio gear. Check availability and add your
-          favorites to your cart.
+          {review
+            ? "Review your items and delivery details before placing your order."
+            : "Browse phones, home theater and audio gear."}
         </p>
-      </WorkspaceBanner>
+      </header>
       {error && (
         <Alert role="alert" severity="warning">
           {error}{" "}
@@ -125,162 +122,175 @@ export function DemoShop() {
         </Alert>
       )}
       {!products && !error && <p role="status">Loading products…</p>}
-      {products && !review && (
-        <>
-          <Typography component="h2" variant="h5">
-            Product catalog
-          </Typography>
-          {!products.length && (
-            <Alert severity="info">No products are available yet.</Alert>
-          )}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit,minmax(min(100%,230px),1fr))",
-              gap: 16,
-            }}
-          >
-            {products.map((p) => {
-              const Icon =
-                p.category === "Phones"
-                  ? Phone
-                  : p.category === "Home theater"
-                    ? Tv
-                    : Audio;
-              return (
-                <Card
-                  key={p.sku}
-                  sx={{
-                    p: 2.5,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 1,
-                  }}
-                >
-                  <Icon color="primary" fontSize="large" />
-                  <small>{p.category}</small>
-                  <Typography variant="h6" component="h3">
-                    {p.name}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {p.description}
-                  </Typography>
-                  <strong>{money(p.priceCents)}</strong>
-                  <small>{p.stock ? `${p.stock} in stock` : "Sold out"}</small>
-                  <Button
-                    sx={{ mt: "auto" }}
-                    variant="outlined"
-                    disabled={(cart[p.sku] ?? 0) >= Math.min(99, p.stock)}
-                    onClick={() => quantity(p, (cart[p.sku] ?? 0) + 1)}
-                  >
-                    Add to cart
-                  </Button>
-                </Card>
-              );
-            })}
-          </div>
-        </>
-      )}
-      {products && (
-        <Card sx={{ p: 3 }}>
-          <Stack spacing={2}>
-            <Typography component="h2" variant="h5">
-              {review ? "Order summary" : "Your cart"}
+      <div className={s.layout}>
+        {products && !review && (
+          <section>
+            <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
+              Product catalog
             </Typography>
-            {!rows.length && <p>Your cart is empty. Add a product to start.</p>}
-            {rows.map((p) => (
-              <Stack
-                key={p.sku}
-                direction="row"
-                sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
-              >
-                <strong>{p.name}</strong>
-                <span>
-                  {cart[p.sku]} × {money(p.priceCents)}
-                </span>
-                {!review && (
-                  <>
-                    <Button
-                      aria-label={`Decrease ${p.name} quantity`}
-                      onClick={() => quantity(p, cart[p.sku] - 1)}
-                    >
-                      −
-                    </Button>
-                    <Button
-                      disabled={cart[p.sku] >= Math.min(99, p.stock)}
-                      aria-label={`Increase ${p.name} quantity`}
-                      onClick={() => quantity(p, cart[p.sku] + 1)}
-                    >
-                      +
-                    </Button>
-                    <Button onClick={() => quantity(p, 0)}>Remove</Button>
-                  </>
-                )}
-                {cart[p.sku] > p.stock && (
-                  <span>Only {p.stock} available. Update your cart.</span>
-                )}
-              </Stack>
-            ))}
-            <strong>Order total: {money(total)}</strong>
-            {!review ? (
-              <Button
-                variant="contained"
-                disabled={!ready}
-                onClick={() => setReview(true)}
-              >
-                Continue to checkout
-              </Button>
-            ) : (
-              <Button disabled={busy} onClick={() => setReview(false)}>
-                Edit cart
-              </Button>
+            {!products.length && (
+              <Alert severity="info">No products are available yet.</Alert>
             )}
-          </Stack>
-        </Card>
-      )}
-      {review && (
-        <Card sx={{ p: 3 }}>
-          <Stack component="form" spacing={2} onSubmit={submit}>
-            <Typography component="h2" variant="h5">
-              Checkout
-            </Typography>
-            <Alert severity="info">
-              Orders are recorded only. Nothing will ship or be charged; you can
-              use the sample address below.
-            </Alert>
-            <Button
-              disabled={busy}
-              onClick={() => {
-                setAddress(example);
-                attempt.current = "";
-              }}
-            >
-              Use sample address
-            </Button>
-            {(Object.keys(labels) as (keyof Address)[]).map((field) => (
-              <TextField
-                key={field}
-                label={labels[field]}
-                value={address[field]}
-                required
+            <div className={s.grid}>
+              {products.map((p) => {
+                return (
+                  <Card
+                    key={p.sku}
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      borderRadius: 3,
+                    }}
+                  >
+                    <ShopProductImage sku={p.sku} name={p.name} />
+                    <div className={s.body}>
+                      <small className={s.category}>{p.category}</small>
+                      <Typography variant="h6" component="h3">
+                        {p.name}
+                      </Typography>
+                      <Typography color="text.secondary">
+                        {p.description}
+                      </Typography>
+                      <small>
+                        {p.stock ? `${p.stock} in stock` : "Sold out"}
+                      </small>
+                      <div className={s.buy}>
+                        <strong>{money(p.priceCents)}</strong>
+                        <Button
+                          variant="outlined"
+                          disabled={(cart[p.sku] ?? 0) >= Math.min(99, p.stock)}
+                          onClick={() => quantity(p, (cart[p.sku] ?? 0) + 1)}
+                        >
+                          {p.stock ? "Add to cart" : "Sold out"}
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        {products && (
+          <aside className={`${s.panel} ${s.cart}`}>
+            <Stack spacing={2}>
+              <Typography component="h2" variant="h5">
+                {review ? "Order summary" : "Your cart"}
+              </Typography>
+              {!rows.length && (
+                <p>Your cart is empty. Add a product to start.</p>
+              )}
+              {rows.map((p) => (
+                <Stack
+                  key={p.sku}
+                  direction="row"
+                  sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
+                >
+                  <strong>{p.name}</strong>
+                  <span>
+                    {cart[p.sku]} × {money(p.priceCents)}
+                  </span>
+                  {!review && (
+                    <>
+                      <Button
+                        aria-label={`Decrease ${p.name} quantity`}
+                        onClick={() => quantity(p, cart[p.sku] - 1)}
+                      >
+                        −
+                      </Button>
+                      <Button
+                        disabled={cart[p.sku] >= Math.min(99, p.stock)}
+                        aria-label={`Increase ${p.name} quantity`}
+                        onClick={() => quantity(p, cart[p.sku] + 1)}
+                      >
+                        +
+                      </Button>
+                      <Button onClick={() => quantity(p, 0)}>Remove</Button>
+                    </>
+                  )}
+                  {cart[p.sku] > p.stock && (
+                    <span>Only {p.stock} available. Update your cart.</span>
+                  )}
+                </Stack>
+              ))}
+              <div className={s.total}>
+                <span>Order total</span>
+                <strong>{money(total)}</strong>
+              </div>
+              {!review ? (
+                <Button
+                  variant="contained"
+                  sx={{ alignSelf: "flex-start" }}
+                  disabled={!ready}
+                  onClick={() => setReview(true)}
+                >
+                  Continue to checkout
+                </Button>
+              ) : (
+                <Button
+                  sx={{ alignSelf: "flex-start" }}
+                  disabled={busy}
+                  onClick={() => setReview(false)}
+                >
+                  Edit cart
+                </Button>
+              )}
+            </Stack>
+          </aside>
+        )}
+        {review && (
+          <section className={`${s.panel} ${s.form}`}>
+            <Stack component="form" spacing={2} onSubmit={submit}>
+              <Typography component="h2" variant="h5">
+                Delivery details
+              </Typography>
+              <Alert severity="info">
+                Orders are recorded only. Nothing will ship or be charged; you
+                can use the sample address below.
+              </Alert>
+              <Button
+                sx={{ alignSelf: "flex-start" }}
                 disabled={busy}
-                slotProps={{
-                  htmlInput: { maxLength: field === "postalCode" ? 20 : 160 },
-                }}
-                onChange={(e) => {
+                onClick={() => {
+                  setAddress(example);
                   attempt.current = "";
-                  setAddress({ ...address, [field]: e.target.value });
                 }}
-              />
-            ))}
-            <strong>Payment: Cash on delivery</strong>
-            <Button type="submit" disabled={busy || !ready} variant="contained">
-              {busy ? "Placing order…" : "Place order"}
-            </Button>
-          </Stack>
-        </Card>
-      )}
+              >
+                Use sample address
+              </Button>
+              <div className={s.fields}>
+                {(Object.keys(labels) as (keyof Address)[]).map((field) => (
+                  <TextField
+                    key={field}
+                    label={labels[field]}
+                    value={address[field]}
+                    required
+                    disabled={busy}
+                    slotProps={{
+                      htmlInput: {
+                        maxLength: field === "postalCode" ? 20 : 160,
+                      },
+                    }}
+                    onChange={(e) => {
+                      attempt.current = "";
+                      setAddress({ ...address, [field]: e.target.value });
+                    }}
+                  />
+                ))}
+              </div>
+              <strong>Payment: Cash on delivery</strong>
+              <Button
+                sx={{ alignSelf: "flex-start" }}
+                type="submit"
+                disabled={busy || !ready}
+                variant="contained"
+              >
+                {busy ? "Placing order…" : "Place order"}
+              </Button>
+            </Stack>
+          </section>
+        )}
+      </div>
     </Stack>
   );
 }
