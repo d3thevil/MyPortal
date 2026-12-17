@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
+import { ShopShowcase } from "./ShopShowcase";
 import { PortalLink } from "./PortalLink";
 import s from "./Shop.module.css";
 import { authError } from "@/services/auth";
@@ -99,15 +100,17 @@ export function DemoShop() {
   }
   return (
     <Stack spacing={3}>
-      <header className={s.mast}>
-        <PortalLink href="/dashboard">← Dashboard</PortalLink>
-        <h1>{review ? "Checkout" : "Electronics shop"}</h1>
-        <p>
-          {review
-            ? "Review your items and delivery details before placing your order."
-            : "Browse phones, home theater and audio gear."}
-        </p>
-      </header>
+      {!review ? (
+        <ShopShowcase products={products ?? []} />
+      ) : (
+        <header className={s.mast}>
+          <PortalLink href="/dashboard">← Dashboard</PortalLink>
+          <h1>Checkout</h1>
+          <p>
+            Review your items and delivery details before placing your order.
+          </p>
+        </header>
+      )}
       {error && (
         <Alert role="alert" severity="warning">
           {error}{" "}
@@ -136,13 +139,16 @@ export function DemoShop() {
                 return (
                   <Card
                     key={p.sku}
+                    className={s.product}
                     sx={{
                       display: "flex",
                       flexDirection: "column",
                       borderRadius: 3,
                     }}
                   >
-                    <ShopProductImage sku={p.sku} name={p.name} />
+                    <div className={s.window}>
+                      <ShopProductImage sku={p.sku} name={p.name} />
+                    </div>
                     <div className={s.body}>
                       <small className={s.category}>{p.category}</small>
                       <Typography variant="h6" component="h3">
