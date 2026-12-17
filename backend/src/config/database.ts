@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
 import { User } from "../models/User.js";
+import { Order, Product } from "../models/Shop.js";
 
 export async function connectDatabase(uri: string): Promise<void> {
   await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 5000,
     autoIndex: true,
   });
-  await User.init();
+  await Promise.all([User.init(), Product.init(), Order.init()]);
 }
 
 export async function isDatabaseAvailable(): Promise<boolean> {
