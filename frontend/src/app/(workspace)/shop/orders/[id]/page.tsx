@@ -1,5 +1,5 @@
 import { ShopReceipt } from "@/components/ShopReceipt";
-export const metadata = { title: "Demo order | MyPortal" };
+export const metadata = { title: "Order confirmation | MyPortal" };
 export default async function OrderPage({
   params,
 }: {

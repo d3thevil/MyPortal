@@ -29,11 +29,10 @@ export function ShopReceipt({ id }: { id: string }) {
         <Card sx={{ p: 3 }}>
           <Stack spacing={2}>
             <Typography component="h1" variant="h4">
-              Demo order placed
+              Order placed
             </Typography>
             <Alert severity="success">
-              Your order is recorded. This is a simulation: nothing will ship
-              and no money is due.
+              Your order has been recorded. No shipment or payment is scheduled.
             </Alert>
             <p>Order reference: {data._id}</p>
             <ul>
@@ -44,11 +43,9 @@ export function ShopReceipt({ id }: { id: string }) {
               ))}
             </ul>
             <strong>
-              Demo total: {money(data.totalCents)} · Cash on delivery
+              Order total: {money(data.totalCents)} · Cash on delivery
             </strong>
-            <p>
-              Demo delivery details: {Object.values(data.address).join(", ")}
-            </p>
+            <p>Delivery address: {Object.values(data.address).join(", ")}</p>
           </Stack>
         </Card>
       )}

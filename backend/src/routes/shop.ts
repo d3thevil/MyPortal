@@ -39,11 +39,11 @@ export function createShopRouter(sessions: RequestHandler, origin: string) {
   router.get("/orders/:id", async (req, res) => {
     const id = req.params.id;
     if (!/^[a-f0-9]{24}$/i.test(id))
-      throw new ApiError(404, "NOT_FOUND", "Demo order not found.");
+      throw new ApiError(404, "NOT_FOUND", "Order not found.");
     const order = await Order.findOne({ _id: id, userId: req.session.userId })
       .select("items totalCents payment createdAt address")
       .lean();
-    if (!order) throw new ApiError(404, "NOT_FOUND", "Demo order not found.");
+    if (!order) throw new ApiError(404, "NOT_FOUND", "Order not found.");
     res.json({ success: true, data: { order } });
   });
   return router;

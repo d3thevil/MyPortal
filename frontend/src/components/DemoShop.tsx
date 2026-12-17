@@ -31,11 +31,11 @@ const blank: Address = {
   country: "",
 };
 const example: Address = {
-  recipient: "Demo Shopper",
+  recipient: "Alex Morgan",
   street: "123 Example Lane",
   city: "Sample City",
   postalCode: "00000",
-  country: "Demo Country",
+  country: "United States",
 };
 const labels: Record<keyof Address, string> = {
   recipient: "Recipient name",
@@ -107,8 +107,8 @@ export function DemoShop() {
         visual={<Bag />}
       >
         <p>
-          Interview demo · Browse the catalog and try a cash-on-delivery
-          checkout. Nothing ships and no money is collected.
+          Browse phones, TVs and audio gear. Check availability and add your
+          favorites to your cart.
         </p>
       </WorkspaceBanner>
       {error && (
@@ -131,9 +131,7 @@ export function DemoShop() {
             Product catalog
           </Typography>
           {!products.length && (
-            <Alert severity="info">
-              The demo catalog is empty. No products are available yet.
-            </Alert>
+            <Alert severity="info">No products are available yet.</Alert>
           )}
           <div
             style={{
@@ -224,7 +222,7 @@ export function DemoShop() {
                 )}
               </Stack>
             ))}
-            <strong>Demo total: {money(total)}</strong>
+            <strong>Order total: {money(total)}</strong>
             {!review ? (
               <Button
                 variant="contained"
@@ -245,10 +243,11 @@ export function DemoShop() {
         <Card sx={{ p: 3 }}>
           <Stack component="form" spacing={2} onSubmit={submit}>
             <Typography component="h2" variant="h5">
-              Demo checkout
+              Checkout
             </Typography>
             <Alert severity="info">
-              Use fictional details. No delivery or payment will take place.
+              Orders are recorded only. Nothing will ship or be charged; you can
+              use the sample address below.
             </Alert>
             <Button
               disabled={busy}
@@ -275,9 +274,9 @@ export function DemoShop() {
                 }}
               />
             ))}
-            <strong>Payment: Cash on delivery (simulated)</strong>
+            <strong>Payment: Cash on delivery</strong>
             <Button type="submit" disabled={busy || !ready} variant="contained">
-              {busy ? "Placing demo order…" : "Place demo order"}
+              {busy ? "Placing order…" : "Place order"}
             </Button>
           </Stack>
         </Card>

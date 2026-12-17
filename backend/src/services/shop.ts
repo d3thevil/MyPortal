@@ -15,7 +15,7 @@ export function parseCheckout(input: unknown) {
     new ApiError(
       400,
       "INVALID_CHECKOUT",
-      "Check your cart, demo address and cash-on-delivery selection.",
+      "Check your cart, address and cash-on-delivery selection.",
     );
   if (
     typeof key !== "string" ||

@@ -86,7 +86,7 @@ export function TaskOverview({
           {next[1]}
         </Button>
         <Button component={PortalLink} href="/shop" className={s.action}>
-          Browse demo shop
+          Browse shop
         </Button>
       </WorkspaceBanner>
       {!result ? (

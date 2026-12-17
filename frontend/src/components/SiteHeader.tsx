@@ -131,7 +131,7 @@ function NavigationMenu({ path }: { path: string }) {
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
-          { href: "/shop", label: "Demo Shop", Icon: ShoppingBagOutlined },
+          { href: "/shop", label: "Shop", Icon: ShoppingBagOutlined },
           { href: "/tasks", label: "My Tasks", Icon: ChecklistOutlined },
           { href: "/profile", label: "My Profile", Icon: PersonOutlined },
         ]
