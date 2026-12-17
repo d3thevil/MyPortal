@@ -126,11 +126,11 @@ function NavigationMenu({ path }: { path: string }) {
   const links = [
     { href: "/", label: "Home", Icon: HomeOutlined },
     { href: "/weather", label: "Weather", Icon: WbSunnyOutlined },
+    { href: "/pdf-tools", label: "PDF Tools", Icon: DescriptionOutlined },
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
           { href: "/tasks", label: "My Tasks", Icon: ChecklistOutlined },
-          { href: "/pdf-tools", label: "PDF Tools", Icon: DescriptionOutlined },
           { href: "/profile", label: "My Profile", Icon: PersonOutlined },
         ]
       : [

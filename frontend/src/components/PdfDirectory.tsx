@@ -39,7 +39,7 @@ export function PdfDirectory() {
     <>
       <div className={s.hero}>
         <div>
-          <small>MY WORKSPACE</small>
+          <small>NO SIGN-IN REQUIRED</small>
           <h1>PDF Tools</h1>
           <p>Start with the files you have. Choose a tool below.</p>
         </div>
@@ -126,8 +126,7 @@ export function PdfDirectory() {
         </div>
       </section>
       <p className={s.note}>
-        Private workspace · Your files are processed on this device, not
-        uploaded.
+        Your files are processed on this device, not uploaded.
       </p>
     </>
   );

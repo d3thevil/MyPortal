@@ -10,22 +10,22 @@ import styles from "./home.module.css";
 const features = [
   {
     icon: PictureAsPdfOutlined,
-    title: "Create and merge PDFs",
+    title: "Public PDF tools",
     description:
-      "Turn JPG or PNG photos into a PDF, or combine unlocked PDFs in the order you choose. Your files stay on this device.",
+      "Create PDFs from photos, merge documents, or reduce a PDF’s size. No sign-in needed; your files stay on this device.",
     action: { href: "/pdf-tools", label: "Open PDF tools →" },
   },
   {
     icon: ChecklistOutlined,
     title: "Organize your tasks",
     description:
-      "Set priorities and due dates, then find what needs your attention with search and filters.",
+      "Sign in to set priorities and due dates, then find what needs your attention with search and filters.",
   },
   {
     icon: DonutLargeOutlined,
     title: "See your progress",
     description:
-      "Check what’s pending, what’s in progress, and what you’ve finished from one dashboard.",
+      "Sign in to see what’s pending, what’s in progress, and what you’ve finished from one dashboard.",
   },
 ];
 
@@ -95,8 +95,8 @@ export default function HomePage() {
               Open forecast →
             </PortalLink>
           </div>
-          <p className={styles.kicker}>WITH A MYPORTAL ACCOUNT</p>
-          <h2 id="features-title">Your personal workspace</h2>
+          <p className={styles.kicker}>EXPLORE MYPORTAL</p>
+          <h2 id="features-title">Tools for your day</h2>
           <div className={styles.grid}>
             {features.map(({ icon: Icon, title, description, action }) => (
               <article key={title} className={styles.card}>
