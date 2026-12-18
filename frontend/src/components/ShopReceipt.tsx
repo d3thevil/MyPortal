@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Alert, Stack, Typography } from "@mui/material";
-import s from "./Shop.module.css";
+import s from "./Storefront.module.css";
 import { PortalLink } from "./PortalLink";
 import { receipt, money, type Receipt } from "@/services/shop";
 import { authError } from "@/services/auth";
@@ -29,6 +29,7 @@ export function ShopReceipt({ id }: { id: string }) {
       ) : (
         <section className={s.receipt}>
           <Stack spacing={2}>
+            <small className={s.category}>MYPORTAL STORE / RECEIPT</small>
             <Typography component="h1" variant="h4">
               Order placed
             </Typography>

@@ -1,17 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Alert,
-  Button,
-  Card,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
-import s from "./Shop.module.css";
+import s from "./Storefront.module.css";
 import { authError } from "@/services/auth";
 import {
   catalog,
@@ -89,12 +82,37 @@ export function DemoShop() {
   const itemCount = rows.reduce((sum, p) => sum + cart[p.sku], 0);
   const ready = rows.length > 0 && rows.every((p) => cart[p.sku] <= p.stock);
   function quantity(p: Product, n: number) {
+    if (lock.current) return;
     attempt.current = "";
     setError("");
     setCart((prev) => ({
       ...prev,
       [p.sku]: Math.max(0, Math.min(n, 99, p.stock)),
     }));
+  }
+  function stepper(p: Product) {
+    const n = cart[p.sku] ?? 0;
+    return (
+      <div className={s.stepper} role="group" aria-label={`${p.name} quantity`}>
+        <button
+          type="button"
+          disabled={busy || !n}
+          aria-label={`Decrease ${p.name} quantity`}
+          onClick={() => quantity(p, n - 1)}
+        >
+          −
+        </button>
+        <output aria-label={`${p.name} count`}>{n}</output>
+        <button
+          type="button"
+          disabled={busy || n >= Math.min(p.stock, 99)}
+          aria-label={`Increase ${p.name} quantity`}
+          onClick={() => quantity(p, n + 1)}
+        >
+          +
+        </button>
+      </div>
+    );
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -120,11 +138,14 @@ export function DemoShop() {
   }
   return (
     <Stack spacing={3}>
-      <header className={`${s.mast} ${s.storeHeader}`}>
+      <header className={s.mast}>
         <div>
-          <small>MYPORTAL / ELECTRONICS · STEP {review ? 2 : 1} OF 2</small>
+          <small>
+            MYPORTAL STORE &nbsp; / &nbsp;{" "}
+            {review ? "02 · CHECKOUT" : "01 · COLLECTION"}
+          </small>
           <h1 tabIndex={-1} ref={title}>
-            {review ? "Checkout" : "Electronics shop"}
+            {review ? "Review your order" : "Everyday electronics"}
           </h1>
           <p>
             {review
@@ -170,8 +191,7 @@ export function DemoShop() {
           <section>
             <div className={s.tools}>
               <div>
-                <small>SHOP BY CATEGORY</small>
-                <h2>Explore the collection</h2>
+                <h2>The collection</h2>
               </div>
               <TextField
                 type="search"
@@ -220,17 +240,12 @@ export function DemoShop() {
               {visible.map((p) => {
                 const count = cart[p.sku] ?? 0;
                 return (
-                  <Card
-                    key={p.sku}
-                    className={s.product}
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      borderRadius: 3,
-                    }}
-                  >
+                  <article key={p.sku} className={s.product}>
                     <div className={s.window}>
                       <ShopProductImage sku={p.sku} name={p.name} />
+                      <small className={s.stock}>
+                        {p.stock ? `${p.stock} in stock` : "Sold out"}
+                      </small>
                     </div>
                     <div className={s.body}>
                       <small className={s.category}>{p.category}</small>
@@ -240,34 +255,20 @@ export function DemoShop() {
                       <Typography color="text.secondary">
                         {p.description}
                       </Typography>
-                      <small>
-                        {p.stock ? `${p.stock} in stock` : "Sold out"}
-                      </small>
                       <div className={s.buy}>
-                        <span>{money(p.priceCents)} each</span>
-                        <div className={s.bagActions}>
-                          <Button
-                            disabled={!count}
-                            aria-label={`Decrease ${p.name} quantity`}
-                            onClick={() => quantity(p, count - 1)}
-                          >
-                            −
-                          </Button>
-                          <span>{count}</span>
-                          <Button
-                            disabled={count >= Math.min(99, p.stock)}
-                            aria-label={`Increase ${p.name} quantity`}
-                            onClick={() => quantity(p, count + 1)}
-                          >
-                            +
-                          </Button>
+                        <div>
+                          <strong>{money(p.priceCents)}</strong>
+                          <small>Unit price</small>
                         </div>
-                        <strong aria-live="polite">
-                          Subtotal: {money(count * p.priceCents)}
-                        </strong>
+                        {stepper(p)}
                       </div>
+                      {count > 0 && (
+                        <small className={s.selection}>
+                          In your cart · {money(count * p.priceCents)}
+                        </small>
+                      )}
                     </div>
-                  </Card>
+                  </article>
                 );
               })}
             </div>
@@ -322,6 +323,16 @@ export function DemoShop() {
                     </span>
                   </div>
                   <strong>{money(p.priceCents * cart[p.sku])}</strong>
+                  <div className={s.actions}>
+                    {stepper(p)}
+                    <Button
+                      disabled={busy}
+                      aria-label={`Remove ${p.name}`}
+                      onClick={() => quantity(p, 0)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
                   {cart[p.sku] > p.stock && (
                     <span>Only {p.stock} available. Update your cart.</span>
                   )}
@@ -331,6 +342,30 @@ export function DemoShop() {
                 <span>Order total</span>
                 <strong>{money(total)}</strong>
               </div>
+              {products.some((p) => !cart[p.sku] && p.stock > 0) && (
+                <label className={s.add}>
+                  Add another product
+                  <select
+                    value=""
+                    disabled={busy}
+                    onChange={(e) => {
+                      const p = products.find(
+                        (item) => item.sku === e.target.value,
+                      );
+                      if (p) quantity(p, 1);
+                    }}
+                  >
+                    <option value="">Choose a product…</option>
+                    {products
+                      .filter((p) => !cart[p.sku] && p.stock > 0)
+                      .map((p) => (
+                        <option key={p.sku} value={p.sku}>
+                          {p.name} · {money(p.priceCents)}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
             </Stack>
           </aside>
         )}
