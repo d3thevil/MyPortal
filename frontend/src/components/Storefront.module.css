@@ -52,6 +52,7 @@
 }
 .collection {
   display: grid;
+  align-items: start;
   /* Keep empty tracks so filtering does not enlarge the remaining cards. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: clamp(0.9rem, 2vw, 1.6rem);
@@ -139,9 +140,13 @@
   min-width: 1.6rem;
   text-align: center;
 }
+.withCartDock {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
 .cartDock {
-  margin: 1rem auto 0;
-  position: sticky;
+  margin-inline: auto;
+  inset-inline: 1rem;
+  position: fixed;
   bottom: max(0.6rem, env(safe-area-inset-bottom));
   z-index: 2;
   background: #262039;

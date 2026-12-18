@@ -153,16 +153,7 @@ export function DemoShop() {
               : "Choose your quantities, then continue to checkout."}
           </p>
         </div>
-        {step === "browse" ? (
-          <Button
-            variant="contained"
-            startIcon={<ShoppingBagOutlined />}
-            disabled={!ready}
-            onClick={() => navigate("checkout")}
-          >
-            Checkout ({itemCount}) · {money(total)}
-          </Button>
-        ) : (
+        {review && (
           <Button
             variant="outlined"
             disabled={busy}
@@ -188,7 +179,7 @@ export function DemoShop() {
       {!products && !error && <p role="status">Loading products…</p>}
       <div className={review ? s.checkoutFlow : undefined}>
         {products && step === "browse" && (
-          <section>
+          <section className={itemCount > 0 ? s.withCartDock : undefined}>
             <div className={s.tools}>
               <div>
                 <Typography variant="h5" component="h2">
@@ -275,19 +266,20 @@ export function DemoShop() {
               })}
             </div>
             {itemCount > 0 && (
-              <div className={s.cartDock}>
+              <aside className={s.cartDock} aria-label="Cart summary">
                 <span>
                   {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
                   <strong>{money(total)}</strong>
                 </span>
                 <Button
                   variant="contained"
+                  startIcon={<ShoppingBagOutlined />}
                   disabled={!ready}
                   onClick={() => navigate("checkout")}
                 >
                   Checkout →
                 </Button>
-              </div>
+              </aside>
             )}
           </section>
         )}
