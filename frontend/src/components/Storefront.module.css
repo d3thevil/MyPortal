@@ -26,6 +26,27 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.shopMast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28%);
+}
+.shopEmblem {
+  display: block;
+  justify-self: center;
+  width: min(100%, 17rem);
+  height: auto;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .shopMast {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .shopEmblem {
+    justify-self: end;
+    width: 7rem;
+  }
+}
 .mast small {
   color: var(--mui-palette-primary-main);
 }

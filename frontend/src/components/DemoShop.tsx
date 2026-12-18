@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
@@ -138,7 +139,7 @@ export function DemoShop() {
   }
   return (
     <Stack spacing={3}>
-      <header className={s.mast}>
+      <header className={review ? s.mast : `${s.mast} ${s.shopMast}`}>
         <div>
           <small>
             MYPORTAL STORE &nbsp; / &nbsp;{" "}
@@ -153,6 +154,16 @@ export function DemoShop() {
               : "Choose your quantities, then continue to checkout."}
           </p>
         </div>
+        {!review && (
+          <Image
+            className={s.shopEmblem}
+            src="/shop/portal-bag.svg"
+            alt=""
+            width={300}
+            height={200}
+            unoptimized
+          />
+        )}
         {review && (
           <Button
             variant="outlined"
