@@ -6,6 +6,7 @@ import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import styles from "./home.module.css";
+import Image from "next/image";
 
 const features = [
   {
@@ -45,8 +46,8 @@ export default function HomePage() {
               <span>assembled.</span>
             </h1>
             <p className={styles.lead}>
-              Check the forecast, keep track of your tasks, and create or merge
-              PDFs right on your device.
+              Check the forecast, organize your tasks, work with PDFs, and
+              explore the electronics shop.
             </p>
             <div className={styles.actions}>
               <HomeBannerAction />
@@ -75,6 +76,31 @@ export default function HomePage() {
                 <strong>{name}</strong>
                 <small>0{i + 1}</small>
               </div>
+            ))}
+          </div>
+        </section>
+        <section className={styles.store} aria-labelledby="shop-title">
+          <div>
+            <p className={styles.kicker}>MYPORTAL SHOP</p>
+            <h2 id="shop-title">Electronics for every day</h2>
+            <p className={styles.storeCopy}>
+              Browse phones, TVs, and audio gear. Sign in to check availability,
+              add items to your cart, and review your order at checkout.
+            </p>
+            <PortalLink className={styles.storeLink} href="/shop">
+              Browse the shop →
+            </PortalLink>
+          </div>
+          <div className={styles.display} aria-hidden="true">
+            {["smart-tv", "headphones", "iphone"].map((sku) => (
+              <Image
+                key={sku}
+                src={`/shop/${sku}.svg`}
+                alt=""
+                width={320}
+                height={200}
+                unoptimized
+              />
             ))}
           </div>
         </section>
@@ -117,7 +143,9 @@ export default function HomePage() {
       </main>
       <footer className={styles.footer}>
         <strong>MyPortal</strong>
-        <span>Weather forecasts · Personal tasks · PDF tools</span>
+        <span>
+          Weather forecasts · Personal tasks · PDF tools · Electronics shop
+        </span>
       </footer>
     </>
   );
