@@ -81,7 +81,12 @@ export default function HomePage() {
         </section>
         <section className={styles.store} aria-labelledby="shop-title">
           <div>
-            <p className={styles.kicker}>MYPORTAL SHOP</p>
+            <p className={`${styles.kicker} ${styles.shopBrand}`}>
+              <span aria-hidden="true" className={styles.shopBag}>
+                e
+              </span>{" "}
+              MYPORTAL SHOP
+            </p>
             <h2 id="shop-title">Electronics for every day</h2>
             <p className={styles.storeCopy}>
               Browse phones, TVs, and audio gear. Sign in to check availability,

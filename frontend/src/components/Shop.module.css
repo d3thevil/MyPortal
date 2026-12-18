@@ -240,6 +240,51 @@
 .panel h2 {
   margin: 0;
 }
+.inCart:not(:empty) {
+  display: inline-block;
+  margin-inline-start: 0.6rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 1rem;
+  background: #273e38;
+  color: #c2f5da;
+  font-weight: 700;
+}
+.cartDock {
+  display: none;
+}
+@media (max-width: 760px) {
+  .cartDock {
+    position: sticky;
+    bottom: max(0.6rem, env(safe-area-inset-bottom));
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding: 0.45rem 0.55rem 0.45rem 1rem;
+    border: 1px solid #9785bc;
+    border-radius: 1rem;
+    background: #262039;
+    color: white;
+    box-shadow: 0 6px 22px #100b2299;
+  }
+  .cartDock a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 1rem;
+    border-radius: 0.7rem;
+    background: #d8c8ff;
+    color: #201932;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .cart {
+    scroll-margin-top: 5rem;
+  }
+}
 .cart {
   grid-column: 2;
   grid-row: 1;

@@ -180,6 +180,56 @@
     max-width: 21rem;
   }
 }
+.shopBrand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.6rem;
+  perspective: 260px;
+}
+.shopBag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.35rem;
+  margin-top: 0.55rem;
+  border: 1px solid #f2e8ff;
+  border-radius: 0.4rem 0.4rem 0.7rem 0.7rem;
+  background: linear-gradient(135deg, #f0dcff, #b49bf8 64%, #9778da);
+  color: #302345;
+  font:
+    bold italic 2rem/1 Georgia,
+    serif;
+  letter-spacing: 0;
+  box-shadow:
+    1px 1px #8771ad,
+    2px 2px #8771ad,
+    3px 3px #705b95,
+    4px 4px #705b95,
+    5px 8px 12px #19112788;
+  transform: rotateY(-17deg) rotateZ(-6deg);
+}
+.shopBag::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 42%;
+  height: 0.6rem;
+  border: 3px solid #d6c4ff;
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shopBag {
+    animation: bagFloat 3s ease-in-out infinite alternate;
+  }
+  @keyframes bagFloat {
+    to {
+      transform: translateY(-4px) rotateY(22deg) rotateZ(5deg);
+    }
+  }
+}
 .store {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);

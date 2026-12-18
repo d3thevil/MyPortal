@@ -67,6 +67,7 @@ export function DemoShop() {
   }, [reload]);
   const rows = (products ?? []).filter((p) => cart[p.sku] > 0);
   const total = rows.reduce((sum, p) => sum + p.priceCents * cart[p.sku], 0);
+  const itemCount = rows.reduce((sum, p) => sum + cart[p.sku], 0);
   const ready = rows.length > 0 && rows.every((p) => cart[p.sku] <= p.stock);
   function quantity(p: Product, n: number) {
     attempt.current = "";
@@ -159,6 +160,13 @@ export function DemoShop() {
                       </Typography>
                       <small>
                         {p.stock ? `${p.stock} in stock` : "Sold out"}
+                        <span
+                          role="status"
+                          aria-atomic="true"
+                          className={s.inCart}
+                        >
+                          {cart[p.sku] > 0 ? `✓ ${cart[p.sku]} in cart` : ""}
+                        </span>
                       </small>
                       <div className={s.buy}>
                         <strong>{money(p.priceCents)}</strong>
@@ -175,10 +183,24 @@ export function DemoShop() {
                 );
               })}
             </div>
+            {itemCount > 0 && (
+              <div className={s.cartDock}>
+                <span>
+                  {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
+                  <strong>{money(total)}</strong>
+                </span>
+                <a href="#shop-cart">View cart ↓</a>
+              </div>
+            )}
           </section>
         )}
         {products && (
-          <aside className={`${s.panel} ${s.cart}`}>
+          <aside
+            id="shop-cart"
+            tabIndex={-1}
+            aria-label="Shopping cart"
+            className={`${s.panel} ${s.cart}`}
+          >
             <Stack spacing={2}>
               <Typography component="h2" variant="h5">
                 {review ? "Order summary" : "Your cart"}
