@@ -39,12 +39,18 @@
 }
 @media (max-width: 600px) {
   .shopMast {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
+  }
+  .shopMast small {
+    display: block;
+    min-height: 2rem;
+    padding-inline-end: 4rem;
   }
   .shopEmblem {
-    justify-self: end;
-    width: 7rem;
+    position: absolute;
+    inset: 0.7rem 0.9rem auto auto;
+    width: 4rem;
   }
 }
 .mast small {
@@ -273,7 +279,18 @@
     align-items: flex-start;
   }
   .cartDock {
+    inset-inline: 0.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
+  }
+  .mast > button,
+  .panel form > button {
+    width: 100%;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .product {
     width: 100%;

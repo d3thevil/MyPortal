@@ -95,14 +95,19 @@
   }
   .intro {
     padding: 20px;
-    min-height: 380px;
+    min-height: 300px;
     justify-content: flex-end;
     border-radius: 22px;
     gap: 20px;
   }
   .copy p {
     font-size: 1rem;
-    max-width: 26ch;
+    max-width: none;
+  }
+  .intro .tools {
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

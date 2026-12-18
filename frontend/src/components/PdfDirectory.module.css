@@ -15,6 +15,26 @@
   width: 100%;
   pointer-events: none;
 }
+@media (max-width: 600px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem;
+  }
+  .paperArt {
+    display: none;
+  }
+  .toolHeader a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .section {
+    flex-wrap: wrap;
+  }
+  .titleRow {
+    align-items: flex-start;
+  }
+}
 @keyframes paperFloat {
   50% {
     transform: translateY(-5px) rotate(-3deg);

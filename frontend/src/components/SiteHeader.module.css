@@ -1,6 +1,18 @@
 .menu {
   position: relative;
 }
+@media (max-width: 599px) {
+  .menu .panel {
+    width: calc(100vw - 2rem);
+    top: calc(100% + 0.5rem);
+    padding: 0.5rem;
+    overscroll-behavior: contain;
+  }
+  .menu .trigger {
+    min-width: 5.5rem;
+    border-radius: 0.75rem;
+  }
+}
 .trigger {
   display: inline-flex;
   align-items: center;

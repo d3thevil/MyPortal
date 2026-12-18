@@ -345,13 +345,31 @@
 }
 @media (max-width: 600px) {
   .banner {
-    padding: 22px;
-    gap: 12px;
-    flex-wrap: wrap;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
   .orbit {
-    width: 94px;
-    margin: 0 0 0 auto;
+    width: 64px;
+    margin: 0;
+    box-shadow: none;
+  }
+  .banner:has(.ring) .orbit {
+    width: 80px;
+  }
+  .banner:not(:has(.ring)) .orbit:has(> svg:only-child) {
+    display: none;
+  }
+  .copy .action,
+  .actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .copy {
     flex: 1 1 165px;

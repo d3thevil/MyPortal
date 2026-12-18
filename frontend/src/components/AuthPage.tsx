@@ -14,8 +14,8 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
 
   return (
-    <Container component="main" maxWidth="sm" sx={{ py: { xs: 4, sm: 8 } }}>
-      <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: 3 }}>
+    <Container component="main" maxWidth="sm" sx={{ py: { xs: 2, sm: 8 } }}>
+      <Card sx={{ p: { xs: 2.5, sm: 5 }, borderRadius: 3 }}>
         <Stack spacing={3}>
           <Stack spacing={1.25}>
             <Avatar sx={{ bgcolor: "#eee9ff", color: "primary.main" }}>
@@ -42,7 +42,15 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
             sx={{ borderTop: 1, borderColor: "divider", pt: 2.5 }}
           >
             {signup ? "Already have an account? " : "New to MyPortal? "}
-            <Link component={PortalLink} href={signup ? "/login" : "/signup"}>
+            <Link
+              sx={{
+                display: { xs: "inline-flex", sm: "inline" },
+                alignItems: "center",
+                minHeight: 44,
+              }}
+              component={PortalLink}
+              href={signup ? "/login" : "/signup"}
+            >
               {signup ? "Sign In" : "Sign Up"}
             </Link>
           </Typography>
