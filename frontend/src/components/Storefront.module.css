@@ -12,11 +12,11 @@
   gap: 1rem;
 }
 .mast {
-  background: linear-gradient(110deg, #143630 45%, #28594b);
+  background: linear-gradient(110deg, #281f45, #353054 76%, #344657);
   border-radius: 1rem;
-  color: #fcfff7;
+  color: var(--mui-palette-text-primary);
   padding: clamp(1.4rem, 5vw, 4rem);
-  border-bottom: 5px solid #ccef94;
+  border-bottom: 5px solid var(--mui-palette-primary-main);
 }
 .mast small,
 .category {
@@ -27,7 +27,7 @@
   text-transform: uppercase;
 }
 .mast small {
-  color: #ccef94;
+  color: var(--mui-palette-primary-main);
 }
 .mast h1,
 .receipt h1 {
@@ -39,17 +39,7 @@
 }
 .mast p {
   margin: 0;
-  color: #deebe1;
-}
-.mast button:not(:disabled),
-.cartDock button {
-  background: #daf7ac;
-  color: #153527;
-  border: 0;
-}
-.mast button:disabled {
-  background: #36574d;
-  color: #becec6;
+  color: #dedbea;
 }
 .tools h2,
 .panel h2 {
@@ -69,7 +59,8 @@
 }
 .collection {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  /* Keep empty tracks so filtering does not enlarge the remaining cards. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: clamp(0.9rem, 2vw, 1.6rem);
 }
 .product,
@@ -97,8 +88,8 @@
   position: absolute;
   bottom: 0.7rem;
   left: 0.8rem;
-  background: #fffffff2;
-  color: #21352d;
+  background: var(--mui-palette-background-paper);
+  color: var(--mui-palette-text-primary);
   border-radius: 2rem;
   padding: 0.25rem 0.7rem;
   font-weight: 650;
@@ -160,10 +151,10 @@
   position: sticky;
   bottom: max(0.6rem, env(safe-area-inset-bottom));
   z-index: 2;
-  background: #183c32;
+  background: #262039;
   color: white;
   padding: 0.65rem 1rem;
-  border: 1px solid #709783;
+  border: 1px solid #9785bc;
   border-radius: 1rem;
   max-width: 52rem;
   box-shadow: 0 5px 16px #0003;
@@ -177,7 +168,7 @@
 .panel,
 .receipt {
   padding: clamp(1rem, 3vw, 2rem);
-  border-top: 4px solid #78a18c;
+  border-top: 4px solid var(--mui-palette-primary-main);
 }
 .bagRow.bagRow {
   display: grid;
