@@ -10,8 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
-import { ShopShowcase } from "./ShopShowcase";
-import { PortalLink } from "./PortalLink";
+import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import s from "./Shop.module.css";
 import { authError } from "@/services/auth";
 import {
@@ -48,12 +47,32 @@ export function DemoShop() {
   const [products, setProducts] = useState<Product[] | null>(null),
     [cart, setCart] = useState<Record<string, number>>({}),
     [address, setAddress] = useState<Address>(blank),
-    [review, setReview] = useState(false),
+    [step, setStep] = useState<"browse" | "cart" | "checkout">("browse"),
+    [query, setQuery] = useState(""),
+    [category, setCategory] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [reload, setReload] = useState(0);
   const attempt = useRef(""),
     lock = useRef(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const review = step === "checkout";
+  function navigate(next: typeof step) {
+    if (lock.current) return;
+    setStep(next);
+    requestAnimationFrame(() => {
+      title.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+  }
+  const categories = [...new Set((products ?? []).map((p) => p.category))];
+  const visible = (products ?? []).filter(
+    (p) =>
+      (!category || category === p.category) &&
+      `${p.name} ${p.description} ${p.category}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   useEffect(() => {
     const c = new AbortController();
     catalog(c.signal)
@@ -101,17 +120,45 @@ export function DemoShop() {
   }
   return (
     <Stack spacing={3}>
-      {!review ? (
-        <ShopShowcase products={products ?? []} />
-      ) : (
-        <header className={s.mast}>
-          <PortalLink href="/dashboard">← Dashboard</PortalLink>
-          <h1>Checkout</h1>
+      <header className={`${s.mast} ${s.storeHeader}`}>
+        <div>
+          <small>
+            MYPORTAL / ELECTRONICS · STEP {review ? 3 : step === "cart" ? 2 : 1}{" "}
+            OF 3
+          </small>
+          <h1 tabIndex={-1} ref={title}>
+            {step === "browse"
+              ? "Electronics shop"
+              : review
+                ? "Checkout"
+                : "Your cart"}
+          </h1>
           <p>
-            Review your items and delivery details before placing your order.
+            {step === "browse"
+              ? "Phones, home theater and audio, all in one place."
+              : review
+                ? "Check your items and enter an address to finish."
+                : "Adjust quantities before continuing to checkout."}
           </p>
-        </header>
-      )}
+        </div>
+        {step === "browse" ? (
+          <Button
+            variant="contained"
+            startIcon={<ShoppingBagOutlined />}
+            onClick={() => navigate("cart")}
+          >
+            Cart ({itemCount})
+          </Button>
+        ) : (
+          <Button
+            variant="outlined"
+            disabled={busy}
+            onClick={() => navigate(review ? "cart" : "browse")}
+          >
+            {review ? "← Edit cart" : "← Continue shopping"}
+          </Button>
+        )}
+      </header>
       {error && (
         <Alert role="alert" severity="warning">
           {error}{" "}
@@ -126,17 +173,59 @@ export function DemoShop() {
         </Alert>
       )}
       {!products && !error && <p role="status">Loading products…</p>}
-      <div className={s.layout}>
-        {products && !review && (
+      <div className={review ? s.checkoutFlow : undefined}>
+        {products && step === "browse" && (
           <section>
-            <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
-              Product catalog
-            </Typography>
+            <div className={s.tools}>
+              <div>
+                <small>SHOP BY CATEGORY</small>
+                <h2>Explore the collection</h2>
+              </div>
+              <TextField
+                type="search"
+                size="small"
+                label="Search products"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <div className={s.filters}>
+              {["", ...categories].map((c) => (
+                <Button
+                  key={c}
+                  aria-pressed={category === c}
+                  variant={category === c ? "contained" : "outlined"}
+                  onClick={() => setCategory(c)}
+                >
+                  {c || "All products"}
+                </Button>
+              ))}
+            </div>
+            <p role="status">
+              {visible.length} {visible.length === 1 ? "product" : "products"}
+            </p>
+            {products.length > 0 && !visible.length && (
+              <Alert
+                severity="info"
+                action={
+                  <Button
+                    onClick={() => {
+                      setQuery("");
+                      setCategory("");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+              >
+                No products match your selection.
+              </Alert>
+            )}
             {!products.length && (
               <Alert severity="info">No products are available yet.</Alert>
             )}
-            <div className={s.grid}>
-              {products.map((p) => {
+            <div className={s.collection}>
+              {visible.map((p) => {
                 return (
                   <Card
                     key={p.sku}
@@ -171,11 +260,15 @@ export function DemoShop() {
                       <div className={s.buy}>
                         <strong>{money(p.priceCents)}</strong>
                         <Button
-                          variant="outlined"
+                          variant="contained"
                           disabled={(cart[p.sku] ?? 0) >= Math.min(99, p.stock)}
                           onClick={() => quantity(p, (cart[p.sku] ?? 0) + 1)}
                         >
-                          {p.stock ? "Add to cart" : "Sold out"}
+                          {p.stock
+                            ? cart[p.sku]
+                              ? "Add another"
+                              : "Add to cart"
+                            : "Sold out"}
                         </Button>
                       </div>
                     </div>
@@ -189,37 +282,51 @@ export function DemoShop() {
                   {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
                   <strong>{money(total)}</strong>
                 </span>
-                <a href="#shop-cart">View cart ↓</a>
+                <Button variant="contained" onClick={() => navigate("cart")}>
+                  View cart →
+                </Button>
               </div>
             )}
           </section>
         )}
-        {products && (
+        {products && step !== "browse" && (
           <aside
             id="shop-cart"
             tabIndex={-1}
             aria-label="Shopping cart"
-            className={`${s.panel} ${s.cart}`}
+            className={s.panel}
           >
             <Stack spacing={2}>
               <Typography component="h2" variant="h5">
-                {review ? "Order summary" : "Your cart"}
+                {review
+                  ? "Order summary"
+                  : `Shopping bag · ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
               </Typography>
               {!rows.length && (
-                <p>Your cart is empty. Add a product to start.</p>
+                <div>
+                  <p>Your cart is empty.</p>
+                  <Button
+                    variant="contained"
+                    onClick={() => navigate("browse")}
+                  >
+                    Explore products
+                  </Button>
+                </div>
               )}
               {rows.map((p) => (
-                <Stack
-                  key={p.sku}
-                  direction="row"
-                  sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
-                >
-                  <strong>{p.name}</strong>
-                  <span>
-                    {cart[p.sku]} × {money(p.priceCents)}
-                  </span>
+                <Stack key={p.sku} className={s.bagRow}>
+                  <div className={s.thumb}>
+                    <ShopProductImage sku={p.sku} name={p.name} />
+                  </div>
+                  <div className={s.itemName}>
+                    <strong>{p.name}</strong>
+                    <span>
+                      {cart[p.sku]} × {money(p.priceCents)}
+                    </span>
+                  </div>
+                  <strong>{money(p.priceCents * cart[p.sku])}</strong>
                   {!review && (
-                    <>
+                    <div className={s.bagActions}>
                       <Button
                         aria-label={`Decrease ${p.name} quantity`}
                         onClick={() => quantity(p, cart[p.sku] - 1)}
@@ -234,7 +341,7 @@ export function DemoShop() {
                         +
                       </Button>
                       <Button onClick={() => quantity(p, 0)}>Remove</Button>
-                    </>
+                    </div>
                   )}
                   {cart[p.sku] > p.stock && (
                     <span>Only {p.stock} available. Update your cart.</span>
@@ -250,7 +357,7 @@ export function DemoShop() {
                   variant="contained"
                   sx={{ alignSelf: "flex-start" }}
                   disabled={!ready}
-                  onClick={() => setReview(true)}
+                  onClick={() => navigate("checkout")}
                 >
                   Continue to checkout
                 </Button>
@@ -258,7 +365,7 @@ export function DemoShop() {
                 <Button
                   sx={{ alignSelf: "flex-start" }}
                   disabled={busy}
-                  onClick={() => setReview(false)}
+                  onClick={() => navigate("cart")}
                 >
                   Edit cart
                 </Button>
@@ -267,7 +374,7 @@ export function DemoShop() {
           </aside>
         )}
         {review && (
-          <section className={`${s.panel} ${s.form}`}>
+          <section className={s.panel}>
             <Stack component="form" spacing={2} onSubmit={submit}>
               <Typography component="h2" variant="h5">
                 Delivery details
@@ -313,7 +420,7 @@ export function DemoShop() {
                 disabled={busy || !ready}
                 variant="contained"
               >
-                {busy ? "Placing order…" : "Place order"}
+                {busy ? "Placing order…" : `Place order · ${money(total)}`}
               </Button>
             </Stack>
           </section>
