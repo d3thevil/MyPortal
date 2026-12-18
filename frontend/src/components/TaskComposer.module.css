@@ -138,21 +138,7 @@
     padding-inline: 9px;
   }
 }
-@media (max-width: 600px) {
-  .entry,
-  .footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .entry button,
-  .footer button {
-    width: 100%;
-  }
-  .choices span,
-  .choices button,
-  .plan input[type="date"] {
-    min-height: 44px;
-  }
+@media (max-width: 390px) {
   .entry button {
     max-width: none;
   }

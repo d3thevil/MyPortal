@@ -43,7 +43,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       component="main"
       key={state.user.id}
       maxWidth="lg"
-      sx={{ py: { xs: 2, sm: 4 } }}
+      sx={{ py: 4 }}
     >
       {children}
     </Container>

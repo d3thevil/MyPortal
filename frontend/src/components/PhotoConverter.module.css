@@ -65,22 +65,6 @@
 .list button {
   padding-inline: 8px;
 }
-@media (max-width: 600px) {
-  .panel > button,
-  .panel select {
-    width: 100%;
-  }
-  .list li > div:last-child:not(.thumb) {
-    flex-basis: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.25rem;
-  }
-  .list li button {
-    min-width: 0;
-    padding-inline: 0.25rem;
-  }
-}
 .panel span[role="status"] {
   display: block;
   margin-top: 8px;
