@@ -20,9 +20,9 @@
 }
 .mast small,
 .category {
-  font:
-    700 0.73rem/1.4 ui-monospace,
-    monospace;
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -32,10 +32,6 @@
 .mast h1,
 .receipt h1 {
   margin: 0.6rem 0;
-  font:
-    500 clamp(2.4rem, 5vw, 4.4rem)/1.05 Georgia,
-    serif;
-  letter-spacing: -0.045em;
 }
 .mast p {
   margin: 0;
@@ -43,9 +39,6 @@
 }
 .tools h2,
 .panel h2 {
-  font:
-    500 clamp(1.6rem, 3vw, 2.2rem)/1.2 Georgia,
-    serif;
   margin: 0;
 }
 .filters {

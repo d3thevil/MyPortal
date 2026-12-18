@@ -144,9 +144,9 @@ export function DemoShop() {
             MYPORTAL STORE &nbsp; / &nbsp;{" "}
             {review ? "02 · CHECKOUT" : "01 · COLLECTION"}
           </small>
-          <h1 tabIndex={-1} ref={title}>
+          <Typography variant="h1" component="h1" tabIndex={-1} ref={title}>
             {review ? "Review your order" : "Everyday electronics"}
-          </h1>
+          </Typography>
           <p>
             {review
               ? "Review your cart and enter your delivery details."
@@ -191,7 +191,9 @@ export function DemoShop() {
           <section>
             <div className={s.tools}>
               <div>
-                <h2>The collection</h2>
+                <Typography variant="h5" component="h2">
+                  The collection
+                </Typography>
               </div>
               <TextField
                 type="search"

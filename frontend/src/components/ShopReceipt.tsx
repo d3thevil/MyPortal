@@ -30,7 +30,7 @@ export function ShopReceipt({ id }: { id: string }) {
         <section className={s.receipt}>
           <Stack spacing={2}>
             <small className={s.category}>MYPORTAL STORE / RECEIPT</small>
-            <Typography component="h1" variant="h4">
+            <Typography component="h1" variant="h1">
               Order placed
             </Typography>
             <Alert severity="success">
