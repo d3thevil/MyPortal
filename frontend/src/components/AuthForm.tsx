@@ -38,10 +38,11 @@ function PasswordField({
       helperText={
         error ??
         (isNew && name === "password"
-          ? "Use at least 12 characters."
+          ? "Use at least 8 characters."
           : undefined)
       }
       slotProps={{
+        htmlInput: isNew ? { minLength: 8, maxLength: 128 } : undefined,
         input: {
           endAdornment: (
             <InputAdornment position="end">
@@ -88,8 +89,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       nextErrors.email = "Enter a valid email address.";
     if (!password) nextErrors.password = "Enter your password.";
-    else if (signup && (password.length < 12 || password.length > 128))
-      nextErrors.password = "Use a password of 12–128 characters.";
+    else if (signup && (password.length < 8 || password.length > 128))
+      nextErrors.password = "Use a password of 8–128 characters.";
     if (signup && !confirmation)
       nextErrors.confirmPassword = "Confirm your password.";
     else if (signup && confirmation !== password)

@@ -199,8 +199,8 @@ export function ProfileSettings() {
                 type="password"
                 autoComplete="new-password"
                 required
-                helperText="Use 12–128 characters."
-                slotProps={{ htmlInput: { minLength: 12, maxLength: 128 } }}
+                helperText="Use 8–128 characters."
+                slotProps={{ htmlInput: { minLength: 8, maxLength: 128 } }}
               />
               <TextField
                 name="confirmPassword"
@@ -208,7 +208,7 @@ export function ProfileSettings() {
                 type="password"
                 autoComplete="new-password"
                 required
-                slotProps={{ htmlInput: { minLength: 12, maxLength: 128 } }}
+                slotProps={{ htmlInput: { minLength: 8, maxLength: 128 } }}
               />
             </Stack>
           </DialogContent>

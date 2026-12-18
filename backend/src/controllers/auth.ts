@@ -119,13 +119,13 @@ export async function registerAccount(request: Request, response: Response) {
   }
   if (
     typeof password !== "string" ||
-    password.length < 12 ||
+    password.length < 8 ||
     password.length > 128
   ) {
     throw new ApiError(
       400,
       "VALIDATION_ERROR",
-      "Use a password of 12–128 characters.",
+      "Use a password of 8–128 characters.",
     );
   }
   if (confirmPassword !== password) {

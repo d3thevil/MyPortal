@@ -65,7 +65,7 @@ export function createProfileRouter(sessions: RequestHandler, origin: string) {
       !currentPassword ||
       currentPassword.length > 128 ||
       typeof password !== "string" ||
-      password.length < 12 ||
+      password.length < 8 ||
       password.length > 128 ||
       password !== confirmPassword ||
       password === currentPassword
@@ -73,7 +73,7 @@ export function createProfileRouter(sessions: RequestHandler, origin: string) {
       throw new ApiError(
         400,
         "VALIDATION_ERROR",
-        "Enter your current password and matching new passwords of 12–128 characters, different from the current password.",
+        "Enter your current password and matching new passwords of 8–128 characters, different from the current password.",
       );
     }
     const user = await User.findById(req.session.userId).select(

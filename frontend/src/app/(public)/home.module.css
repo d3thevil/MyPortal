@@ -300,6 +300,29 @@
   left: 25%;
   transform: rotateY(-7deg) rotateZ(-3deg);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .display img {
+    animation: productDrift 5s ease-in-out infinite alternate;
+  }
+  .display img:nth-child(2) {
+    animation-delay: -3s;
+    --tilt: -8deg;
+  }
+  .display img:last-child {
+    animation-delay: -1.5s;
+    --lift: -9px;
+  }
+  @keyframes productDrift {
+    from {
+      translate: 0 0 0;
+      rotate: y 0deg;
+    }
+    to {
+      translate: 0 var(--lift, -6px) 16px;
+      rotate: y var(--tilt, 8deg);
+    }
+  }
+}
 @media (max-width: 760px) {
   .store {
     grid-template-columns: minmax(0, 1fr);
