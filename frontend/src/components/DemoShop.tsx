@@ -141,10 +141,7 @@ export function DemoShop() {
     <Stack spacing={3}>
       <header className={review ? s.mast : `${s.mast} ${s.shopMast}`}>
         <div>
-          <small>
-            MYPORTAL STORE &nbsp; / &nbsp;{" "}
-            {review ? "02 · CHECKOUT" : "01 · COLLECTION"}
-          </small>
+          <small>{review ? "02 · CHECKOUT" : "01 · COLLECTION"}</small>
           <Typography variant="h1" component="h1" tabIndex={-1} ref={title}>
             {review ? "Review your order" : "Everyday electronics"}
           </Typography>

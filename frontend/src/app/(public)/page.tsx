@@ -2,6 +2,7 @@ import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
 import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
+import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
@@ -11,9 +12,9 @@ import Image from "next/image";
 const features = [
   {
     icon: PictureAsPdfOutlined,
-    title: "Public PDF tools",
+    title: "Work with PDFs",
     description:
-      "Create PDFs from photos, merge documents, or reduce a PDF’s size. No sign-in needed; your files stay on this device.",
+      "Turn photos into a PDF, combine documents, or shrink a large file. Your files stay on this device. No account needed.",
     action: { href: "/pdf-tools", label: "Open PDF tools →" },
   },
   {
@@ -21,12 +22,21 @@ const features = [
     title: "Organize your tasks",
     description:
       "Sign in to set priorities and due dates, then find what needs your attention with search and filters.",
+    action: { href: "/tasks", label: "Open task planner →" },
   },
   {
     icon: DonutLargeOutlined,
-    title: "See your progress",
+    title: "Review your progress",
     description:
-      "Sign in to see what’s pending, what’s in progress, and what you’ve finished from one dashboard.",
+      "See pending, active, and completed tasks together on your personal dashboard.",
+    action: { href: "/dashboard", label: "View dashboard →" },
+  },
+  {
+    icon: ShoppingBagOutlined,
+    title: "Shop electronics",
+    description:
+      "Check stock, adjust quantities, and review your total before placing a demo order. No payment or shipment is scheduled.",
+    action: { href: "/shop", label: "Explore electronics →" },
   },
 ];
 
@@ -51,7 +61,6 @@ export default function HomePage() {
             </p>
             <div className={styles.actions}>
               <HomeBannerAction />
-              <PortalLink href="/weather">Check weather →</PortalLink>
             </div>
           </div>
           <div className={styles.scene} aria-hidden="true">
@@ -110,22 +119,68 @@ export default function HomePage() {
           </div>
         </section>
         <section
+          className={`${styles.store} ${styles.weather}`}
+          aria-labelledby="weather-title"
+        >
+          <div>
+            <p className={`${styles.kicker} ${styles.shopBrand}`}>
+              WEATHER OUTLOOK
+            </p>
+            <h2 id="weather-title">Your week in weather</h2>
+            <p className={styles.storeCopy}>
+              Search a city for current conditions and air quality, then check
+              the hourly and seven-day forecasts.
+            </p>
+            <PortalLink className={styles.storeLink} href="/weather">
+              Open forecast →
+            </PortalLink>
+          </div>
+          <svg
+            className={`${styles.display} ${styles.weatherArt}`}
+            viewBox="0 0 300 160"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <path
+                id="weather-cloud"
+                d="M86 111a21 21 0 0 1-2-42 34 34 0 0 1 65-12 26 26 0 0 1 39 17 19 19 0 0 1 1 38Z"
+              />
+              <linearGradient id="cloud-face" x2=".8" y2="1">
+                <stop stopColor="#faf7ff" />
+                <stop offset="1" stopColor="#b4a3f0" />
+              </linearGradient>
+              <radialGradient id="sun-face" cx=".32" cy=".25" r=".85">
+                <stop stopColor="#fff4dc" />
+                <stop offset="1" stopColor="#efbc84" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="149" cy="137" rx="102" ry="12" fill="#211b39" />
+            <ellipse
+              cx="149"
+              cy="137"
+              rx="80"
+              ry="7"
+              stroke="#9788ba"
+              fill="none"
+            />
+            <circle cx="190" cy="53" r="34" fill="#ad87a6" />
+            <circle cx="187" cy="48" r="34" fill="url(#sun-face)" />
+            <g className={styles.cloud}>
+              <use
+                href="#weather-cloud"
+                transform="translate(4 7)"
+                fill="#8474ab"
+              />
+              <use href="#weather-cloud" fill="url(#cloud-face)" />
+            </g>
+          </svg>
+        </section>
+        <section
           id="features"
           className={styles.features}
           aria-labelledby="features-title"
         >
-          <div className={styles.weather}>
-            <WbSunnyOutlined fontSize="large" />
-            <span>
-              <strong>Weather forecast</strong>
-              <br />
-              Search a city for air quality, current conditions, and the week
-              ahead.
-            </span>
-            <PortalLink className={styles.featureLink} href="/weather">
-              Open forecast →
-            </PortalLink>
-          </div>
           <p className={styles.kicker}>EXPLORE MYPORTAL</p>
           <h2 id="features-title">Tools for your day</h2>
           <div className={styles.grid}>
@@ -136,11 +191,9 @@ export default function HomePage() {
                 </div>
                 <h3>{title}</h3>
                 <p>{description}</p>
-                {action && (
-                  <PortalLink className={styles.featureLink} href={action.href}>
-                    {action.label}
-                  </PortalLink>
-                )}
+                <PortalLink className={styles.featureLink} href={action.href}>
+                  {action.label}
+                </PortalLink>
               </article>
             ))}
           </div>
