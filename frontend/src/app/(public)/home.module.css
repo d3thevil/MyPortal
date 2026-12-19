@@ -185,18 +185,17 @@
   align-items: center;
   gap: 1rem;
   min-height: 3.6rem;
-  perspective: 260px;
 }
 .weatherBrand {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
-.brandTile,
-.shopBag {
+.brandBadge {
   position: relative;
   display: grid;
   place-items: center;
+  flex: none;
   width: 2.65rem;
   height: 2.35rem;
   margin-top: 0.55rem;
@@ -214,9 +213,9 @@
     3px 3px #705b95,
     4px 4px #705b95,
     5px 8px 12px #19112788;
-  transform: rotateY(-17deg) rotateZ(-6deg);
+  transform: perspective(260px) rotateY(-17deg) rotateZ(-6deg);
 }
-.shopBag::before {
+.brandBadge::before {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -226,25 +225,18 @@
   border-bottom: 0;
   border-radius: 1rem 1rem 0 0;
 }
-.brandTile {
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  margin: 0;
-  border-radius: 0.6rem;
-}
-.brandTile svg {
-  width: 1.25rem;
-  height: 1.25rem;
+.brandBadge svg {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .brandTile,
-  .shopBag {
+  .brandBadge {
     animation: bagFloat 3s ease-in-out infinite alternate;
   }
   @keyframes bagFloat {
     to {
-      transform: translateY(-4px) rotateY(22deg) rotateZ(5deg);
+      transform: perspective(260px) translateY(-4px) rotateY(22deg)
+        rotateZ(5deg);
     }
   }
 }

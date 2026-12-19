@@ -47,7 +47,7 @@ export default function HomePage() {
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <span className={styles.brandTile} aria-hidden="true">
+              <span className={styles.brandBadge} aria-hidden="true">
                 <AutoAwesomeOutlined />
               </span>
               PERSONAL WORKSPACE
@@ -93,7 +93,7 @@ export default function HomePage() {
         <section className={styles.store} aria-labelledby="shop-title">
           <div>
             <p className={`${styles.kicker} ${styles.shopBrand}`}>
-              <span aria-hidden="true" className={styles.shopBag}>
+              <span aria-hidden="true" className={styles.brandBadge}>
                 e
               </span>{" "}
               MYPORTAL SHOP
@@ -126,7 +126,7 @@ export default function HomePage() {
         >
           <div>
             <p className={`${styles.kicker} ${styles.weatherBrand}`}>
-              <span className={styles.brandTile} aria-hidden="true">
+              <span className={styles.brandBadge} aria-hidden="true">
                 <WbSunnyOutlined />
               </span>
               WEATHER OUTLOOK
