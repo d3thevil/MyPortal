@@ -38,13 +38,17 @@
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  .shopMast {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
+  .mast.shopMast {
+    grid-template-columns: minmax(0, 1fr) 26%;
+    padding: 1rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .shopMast h1 {
+    font-size: clamp(1.65rem, 6vw, 2.15rem);
   }
   .shopEmblem {
-    justify-self: end;
-    width: 7rem;
+    width: 100%;
   }
 }
 .mast small {
