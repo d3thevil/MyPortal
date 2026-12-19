@@ -47,8 +47,10 @@ export default function HomePage() {
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <AutoAwesomeOutlined fontSize="small" aria-hidden="true" />{" "}
-              MYPORTAL / PERSONAL WORKSPACE
+              <span className={styles.brandTile} aria-hidden="true">
+                <AutoAwesomeOutlined />
+              </span>
+              PERSONAL WORKSPACE
             </p>
             <h1 id="home-title">
               Your day,
@@ -123,7 +125,10 @@ export default function HomePage() {
           aria-labelledby="weather-title"
         >
           <div>
-            <p className={`${styles.kicker} ${styles.shopBrand}`}>
+            <p className={`${styles.kicker} ${styles.weatherBrand}`}>
+              <span className={styles.brandTile} aria-hidden="true">
+                <WbSunnyOutlined />
+              </span>
               WEATHER OUTLOOK
             </p>
             <h2 id="weather-title">Your week in weather</h2>

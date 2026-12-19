@@ -187,6 +187,12 @@
   min-height: 3.6rem;
   perspective: 260px;
 }
+.weatherBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.brandTile,
 .shopBag {
   position: relative;
   display: grid;
@@ -220,7 +226,19 @@
   border-bottom: 0;
   border-radius: 1rem 1rem 0 0;
 }
+.brandTile {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  border-radius: 0.6rem;
+}
+.brandTile svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .brandTile,
   .shopBag {
     animation: bagFloat 3s ease-in-out infinite alternate;
   }
@@ -443,6 +461,18 @@
   .shopBrand {
     grid-column: 1/-1;
     grid-row: 1;
+  }
+  .weather .weatherBrand {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .weather .weatherArt {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .weather {
+    row-gap: 0.45rem;
   }
   .hero h1,
   .store h2 {
