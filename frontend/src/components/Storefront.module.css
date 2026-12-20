@@ -219,21 +219,6 @@
 .total {
   font-size: 1.25rem;
 }
-.add {
-  font-weight: 600;
-  display: grid;
-  gap: 0.5rem;
-}
-.add select {
-  width: 100%;
-  min-width: 0;
-  padding: 0.8rem;
-  border-radius: 0.6rem;
-  font: inherit;
-  background: var(--mui-palette-background-default);
-  color: inherit;
-  border: 1px solid var(--mui-palette-divider);
-}
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

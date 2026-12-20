@@ -108,16 +108,13 @@ export default function HomePage() {
             </PortalLink>
           </div>
           <div className={styles.display} aria-hidden="true">
-            {["smart-tv", "headphones", "iphone"].map((sku) => (
-              <Image
-                key={sku}
-                src={`/shop/${sku}.svg`}
-                alt=""
-                width={320}
-                height={200}
-                unoptimized
-              />
-            ))}
+            <Image
+              src="/shop/portal-bag.svg"
+              alt=""
+              width={320}
+              height={200}
+              unoptimized
+            />
           </div>
         </section>
         <section

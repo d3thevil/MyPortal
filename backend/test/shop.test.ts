@@ -9,6 +9,19 @@ import {
 } from "../src/services/shop.js";
 import { Order, Product } from "../src/models/Shop.js";
 
+test("inventory requires no catalog content and drops legacy product fields", async () => {
+  const inventory = { sku: "phone", priceCents: 100, stock: 0 };
+  const product = new Product({
+    ...inventory,
+    name: "old",
+    category: "old",
+    description: "old",
+  });
+  await product.validate();
+  const data = product.toObject();
+  assert.deepEqual(data, { ...inventory, _id: product._id });
+});
+
 const input = () => ({
   key: randomUUID(),
   items: [{ sku: "phone", quantity: 1 }],
@@ -49,6 +62,7 @@ test("profile summaries filter by account and request only the five newest recei
   assert.deepEqual(query.projection(), {
     createdAt: 1,
     totalCents: 1,
+    "items.sku": 1,
     "items.name": 1,
     "items.quantity": 1,
   });
@@ -67,9 +81,6 @@ test(
       const user = new mongoose.Types.ObjectId().toString();
       await Product.create({
         sku: "phone",
-        name: "Demo phone",
-        description: "Test",
-        category: "Phones",
         priceCents: 100,
         stock: 1,
       });
@@ -90,7 +101,7 @@ test(
       const [summary] = await recentOrders(user);
       assert.equal(String(summary._id), id);
       assert.equal(summary.totalCents, 100);
-      assert.deepEqual(summary.items, [{ name: "Demo phone", quantity: 1 }]);
+      assert.deepEqual(summary.items, [{ sku: "phone", quantity: 1 }]);
       assert.equal("address" in summary, false);
       assert.deepEqual(
         await recentOrders(new mongoose.Types.ObjectId().toString()),

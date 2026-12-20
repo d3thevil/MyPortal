@@ -7,7 +7,7 @@ import { money, recentOrders, type OrderSummary } from "@/services/shop";
 import { PortalLink } from "./PortalLink";
 import s from "./MyOrders.module.css";
 
-export function MyOrders() {
+export function MyOrders({ names }: { names: Record<string, string> }) {
   const [orders, setOrders] = useState<OrderSummary[] | null>(null);
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
@@ -79,7 +79,10 @@ export function MyOrders() {
                 </small>
                 <p>
                   {order.items
-                    .map((item) => `${item.quantity} × ${item.name}`)
+                    .map(
+                      (item) =>
+                        `${item.quantity} × ${item.name ?? names[item.sku] ?? item.sku}`,
+                    )
                     .join(" · ")}
                 </p>
               </div>

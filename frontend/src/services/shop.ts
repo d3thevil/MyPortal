@@ -1,12 +1,6 @@
 import { api } from "./auth";
-export interface Product {
-  sku: string;
-  name: string;
-  category: string;
-  description: string;
-  priceCents: number;
-  stock: number;
-}
+import type { Inventory } from "./shopCatalog";
+export type { Product } from "./shopCatalog";
 export interface Address {
   recipient: string;
   street: string;
@@ -20,7 +14,7 @@ export interface Receipt {
   totalCents: number;
   payment: "COD";
   address: Address;
-  items: { sku: string; name: string; unitCents: number; quantity: number }[];
+  items: { sku: string; name?: string; unitCents: number; quantity: number }[];
 }
 export const money = (cents: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -28,7 +22,7 @@ export const money = (cents: number) =>
   );
 export async function catalog(signal?: AbortSignal) {
   return (
-    await api.get<{ data: { products: Product[] } }>("/shop/products", {
+    await api.get<{ data: { products: Inventory[] } }>("/shop/products", {
       signal,
     })
   ).data.data.products;
@@ -51,7 +45,7 @@ export async function receipt(id: string, signal: AbortSignal) {
   ).data.data.order;
 }
 export type OrderSummary = Pick<Receipt, "_id" | "createdAt" | "totalCents"> & {
-  items: Pick<Receipt["items"][number], "name" | "quantity">[];
+  items: Pick<Receipt["items"][number], "sku" | "name" | "quantity">[];
 };
 export async function recentOrders(signal: AbortSignal) {
   return (

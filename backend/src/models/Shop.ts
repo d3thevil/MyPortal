@@ -4,9 +4,6 @@ export const Product = model(
   "ShopProduct",
   new Schema({
     sku: { type: String, required: true, unique: true },
-    name: { type: String, required: true },
-    description: { type: String, required: true },
-    category: { type: String, required: true },
     priceCents: {
       type: Number,
       required: true,

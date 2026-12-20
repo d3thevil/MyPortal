@@ -9,10 +9,10 @@ import { receipt, money, type Receipt } from "@/services/shop";
 import { authError } from "@/services/auth";
 export function ShopReceipt({
   id,
-  images,
+  catalog,
 }: {
   id: string;
-  images: Record<string, string>;
+  catalog: Record<string, { name: string; image: string }>;
 }) {
   const [data, setData] = useState<Receipt | null>(null),
     [error, setError] = useState("");
@@ -88,13 +88,12 @@ export function ShopReceipt({
               <li key={i.sku}>
                 <div className={s.thumb} aria-hidden="true">
                   <ShopProductImage
-                    sku={i.sku}
-                    name={i.name}
-                    src={images[i.sku]}
+                    name={i.name ?? catalog[i.sku]?.name ?? i.sku}
+                    src={catalog[i.sku]?.image}
                   />
                 </div>
                 <div>
-                  <strong>{i.name}</strong>
+                  <strong>{i.name ?? catalog[i.sku]?.name ?? i.sku}</strong>
                   <small>
                     {i.quantity} × {money(i.unitCents)}
                   </small>

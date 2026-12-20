@@ -11,7 +11,7 @@ export function createShopRouter(sessions: RequestHandler, origin: string) {
   router.get("/products", async (_req, res) => {
     const products = await Product.find()
       .sort({ sku: 1 })
-      .select("sku name description category priceCents stock -_id")
+      .select("sku priceCents stock -_id")
       .lean();
     res.json({ success: true, data: { products } });
   });

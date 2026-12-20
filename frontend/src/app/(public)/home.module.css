@@ -289,38 +289,17 @@
   perspective: 740px;
 }
 .display img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   position: absolute;
-  width: 51%;
-  height: auto;
-  top: 4%;
-  left: 4%;
-  border-radius: 10%;
-  transform: rotateY(10deg) rotateZ(-9deg);
-  box-shadow:
-    0 4px #a698b3,
-    0 14px 24px #08081266;
-}
-.display img:nth-child(2) {
-  top: 14%;
-  left: 46%;
-  transform: rotateY(-14deg) rotateZ(8deg);
-}
-.display img:last-child {
-  top: 40%;
-  left: 25%;
-  transform: rotateY(-7deg) rotateZ(-3deg);
+  inset: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .display img {
     animation: productDrift 5s ease-in-out infinite alternate;
-  }
-  .display img:nth-child(2) {
-    animation-delay: -3s;
-    --tilt: -8deg;
-  }
-  .display img:last-child {
-    animation-delay: -1.5s;
     --lift: -9px;
+    --tilt: -3deg;
   }
   @keyframes productDrift {
     from {

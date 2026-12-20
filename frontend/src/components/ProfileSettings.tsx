@@ -21,7 +21,7 @@ import { MyOrders } from "./MyOrders";
 import s from "./Workspace.module.css";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import LockOutlined from "@mui/icons-material/LockOutlined";
-export function ProfileSettings() {
+export function ProfileSettings({ names }: { names: Record<string, string> }) {
   const { state, refresh } = useAuth();
   const [dialog, setDialog] = useState(false);
   const [pending, setPending] = useState(false);
@@ -80,7 +80,7 @@ export function ProfileSettings() {
       >
         <p>{user.name}</p>
       </WorkspaceBanner>
-      <MyOrders key={user.id} />
+      <MyOrders key={user.id} names={names} />
       {!dialog && error && <Alert severity="error">{error}</Alert>}
       <div className={s.grid}>
         <section className={s.panel}>

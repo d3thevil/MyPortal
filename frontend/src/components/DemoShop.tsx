@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { matchProducts, type ShopContent } from "@/services/shopCatalog";
 import Image from "next/image";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
@@ -36,7 +37,7 @@ const labels: Record<keyof Address, string> = {
   postalCode: "Postal code",
   country: "Country",
 };
-export function DemoShop({ images }: { images: Record<string, string> }) {
+export function DemoShop({ content }: { content: ShopContent[] | null }) {
   const router = useRouter();
   const [products, setProducts] = useState<Product[] | null>(null),
     [cart, setCart] = useState<Record<string, number>>({}),
@@ -71,13 +72,13 @@ export function DemoShop({ images }: { images: Record<string, string> }) {
     const c = new AbortController();
     catalog(c.signal)
       .then((p) => {
-        if (!c.signal.aborted) setProducts(p);
+        if (!c.signal.aborted) setProducts(matchProducts(content ?? [], p));
       })
       .catch((e) => {
         if (!c.signal.aborted) setError(authError(e));
       });
     return () => c.abort();
-  }, [reload]);
+  }, [reload, content]);
   const rows = (products ?? []).filter((p) => cart[p.sku] > 0);
   const total = rows.reduce((sum, p) => sum + p.priceCents * cart[p.sku], 0);
   const itemCount = rows.reduce((sum, p) => sum + cart[p.sku], 0);
@@ -235,7 +236,11 @@ export function DemoShop({ images }: { images: Record<string, string> }) {
               </Alert>
             )}
             {!products.length && (
-              <Alert severity="info">No products are available yet.</Alert>
+              <Alert severity={content ? "info" : "warning"}>
+                {content
+                  ? "No products are available yet."
+                  : "The shop is temporarily unavailable. Please refresh and try again."}
+              </Alert>
             )}
             <div className={s.collection}>
               {visible.map((p) => {
@@ -243,11 +248,7 @@ export function DemoShop({ images }: { images: Record<string, string> }) {
                 return (
                   <article key={p.sku} className={s.product}>
                     <div className={s.window}>
-                      <ShopProductImage
-                        sku={p.sku}
-                        name={p.name}
-                        src={images[p.sku]}
-                      />
+                      <ShopProductImage name={p.name} src={p.image} />
                       <small className={s.stock}>
                         {p.stock ? `${p.stock} in stock` : "Sold out"}
                       </small>
@@ -320,11 +321,7 @@ export function DemoShop({ images }: { images: Record<string, string> }) {
               {rows.map((p) => (
                 <Stack key={p.sku} className={s.bagRow}>
                   <div className={s.thumb}>
-                    <ShopProductImage
-                      sku={p.sku}
-                      name={p.name}
-                      src={images[p.sku]}
-                    />
+                    <ShopProductImage name={p.name} src={p.image} />
                   </div>
                   <div className={s.itemName}>
                     <strong>{p.name}</strong>
@@ -352,30 +349,6 @@ export function DemoShop({ images }: { images: Record<string, string> }) {
                 <span>Order total</span>
                 <strong>{money(total)}</strong>
               </div>
-              {products.some((p) => !cart[p.sku] && p.stock > 0) && (
-                <label className={s.add}>
-                  Add another product
-                  <select
-                    value=""
-                    disabled={busy}
-                    onChange={(e) => {
-                      const p = products.find(
-                        (item) => item.sku === e.target.value,
-                      );
-                      if (p) quantity(p, 1);
-                    }}
-                  >
-                    <option value="">Choose a product…</option>
-                    {products
-                      .filter((p) => !cart[p.sku] && p.stock > 0)
-                      .map((p) => (
-                        <option key={p.sku} value={p.sku}>
-                          {p.name} · {money(p.priceCents)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              )}
             </Stack>
           </aside>
         )}

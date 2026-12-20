@@ -7,6 +7,7 @@
     "node": "^22.13.0"
   },
   "scripts": {
+    "migrate:shop": "node --env-file-if-exists=.env --import tsx src/scripts/migrateShop.ts",
     "seed:shop": "node --env-file-if-exists=.env --import tsx src/scripts/seedShop.ts",
     "dev": "node --watch --env-file-if-exists=.env --import tsx src/server.ts",
     "build": "tsc",

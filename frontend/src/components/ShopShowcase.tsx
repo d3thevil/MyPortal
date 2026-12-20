@@ -55,7 +55,7 @@ export function ShopShowcase({ products }: { products: Product[] }) {
         <div className={s.stage} aria-hidden="true">
           <div className={s.plinth} />
           <div className={s.exhibit}>
-            <ShopProductImage sku={p.sku} name={p.name} />
+            <ShopProductImage src={p.image} name={p.name} />
           </div>
         </div>
       )}
