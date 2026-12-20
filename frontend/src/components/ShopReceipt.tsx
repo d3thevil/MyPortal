@@ -7,7 +7,13 @@ import s from "./ShopReceipt.module.css";
 import { PortalLink } from "./PortalLink";
 import { receipt, money, type Receipt } from "@/services/shop";
 import { authError } from "@/services/auth";
-export function ShopReceipt({ id }: { id: string }) {
+export function ShopReceipt({
+  id,
+  images,
+}: {
+  id: string;
+  images: Record<string, string>;
+}) {
   const [data, setData] = useState<Receipt | null>(null),
     [error, setError] = useState("");
   useEffect(() => {
@@ -81,7 +87,11 @@ export function ShopReceipt({ id }: { id: string }) {
             {items.map((i) => (
               <li key={i.sku}>
                 <div className={s.thumb} aria-hidden="true">
-                  <ShopProductImage sku={i.sku} name={i.name} />
+                  <ShopProductImage
+                    sku={i.sku}
+                    name={i.name}
+                    src={images[i.sku]}
+                  />
                 </div>
                 <div>
                   <strong>{i.name}</strong>

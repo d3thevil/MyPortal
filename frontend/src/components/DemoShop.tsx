@@ -36,7 +36,7 @@ const labels: Record<keyof Address, string> = {
   postalCode: "Postal code",
   country: "Country",
 };
-export function DemoShop() {
+export function DemoShop({ images }: { images: Record<string, string> }) {
   const router = useRouter();
   const [products, setProducts] = useState<Product[] | null>(null),
     [cart, setCart] = useState<Record<string, number>>({}),
@@ -243,7 +243,11 @@ export function DemoShop() {
                 return (
                   <article key={p.sku} className={s.product}>
                     <div className={s.window}>
-                      <ShopProductImage sku={p.sku} name={p.name} />
+                      <ShopProductImage
+                        sku={p.sku}
+                        name={p.name}
+                        src={images[p.sku]}
+                      />
                       <small className={s.stock}>
                         {p.stock ? `${p.stock} in stock` : "Sold out"}
                       </small>
@@ -316,7 +320,11 @@ export function DemoShop() {
               {rows.map((p) => (
                 <Stack key={p.sku} className={s.bagRow}>
                   <div className={s.thumb}>
-                    <ShopProductImage sku={p.sku} name={p.name} />
+                    <ShopProductImage
+                      sku={p.sku}
+                      name={p.name}
+                      src={images[p.sku]}
+                    />
                   </div>
                   <div className={s.itemName}>
                     <strong>{p.name}</strong>

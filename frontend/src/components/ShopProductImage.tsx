@@ -1,4 +1,6 @@
+"use client";
 import Image from "next/image";
+import { useState } from "react";
 import s from "./Shop.module.css";
 
 const art: Record<string, string> = {
@@ -7,15 +9,27 @@ const art: Record<string, string> = {
   headphones: "headphones",
   speaker: "speaker",
 };
-export function ShopProductImage({ sku, name }: { sku: string; name: string }) {
+export function ShopProductImage({
+  sku,
+  name,
+  src,
+}: {
+  sku: string;
+  name: string;
+  src?: string;
+}) {
+  const [failed, setFailed] = useState<string>();
   const file = Object.hasOwn(art, sku) ? art[sku] : null;
-  return file ? (
+  const remote = typeof src === "string" && src !== failed ? src : undefined;
+  const image = remote ?? (file ? `/shop/${file}.svg` : undefined);
+  return image ? (
     <Image
       className={s.image}
-      src={`/shop/${file}.svg`}
+      src={image}
+      onError={remote ? () => setFailed(remote) : undefined}
       width={320}
       height={200}
-      alt={`${name} illustration`}
+      alt={name}
       unoptimized
     />
   ) : (
