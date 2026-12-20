@@ -52,6 +52,23 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
     lock = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
   const review = step === "checkout";
+  useEffect(() => {
+    if (review) return;
+    let lastRefresh = 0;
+    function refresh() {
+      if (document.hidden || Date.now() - lastRefresh < 3000) return;
+      lastRefresh = Date.now();
+      router.refresh();
+    }
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 120_000);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [review, router]);
   function navigate(next: typeof step) {
     if (lock.current) return;
     setStep(next);
@@ -72,7 +89,16 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
     const c = new AbortController();
     catalog(c.signal)
       .then((p) => {
-        if (!c.signal.aborted) setProducts(matchProducts(content ?? [], p));
+        if (c.signal.aborted) return;
+        if (!content) {
+          setProducts((previous) => previous ?? []);
+          return;
+        }
+        const next = matchProducts(content, p);
+        setProducts(next);
+        setCategory((current) =>
+          next.some((item) => item.category === current) ? current : "",
+        );
       })
       .catch((e) => {
         if (!c.signal.aborted) setError(authError(e));
