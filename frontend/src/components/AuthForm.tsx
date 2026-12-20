@@ -2,6 +2,10 @@
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import PersonOutlined from "@mui/icons-material/PersonOutlined";
+import LockOutlined from "@mui/icons-material/LockOutlined";
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -44,6 +48,11 @@ function PasswordField({
       slotProps={{
         htmlInput: isNew ? { minLength: 8, maxLength: 128 } : undefined,
         input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <LockOutlined fontSize="small" />
+            </InputAdornment>
+          ),
           endAdornment: (
             <InputAdornment position="end">
               <IconButton
@@ -146,6 +155,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           id="name"
           name="name"
           label="Full name"
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <PersonOutlined fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
           autoComplete="name"
           required
           error={Boolean(errors.name)}
@@ -156,6 +174,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         id="email"
         name="email"
         label="Email address"
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <EmailOutlined fontSize="small" />
+              </InputAdornment>
+            ),
+          },
+        }}
         type="email"
         autoComplete="email"
         required
@@ -177,7 +204,13 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         />
       )}
       {failure && <Alert severity="error">{failure}</Alert>}
-      <Button type="submit" variant="contained" size="large" loading={pending}>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        loading={pending}
+        endIcon={<ArrowForwardRounded />}
+      >
         {signup ? "Sign Up" : "Sign In"}
       </Button>
     </Stack>

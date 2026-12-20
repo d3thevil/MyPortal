@@ -1,8 +1,10 @@
 import { Suspense } from "react";
-import LockOutlined from "@mui/icons-material/LockOutlined";
-import Avatar from "@mui/material/Avatar";
-import Card from "@mui/material/Card";
-import Container from "@mui/material/Container";
+import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
+import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
+import LightModeRounded from "@mui/icons-material/LightModeRounded";
+import DescriptionRounded from "@mui/icons-material/DescriptionRounded";
+import DashboardRounded from "@mui/icons-material/DashboardRounded";
+import styles from "./AuthPage.module.css";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -14,16 +16,48 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
 
   return (
-    <Container component="main" maxWidth="sm" sx={{ py: { xs: 4, sm: 8 } }}>
-      <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: 3 }}>
-        <Stack spacing={3}>
+    <main className={styles.page}>
+      <div className={styles.stage} aria-hidden="true">
+        <div className={styles.scene}>
+          <div className={styles.orbit} />
+          <div className={styles.platform} />
+          <div className={styles.float}>
+            <div className={styles.tile}>
+              {signup ? (
+                <PersonAddRounded />
+              ) : (
+                <>
+                  <span className={styles.shackle} />
+                  <span className={styles.keyhole} />
+                </>
+              )}
+            </div>
+          </div>
+          <span className={styles.sun}>
+            <LightModeRounded />
+          </span>
+          <span className={styles.tasks}>
+            <ChecklistRounded />
+          </span>
+          <span className={styles.file}>
+            <DescriptionRounded />
+          </span>
+        </div>
+        <p>
+          {signup ? "Your space." : "Your day."}{" "}
+          <span>{signup ? "Your way." : "In sync."}</span>
+        </p>
+      </div>
+      <div className={styles.panel}>
+        <Stack spacing={3} className={styles.content}>
           <Stack spacing={1.25}>
-            <Avatar sx={{ bgcolor: "#eee9ff", color: "primary.main" }}>
-              <LockOutlined />
-            </Avatar>
-            <Typography component="h1" variant="h4" sx={{ fontWeight: 750 }}>
+            <div className={styles.brand}>
+              <DashboardRounded fontSize="small" /> MyPortal
+            </div>
+            <h1>
               {signup ? "Create your account" : "Welcome back"}
-            </Typography>
+              <span>.</span>
+            </h1>
             <Typography color="text.secondary">
               {signup
                 ? "Enter your details to set up your MyPortal profile."
@@ -39,7 +73,12 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
           <Typography
             variant="body2"
             color="text.secondary"
-            sx={{ borderTop: 1, borderColor: "divider", pt: 2.5 }}
+            sx={{
+              textAlign: "center",
+              borderTop: 1,
+              borderColor: "divider",
+              pt: 2.5,
+            }}
           >
             {signup ? "Already have an account? " : "New to MyPortal? "}
             <Link component={PortalLink} href={signup ? "/login" : "/signup"}>
@@ -47,7 +86,7 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
             </Link>
           </Typography>
         </Stack>
-      </Card>
-    </Container>
+      </div>
+    </main>
   );
 }
