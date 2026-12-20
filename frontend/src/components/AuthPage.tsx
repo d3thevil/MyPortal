@@ -9,6 +9,7 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { AuthForm } from "./AuthForm";
+import { AuthStage } from "./AuthStage";
 import { PortalLink } from "./PortalLink";
 import { RegistrationNotice } from "./RegistrationNotice";
 
@@ -17,7 +18,7 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
 
   return (
     <main className={styles.page}>
-      <div className={styles.stage} aria-hidden="true">
+      <AuthStage>
         <div className={styles.scene}>
           <div className={styles.orbit} />
           <div className={styles.platform} />
@@ -47,7 +48,7 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
           {signup ? "Your space." : "Your day."}{" "}
           <span>{signup ? "Your way." : "In sync."}</span>
         </p>
-      </div>
+      </AuthStage>
       <div className={styles.panel}>
         <Stack spacing={3} className={styles.content}>
           <Stack spacing={1.25}>

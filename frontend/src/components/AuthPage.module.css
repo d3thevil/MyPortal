@@ -193,8 +193,16 @@
   text-wrap: balance;
 }
 .content :global(.MuiOutlinedInput-root) {
-  background: #10152388;
+  --field-background: #141b2a;
+  background: var(--field-background);
   border-radius: 14px;
+}
+.content
+  :global(.MuiOutlinedInput-root)
+  input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 100px var(--field-background);
+  -webkit-text-fill-color: var(--mui-palette-text-primary);
+  caret-color: var(--mui-palette-primary-main);
 }
 .content :global(.Mui-focused) :global(.MuiInputAdornment-root) {
   color: var(--mui-palette-primary-main);
@@ -224,11 +232,15 @@
     animation-delay: -3s;
   }
   .tile {
-    transition: transform 0.6s ease;
+    transition: transform 0.45s ease-out;
   }
-  .stage:hover .tile,
-  .page:focus-within .tile {
-    transform: rotateY(0) rotateX(-6deg) rotateZ(5deg);
+  .stage:hover .tile {
+    --x: var(--pointer-x, 0);
+    --y: var(--pointer-y, 0);
+    transition-duration: 160ms;
+    transform: translate(calc(var(--x) * 40%), calc(var(--y) * 40%))
+      rotateY(calc(var(--x) * 360deg)) rotateX(calc(var(--y) * -80deg))
+      rotateZ(calc(var(--x) * 16deg));
   }
   .content button[type="submit"]:enabled:hover {
     transform: translateY(-2px);
