@@ -31,7 +31,7 @@ Open `http://localhost:3000`. The frontend proxies `/api` to port `5001` by defa
 
 ## Signed-in demo shop
 
-Use a transaction-capable MongoDB deployment (Atlas or a replica set), then run `npm --prefix backend run seed:shop` with the backend development environment configured. The seed inserts missing sample SKUs only: it never replenishes purchased items or overwrites catalog edits. Prices are fictional USD amounts stored as integer cents. The public PDF tools do not require a shopping account.
+Use a transaction-capable MongoDB deployment (Atlas or a replica set). Add inventory records with `sku`, `priceCents` (integer USD cents), and `stock` to `shopproducts`. Link each matching Shop Product to the Contentful Shop Page with slug `shop` and publish the image, product, and page. The public PDF tools do not require a shopping account.
 
 Sign in, open **Demo Shop**, add products, and continue to checkout. **Use sample address** fills the form with fictional details. COD is simulated: there is no payment capture, fulfillment or shipping integration. The cart is held in page memory; submitted orders and stock changes persist in MongoDB. Receipt URLs are accessible only to the account that placed the order.
 
