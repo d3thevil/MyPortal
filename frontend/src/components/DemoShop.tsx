@@ -294,8 +294,31 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
               {visible.map((p) => {
                 const count = cart[p.sku] ?? 0;
                 return (
-                  <article key={p.sku} className={s.product}>
-                    <div className={s.window}>
+                  <article
+                    key={p.sku}
+                    className={s.product}
+                    data-selected={count > 0}
+                  >
+                    <div
+                      className={s.window}
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== "mouse") return;
+                        const surface = event.currentTarget;
+                        const rect = surface.getBoundingClientRect();
+                        surface.style.setProperty(
+                          "--x",
+                          String(
+                            (event.clientX - rect.left) / rect.width - 0.5,
+                          ),
+                        );
+                        surface.style.setProperty(
+                          "--y",
+                          String(
+                            (event.clientY - rect.top) / rect.height - 0.5,
+                          ),
+                        );
+                      }}
+                    >
                       <ShopProductImage name={p.name} src={p.image} />
                     </div>
                     <div className={s.body}>
@@ -314,15 +337,14 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                       <div className={s.buy}>
                         <div>
                           <strong>{money(p.priceCents)}</strong>
-                          <small>Unit price</small>
+                          <small>
+                            {count
+                              ? `In cart · ${money(count * p.priceCents)}`
+                              : "Unit price"}
+                          </small>
                         </div>
                         {stepper(p)}
                       </div>
-                      {count > 0 && (
-                        <small className={s.selection}>
-                          In your cart · {money(count * p.priceCents)}
-                        </small>
-                      )}
                     </div>
                   </article>
                 );
