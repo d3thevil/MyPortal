@@ -32,7 +32,7 @@
 .stage p {
   position: relative;
   margin: 0 0 1rem;
-  font-size: clamp(2rem, 3.7vw, 5rem);
+  font-size: clamp(2rem, 3.7vw, max(5rem, 6svh));
   font-weight: 800;
   letter-spacing: -0.06em;
 }
@@ -42,7 +42,7 @@
 }
 .scene {
   position: relative;
-  width: min(95%, 65svh, 44rem);
+  width: min(95%, 68svh);
   aspect-ratio: 1.12;
   container-type: inline-size;
 }
@@ -175,6 +175,32 @@
 }
 .content {
   width: min(100%, 30rem);
+}
+/* Scale the entire form together so MUI labels still match their outline notches. */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  .content {
+    zoom: 1.15;
+  }
+}
+@media (min-width: 1920px) and (min-height: 1150px) {
+  .content {
+    zoom: 1.35;
+  }
+}
+@media (min-width: 2240px) and (min-height: 1300px) {
+  .content {
+    zoom: 1.55;
+  }
+}
+@media (min-width: 2560px) and (min-height: 1440px) {
+  .content {
+    zoom: 1.75;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1700px) {
+  .content {
+    zoom: 2;
+  }
 }
 .brand {
   display: flex;
