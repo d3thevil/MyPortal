@@ -245,7 +245,11 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
               <span role="status">
                 {visible.length} {visible.length === 1 ? "product" : "products"}
               </span>
-              <aside className={s.cartSummary} aria-label="Cart summary">
+              <aside
+                className={s.cartSummary}
+                aria-label="Cart summary"
+                data-empty={itemCount === 0}
+              >
                 <span role="status" aria-atomic="true">
                   {itemCount ? (
                     <>
