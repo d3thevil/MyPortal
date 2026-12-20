@@ -214,7 +214,7 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
       {!products && !error && <p role="status">Loading products…</p>}
       <div className={review ? s.checkoutFlow : undefined}>
         {products && step === "browse" && (
-          <section className={itemCount > 0 ? s.withCartDock : undefined}>
+          <section>
             <div className={s.tools}>
               <div>
                 <Typography variant="h5" component="h2">
@@ -241,9 +241,31 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                 </Button>
               ))}
             </div>
-            <p role="status">
-              {visible.length} {visible.length === 1 ? "product" : "products"}
-            </p>
+            <div className={s.summaryRow}>
+              <span role="status">
+                {visible.length} {visible.length === 1 ? "product" : "products"}
+              </span>
+              <aside className={s.cartSummary} aria-label="Cart summary">
+                <span role="status" aria-atomic="true">
+                  {itemCount ? (
+                    <>
+                      {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
+                      <strong>{money(total)}</strong>
+                    </>
+                  ) : (
+                    "Cart empty"
+                  )}
+                </span>
+                <Button
+                  variant="contained"
+                  startIcon={<ShoppingBagOutlined />}
+                  disabled={!ready}
+                  onClick={() => navigate("checkout")}
+                >
+                  Checkout
+                </Button>
+              </aside>
+            </div>
             {products.length > 0 && !visible.length && (
               <Alert
                 severity="info"
@@ -275,12 +297,14 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                   <article key={p.sku} className={s.product}>
                     <div className={s.window}>
                       <ShopProductImage name={p.name} src={p.image} />
-                      <small className={s.stock}>
-                        {p.stock ? `${p.stock} in stock` : "Sold out"}
-                      </small>
                     </div>
                     <div className={s.body}>
-                      <small className={s.category}>{p.category}</small>
+                      <div className={s.productMeta}>
+                        <small className={s.category}>{p.category}</small>
+                        <small className={p.stock ? s.stock : s.soldOut}>
+                          {p.stock ? `${p.stock} in stock` : "Sold out"}
+                        </small>
+                      </div>
                       <Typography variant="h6" component="h3">
                         {p.name}
                       </Typography>
@@ -304,22 +328,6 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                 );
               })}
             </div>
-            {itemCount > 0 && (
-              <aside className={s.cartDock} aria-label="Cart summary">
-                <span>
-                  {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
-                  <strong>{money(total)}</strong>
-                </span>
-                <Button
-                  variant="contained"
-                  startIcon={<ShoppingBagOutlined />}
-                  disabled={!ready}
-                  onClick={() => navigate("checkout")}
-                >
-                  Checkout →
-                </Button>
-              </aside>
-            )}
           </section>
         )}
         {products && step !== "browse" && (

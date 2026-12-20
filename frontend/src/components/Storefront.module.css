@@ -1,5 +1,7 @@
 .mast,
-.cartDock,
+.summaryRow,
+.cartSummary,
+.productMeta,
 .tools,
 .buy,
 .actions,
@@ -103,15 +105,21 @@
   width: 100%;
   height: auto;
 }
-.stock {
-  position: absolute;
-  bottom: 0.7rem;
-  left: 0.8rem;
-  background: var(--mui-palette-background-paper);
-  color: var(--mui-palette-text-primary);
+.productMeta {
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.stock,
+.soldOut {
+  background: #203d38;
+  color: #abefd1;
   border-radius: 2rem;
-  padding: 0.25rem 0.7rem;
+  padding: 0.2rem 0.65rem;
   font-weight: 650;
+}
+.soldOut {
+  background: #442936;
+  color: #ffbfcb;
 }
 .body {
   padding: clamp(1rem, 2vw, 1.5rem);
@@ -165,22 +173,25 @@
   min-width: 1.6rem;
   text-align: center;
 }
-.withCartDock {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+.summaryRow {
+  margin-block: 1rem;
+  color: var(--mui-palette-text-secondary);
 }
-.cartDock {
-  margin-inline: auto;
-  inset-inline: 1rem;
-  position: fixed;
-  bottom: max(0.6rem, env(safe-area-inset-bottom));
-  z-index: 2;
-  background: #262039;
-  color: white;
-  padding: 0.65rem 1rem;
-  border: 1px solid #9785bc;
+.cartSummary {
+  gap: 0.75rem;
+  background: linear-gradient(110deg, #22263c, #30264b);
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+  border: 1px solid #57497c;
   border-radius: 1rem;
-  max-width: 52rem;
-  box-shadow: 0 5px 16px #0003;
+  font-variant-numeric: tabular-nums;
+}
+.cartSummary strong {
+  color: var(--mui-palette-text-primary);
+}
+.cartSummary span[role="status"] {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .checkoutFlow {
   display: grid;
@@ -261,8 +272,10 @@
   .mast {
     align-items: flex-start;
   }
-  .cartDock {
+  .cartSummary {
+    width: 100%;
     gap: 0.5rem;
+    font-size: 0.875rem;
   }
   .product {
     width: 100%;
