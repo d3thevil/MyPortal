@@ -37,7 +37,7 @@ export function SiteHeader() {
         top: 0,
       }}
     >
-      <Container maxWidth="lg">
+      <Container>
         <Stack
           direction="row"
           sx={{

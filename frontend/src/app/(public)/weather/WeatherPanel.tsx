@@ -150,7 +150,7 @@ export default function WeatherPanel() {
     );
   }
   return (
-    <Container maxWidth="lg" component="main" sx={{ py: { xs: 3, sm: 4 } }}>
+    <Container component="main" sx={{ py: { xs: 3, sm: 4 } }}>
       <Stack spacing={2}>
         <Stack
           direction="row"

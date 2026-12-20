@@ -21,6 +21,13 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 12 },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: { body: { "--page-gutter": "clamp(1rem, 3vw, 4rem)" } },
+    },
+    MuiContainer: {
+      defaultProps: { maxWidth: false, disableGutters: true },
+      styleOverrides: { root: { paddingInline: "var(--page-gutter)" } },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { minHeight: 44, paddingInline: 16 } },

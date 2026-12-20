@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export default function PdfToolsLayout({ children }: { children: ReactNode }) {
   return (
-    <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
+    <Container component="main" sx={{ py: 4 }}>
       {children}
     </Container>
   );

@@ -22,7 +22,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       <Stack
         component="main"
         spacing={2}
-        sx={{ p: 4, mx: "auto", maxWidth: 640 }}
+        sx={{ py: 4, px: "var(--page-gutter)" }}
       >
         {state.status === "error" ? (
           <>
@@ -39,12 +39,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       </Stack>
     );
   return (
-    <Container
-      component="main"
-      key={state.user.id}
-      maxWidth="lg"
-      sx={{ py: 4 }}
-    >
+    <Container component="main" key={state.user.id} sx={{ py: 4 }}>
       {children}
     </Container>
   );
