@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { requireAuth, protectAuthWrites } from "../middleware/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { Product, Order } from "../models/Shop.js";
-import { parseCheckout, placeOrder } from "../services/shop.js";
+import { parseCheckout, placeOrder, recentOrders } from "../services/shop.js";
 
 export function createShopRouter(sessions: RequestHandler, origin: string) {
   const router = Router();
@@ -36,6 +36,12 @@ export function createShopRouter(sessions: RequestHandler, origin: string) {
       res.status(201).json({ success: true, data: { id } });
     },
   );
+  router.get("/orders", async (req, res) => {
+    const orders = await recentOrders(req.session.userId!);
+    res
+      .set("Cache-Control", "private, no-store")
+      .json({ success: true, data: { orders } });
+  });
   router.get("/orders/:id", async (req, res) => {
     const id = req.params.id;
     if (!/^[a-f0-9]{24}$/i.test(id))

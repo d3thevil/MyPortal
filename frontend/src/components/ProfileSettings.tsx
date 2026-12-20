@@ -17,6 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import { authError, changePassword, updateProfile } from "@/services/auth";
 
 import { WorkspaceBanner } from "./WorkspaceBanner";
+import { MyOrders } from "./MyOrders";
 import s from "./Workspace.module.css";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import LockOutlined from "@mui/icons-material/LockOutlined";
@@ -79,6 +80,7 @@ export function ProfileSettings() {
       >
         <p>{user.name}</p>
       </WorkspaceBanner>
+      <MyOrders key={user.id} />
       {!dialog && error && <Alert severity="error">{error}</Alert>}
       <div className={s.grid}>
         <section className={s.panel}>

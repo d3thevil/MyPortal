@@ -66,6 +66,14 @@ export function parseCheckout(input: unknown) {
   return { key, items: lines, address: shipping, payment: "COD" as const };
 }
 
+export function recentOrders(userId: string) {
+  return Order.find({ userId })
+    .select("createdAt totalCents items.name items.quantity")
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(5)
+    .lean();
+}
+
 export async function placeOrder(
   userId: string,
   input: ReturnType<typeof parseCheckout>,

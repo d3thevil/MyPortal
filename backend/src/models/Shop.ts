@@ -49,4 +49,5 @@ const orderSchema = new Schema(
   { timestamps: true },
 );
 orderSchema.index({ userId: 1, key: 1 }, { unique: true });
+orderSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 export const Order = model("ShopOrder", orderSchema);

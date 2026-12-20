@@ -53,6 +53,7 @@ export function ShopReceipt({ id }: { id: string }) {
             <address>
               Delivery address: {Object.values(data.address).join(", ")}
             </address>
+            <PortalLink href="/profile#my-orders">View my orders →</PortalLink>
           </Stack>
         </section>
       )}

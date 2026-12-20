@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
-import { parseCheckout, placeOrder } from "../src/services/shop.js";
+import {
+  parseCheckout,
+  placeOrder,
+  recentOrders,
+} from "../src/services/shop.js";
 import { Order, Product } from "../src/models/Shop.js";
 
 const input = () => ({
@@ -35,6 +39,19 @@ test("checkout accepts COD and a fictional address; rejects invalid or client-pr
     { key: "invalid" },
   ])
     assert.throws(() => parseCheckout({ ...input(), ...overrides }));
+});
+test("profile summaries filter by account and request only the five newest receipt summaries", () => {
+  const user = new mongoose.Types.ObjectId().toString();
+  const query = recentOrders(user);
+  assert.deepEqual(query.getFilter(), { userId: user });
+  assert.deepEqual(query.getOptions().sort, { createdAt: -1, _id: -1 });
+  assert.equal(query.getOptions().limit, 5);
+  assert.deepEqual(query.projection(), {
+    createdAt: 1,
+    totalCents: 1,
+    "items.name": 1,
+    "items.quantity": 1,
+  });
 });
 test(
   "transactions: last unit, replay and multi-product rollback",
@@ -70,6 +87,15 @@ test(
       );
       const id = await placeOrder(user, inputs[win]);
       assert.equal(id, (results[win] as PromiseFulfilledResult<string>).value);
+      const [summary] = await recentOrders(user);
+      assert.equal(String(summary._id), id);
+      assert.equal(summary.totalCents, 100);
+      assert.deepEqual(summary.items, [{ name: "Demo phone", quantity: 1 }]);
+      assert.equal("address" in summary, false);
+      assert.deepEqual(
+        await recentOrders(new mongoose.Types.ObjectId().toString()),
+        [],
+      );
       assert.equal(await Order.countDocuments(), 1);
       assert.equal((await Product.findOne({ sku: "phone" }))?.stock, 0);
       await Product.updateOne({ sku: "phone" }, { $set: { stock: 1 } });

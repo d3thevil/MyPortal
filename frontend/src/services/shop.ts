@@ -50,3 +50,13 @@ export async function receipt(id: string, signal: AbortSignal) {
     )
   ).data.data.order;
 }
+export type OrderSummary = Pick<Receipt, "_id" | "createdAt" | "totalCents"> & {
+  items: Pick<Receipt["items"][number], "name" | "quantity">[];
+};
+export async function recentOrders(signal: AbortSignal) {
+  return (
+    await api.get<{ data: { orders: OrderSummary[] } }>("/shop/orders", {
+      signal,
+    })
+  ).data.data.orders;
+}
