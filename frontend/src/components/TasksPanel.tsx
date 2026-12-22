@@ -9,13 +9,12 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
+  IconButton,
   Paper,
   Skeleton,
   Snackbar,
   Stack,
   TablePagination,
-  TextField,
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
@@ -25,15 +24,16 @@ import {
   listTasks,
   priorities,
   removeTask,
-  saveTask,
   statuses,
   type Task,
-  type TaskInput,
 } from "@/services/tasks";
 
 import { WorkspaceBanner } from "./WorkspaceBanner";
 import s from "./Workspace.module.css";
 import { TaskStatus } from "./TaskStatus";
+import SearchRounded from "@mui/icons-material/SearchRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import ui from "./TaskTools.module.css";
 import { TaskComposer } from "./TaskComposer";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import EventOutlined from "@mui/icons-material/EventOutlined";
@@ -66,6 +66,7 @@ export function TasksPanel() {
     error?: string;
   }>();
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -118,29 +119,19 @@ export function TasksPanel() {
   };
   const task = editor?.task;
 
-  async function submit(values: FormData) {
-    if (!editor || pending) return;
-    const title = String(values.get("title") ?? "").trim();
-    if (editor.kind !== "delete" && !title) {
-      setError("Enter a task title.");
-      return;
-    }
+  function savedEdit() {
+    setNotice("Task updated.");
+    changeFilters({});
+    setRevision((value) => value + 1);
+    setEditor(null);
+  }
+  async function submitDelete() {
+    if (!task || editor?.kind !== "delete" || pending) return;
     setError("");
     setPending(true);
     try {
-      if (editor.kind === "delete") await removeTask(editor.task._id);
-      else
-        await saveTask(
-          {
-            title,
-            description: String(values.get("description") ?? ""),
-            status: values.get("status") as TaskInput["status"],
-            priority: values.get("priority") as TaskInput["priority"],
-            dueDate: String(values.get("dueDate") ?? "") || null,
-          },
-          editor.task._id,
-        );
-      setNotice(editor.kind === "delete" ? "Task deleted." : "Task updated.");
+      await removeTask(task._id);
+      setNotice("Task deleted.");
       changeFilters({});
       setRevision((value) => value + 1);
       setEditor(null);
@@ -168,85 +159,89 @@ export function TasksPanel() {
           setRevision((value) => value + 1);
         }}
       />
-      <div className={s.filters}>
-        <Box
-          sx={{
-            display: "grid",
-            gap: 2,
-            gridTemplateColumns: {
-              xs: "minmax(0,1fr)",
-              sm: "repeat(2, minmax(0, 1fr))",
-              lg: "2fr 1fr 1fr 1.5fr",
-            },
-          }}
-        >
-          <TextField
-            label="Search tasks"
+      <section className={ui.finder} aria-label="Search and filter tasks">
+        <div className={ui.bar}>
+          <span className={ui.lens}>
+            <SearchRounded />
+          </span>
+          <input
+            aria-label="Search tasks"
+            placeholder="Search tasks…"
+            maxLength={100}
             value={filters.search}
-            onChange={(event) => changeFilters({ search: event.target.value })}
-            slotProps={{ htmlInput: { maxLength: 100 } }}
+            onChange={(e) => changeFilters({ search: e.target.value })}
           />
-          <TextField
-            select
-            label="Status"
-            value={filters.status}
-            onChange={(event) => changeFilters({ status: event.target.value })}
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: { displayEmpty: true },
-            }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            {Object.entries(statuses).map(([value, label]) => (
-              <MenuItem key={value} value={value}>
-                {label}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
-            label="Priority"
-            value={filters.priority}
-            onChange={(event) =>
-              changeFilters({ priority: event.target.value })
-            }
-            slotProps={{
-              inputLabel: { shrink: true },
-              select: { displayEmpty: true },
-            }}
-          >
-            <MenuItem value="">All priorities</MenuItem>
-            {Object.entries(priorities).map(([value, label]) => (
-              <MenuItem key={value} value={value}>
-                {label}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
-            label="Sort by"
-            value={filters.sort}
-            onChange={(event) => changeFilters({ sort: event.target.value })}
-          >
-            <MenuItem value="createdAt:desc">Newest first</MenuItem>
-            <MenuItem value="createdAt:asc">Oldest first</MenuItem>
-            <MenuItem value="dueDate:asc">Earliest due date</MenuItem>
-            <MenuItem value="dueDate:desc">Latest due date</MenuItem>
-            <MenuItem value="priority:desc">Highest priority</MenuItem>
-            <MenuItem value="priority:asc">Lowest priority</MenuItem>
-          </TextField>
-        </Box>
-        {(filters.search || filters.priority || filters.status) && (
+          {filters.search && (
+            <IconButton
+              aria-label="Clear search"
+              onClick={() => changeFilters({ search: "" })}
+            >
+              <CloseRounded />
+            </IconButton>
+          )}
+          <span role="status">
+            {!current
+              ? "Searching…"
+              : current.error
+                ? "Unavailable"
+                : `${current.total} ${current.total === 1 ? "result" : "results"}`}
+          </span>
+        </div>
+        <div className={ui.controls}>
+          {(["status", "priority"] as const).map((kind) => (
+            <fieldset key={kind}>
+              <legend>{kind === "status" ? "Status" : "Priority"}</legend>
+              <div>
+                {Object.entries({
+                  "": "All",
+                  ...(kind === "status" ? statuses : priorities),
+                }).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={filters[kind] === value}
+                    onClick={() => changeFilters({ [kind]: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <label>
+            Sort by
+            <select
+              value={filters.sort}
+              onChange={(e) => changeFilters({ sort: e.target.value })}
+            >
+              <option value="createdAt:desc">Newest first</option>
+              <option value="createdAt:asc">Oldest first</option>
+              <option value="dueDate:asc">Earliest due date</option>
+              <option value="dueDate:desc">Latest due date</option>
+              <option value="priority:desc">Highest priority</option>
+              <option value="priority:asc">Lowest priority</option>
+            </select>
+          </label>
           <Button
-            sx={{ mt: 1 }}
+            disabled={
+              !filters.search &&
+              !filters.priority &&
+              !filters.status &&
+              filters.sort === "createdAt:desc"
+            }
             onClick={() =>
-              changeFilters({ search: "", priority: "", status: "" })
+              changeFilters({
+                search: "",
+                priority: "",
+                status: "",
+                sort: "createdAt:desc",
+              })
             }
           >
             Clear filters
           </Button>
-        )}
-      </div>
+        </div>
+      </section>
       {!current ? (
         <Stack role="status" aria-label="Loading tasks">
           {[0, 1, 2].map((row) => (
@@ -357,93 +352,41 @@ export function TasksPanel() {
         </div>
       )}
       <Dialog
-        slotProps={{ paper: { className: s.dialog } }}
-        open={editor !== null}
+        slotProps={{
+          paper: { className: editor?.kind === "edit" ? ui.editor : s.dialog },
+        }}
+        open={!!editor}
         onClose={() => {
-          if (!pending) setEditor(null);
+          if (!pending && !savingEdit) setEditor(null);
         }}
         fullWidth
-        maxWidth="sm"
+        maxWidth={editor?.kind === "edit" ? "md" : "sm"}
         aria-labelledby="task-dialog-title"
       >
-        {editor && (
+        {editor?.kind === "edit" && (
+          <TaskComposer
+            key={editor.task._id}
+            task={editor.task}
+            initiallyOpen
+            onSaved={savedEdit}
+            onCancel={() => setEditor(null)}
+            onSaving={setSavingEdit}
+          />
+        )}
+        {editor?.kind === "delete" && (
           <Box
             component="form"
             onSubmit={(event) => {
               event.preventDefault();
-              void submit(new FormData(event.currentTarget));
+              void submitDelete();
             }}
           >
-            <DialogTitle id="task-dialog-title">
-              {editor.kind === "delete" ? "Delete task?" : "Edit task"}
-            </DialogTitle>
+            <DialogTitle id="task-dialog-title">Delete task?</DialogTitle>
             <DialogContent>
-              <Stack spacing={2} sx={{ pt: 1 }}>
-                {error && <Alert severity="error">{error}</Alert>}
-                {editor.kind === "delete" ? (
-                  <Typography sx={{ overflowWrap: "anywhere" }}>
-                    Delete “{task?.title}”? This can’t be undone.
-                  </Typography>
-                ) : (
-                  <>
-                    <TextField
-                      name="title"
-                      label="Title"
-                      autoFocus
-                      required
-                      disabled={pending}
-                      defaultValue={task?.title ?? ""}
-                      slotProps={{ htmlInput: { maxLength: 150 } }}
-                    />
-                    <TextField
-                      name="description"
-                      label="Description"
-                      multiline
-                      minRows={3}
-                      disabled={pending}
-                      defaultValue={task?.description ?? ""}
-                      slotProps={{ htmlInput: { maxLength: 4000 } }}
-                    />
-                    <TextField
-                      name="status"
-                      select
-                      label="Status"
-                      defaultValue={task?.status ?? "pending"}
-                      disabled={pending}
-                    >
-                      {Object.entries(statuses).map(([value, label]) => (
-                        <MenuItem key={value} value={value}>
-                          {label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    <TextField
-                      name="priority"
-                      select
-                      label="Priority"
-                      defaultValue={task?.priority ?? "medium"}
-                      disabled={pending}
-                    >
-                      {Object.entries(priorities).map(([value, label]) => (
-                        <MenuItem key={value} value={value}>
-                          {label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    <TextField
-                      name="dueDate"
-                      label="Due date"
-                      type="date"
-                      disabled={pending}
-                      defaultValue={task?.dueDate?.slice(0, 10) ?? ""}
-                      slotProps={{
-                        inputLabel: { shrink: true },
-                        htmlInput: { min: "0001-01-01", max: "9999-12-31" },
-                      }}
-                    />
-                  </>
-                )}
-              </Stack>
+              {error && <Alert severity="error">{error}</Alert>}
+              <Typography sx={{ overflowWrap: "anywhere" }}>
+                Delete “{editor.task.title}”? This can’t be undone.
+              </Typography>
             </DialogContent>
             <DialogActions>
               <Button disabled={pending} onClick={() => setEditor(null)}>
@@ -453,9 +396,9 @@ export function TasksPanel() {
                 type="submit"
                 variant="contained"
                 loading={pending}
-                color={editor.kind === "delete" ? "error" : "primary"}
+                color="error"
               >
-                {editor.kind === "delete" ? "Delete task" : "Save task"}
+                Delete task
               </Button>
             </DialogActions>
           </Box>

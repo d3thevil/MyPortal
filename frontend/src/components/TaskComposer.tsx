@@ -5,6 +5,7 @@ import PlayCircleOutlineRounded from "@mui/icons-material/PlayCircleOutlineRound
 import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
 import NotesRounded from "@mui/icons-material/NotesRounded";
 import Add from "@mui/icons-material/Add";
+import EditOutlined from "@mui/icons-material/EditOutlined";
 import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import { authError } from "@/services/auth";
@@ -13,6 +14,7 @@ import {
   statuses,
   saveTask,
   type TaskInput,
+  type Task,
 } from "@/services/tasks";
 import s from "./TaskComposer.module.css";
 
@@ -35,20 +37,26 @@ function localDate(offset: number) {
 export function TaskComposer({
   onSaved,
   initiallyOpen = false,
+  task,
+  onCancel,
+  onSaving,
 }: {
+  task?: Task;
+  onCancel?: () => void;
+  onSaving?: (saving: boolean) => void;
   onSaved: () => void;
   initiallyOpen?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [again, setAgain] = useState(false);
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState("");
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [date, setDate] = useState(task?.dueDate?.slice(0, 10) ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   function reset(keepAdding: boolean) {
-    setTitle("");
-    setDate("");
+    setTitle(task?.title ?? "");
+    setDate(task?.dueDate?.slice(0, 10) ?? "");
     setError("");
     setAgain(keepAdding);
     setRevision((n) => n + 1);
@@ -62,26 +70,31 @@ export function TaskComposer({
     }
     const data = new FormData(event.currentTarget);
     setPending(true);
+    onSaving?.(true);
     setError("");
     try {
-      await saveTask({
-        title: title.trim(),
-        description: String(data.get("description") ?? ""),
-        priority: (data.get("priority") ?? "medium") as TaskInput["priority"],
-        status: (data.get("status") ?? "pending") as TaskInput["status"],
-        dueDate: date || null,
-      });
-      reset(again);
+      await saveTask(
+        {
+          title: title.trim(),
+          description: String(data.get("description") ?? ""),
+          priority: (data.get("priority") ?? "medium") as TaskInput["priority"],
+          status: (data.get("status") ?? "pending") as TaskInput["status"],
+          dueDate: date || null,
+        },
+        task?._id,
+      );
+      if (!task) reset(again);
       onSaved();
     } catch (failure) {
       setError(authError(failure));
     } finally {
       setPending(false);
+      onSaving?.(false);
     }
   }
   return (
     <form
-      aria-label="New task"
+      aria-label={task ? "Edit task" : "New task"}
       aria-busy={pending}
       data-ready={Boolean(title.trim())}
       className={s.composer}
@@ -89,14 +102,20 @@ export function TaskComposer({
     >
       <div className={s.heading}>
         <span className={s.badge} aria-hidden="true">
-          <ChecklistRounded />
+          {task ? <EditOutlined /> : <ChecklistRounded />}
         </span>
         <div>
-          <h2>New task</h2>
-          <p>Only a title is required.</p>
+          <h2 id={task ? "task-dialog-title" : undefined}>
+            {task ? "Edit task" : "New task"}
+          </h2>
+          <p>
+            {task
+              ? "Update the details or reschedule."
+              : "Only a title is required."}
+          </p>
         </div>
         <Button type="button" disabled={pending} onClick={() => reset(false)}>
-          Reset
+          {task ? "Revert" : "Reset"}
         </Button>
       </div>
       <div className={s.entry}>
@@ -162,7 +181,7 @@ export function TaskComposer({
                       type="radio"
                       name="priority"
                       value={key}
-                      defaultChecked={key === "medium"}
+                      defaultChecked={key === (task?.priority ?? "medium")}
                     />
                     <span>{label}</span>
                   </label>
@@ -178,6 +197,7 @@ export function TaskComposer({
             </span>
             <textarea
               name="description"
+              defaultValue={task?.description}
               aria-label="Notes"
               placeholder="Add a link, reminder, or next step…"
               maxLength={4000}
@@ -186,7 +206,7 @@ export function TaskComposer({
             />
           </label>
           <fieldset className={s.status} disabled={pending}>
-            <legend>Starting status</legend>
+            <legend>{task ? "Status" : "Starting status"}</legend>
             <div>
               {Object.entries(statuses).map(([key, label]) => (
                 <label key={key}>
@@ -194,7 +214,7 @@ export function TaskComposer({
                     type="radio"
                     name="status"
                     value={key}
-                    defaultChecked={key === "pending"}
+                    defaultChecked={key === (task?.status ?? "pending")}
                   />
                   <span>
                     {statusIcons[key as keyof typeof statusIcons]}
@@ -207,22 +227,33 @@ export function TaskComposer({
         </div>
         {error && <Alert severity="error">{error}</Alert>}
         <div className={s.footer}>
-          <label>
-            <Switch
-              checked={again}
+          {task ? (
+            <Button
+              type="button"
+              variant="outlined"
               disabled={pending}
-              onChange={(e) => setAgain(e.target.checked)}
-            />
-            Keep adding tasks
-          </label>
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+          ) : (
+            <label>
+              <Switch
+                checked={again}
+                disabled={pending}
+                onChange={(e) => setAgain(e.target.checked)}
+              />
+              Keep adding tasks
+            </label>
+          )}
           <Button
             type="submit"
             variant="contained"
             loading={pending}
-            startIcon={<Add />}
+            startIcon={task ? <CheckCircleOutlineRounded /> : <Add />}
             disabled={!title.trim()}
           >
-            Add task
+            {task ? "Save changes" : "Add task"}
           </Button>
         </div>
       </div>
