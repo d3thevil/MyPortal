@@ -218,16 +218,97 @@
   background: #111729;
   color-scheme: dark;
 }
-.extra summary {
-  cursor: pointer;
-  color: #ccbdff;
-  font-weight: 650;
-  font-size: 0.92rem;
-  padding-block: 0.65rem;
-  min-height: 44px;
+.notes small {
+  color: #bcbad0;
+  font-weight: 400;
+  margin-left: auto;
 }
-.more {
-  margin-top: 0.6rem;
+.notes textarea {
+  display: block;
+  margin-top: 10px;
+  min-height: 5.25rem;
+  line-height: 1.5;
+  background: #101729;
+  box-shadow: inset 0 3px 8px #070b1840;
+}
+.notes textarea:focus-visible,
+.status input:focus-visible + span {
+  outline: 2px solid #d8caff;
+  outline-offset: 3px;
+}
+.status {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.status legend {
+  font-size: 0.87rem;
+  font-weight: 650;
+  line-height: 22px;
+  padding: 0;
+}
+.status > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 10px;
+}
+.status label {
+  position: relative;
+  display: grid;
+}
+.status input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.status span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 5.25rem;
+  padding: 0.35rem 0.15rem;
+  border: 1px solid #454f6b;
+  border-radius: 0.9rem;
+  background: #141c30;
+  color: #c3c7dd;
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.status input[value="pending"] + span {
+  --tone: #dac8ff;
+}
+.status input[value="in_progress"] + span {
+  --tone: #92daff;
+}
+.status input[value="completed"] + span {
+  --tone: #8be9c6;
+}
+.status input:checked + span {
+  color: var(--tone);
+  border-color: currentColor;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--tone) 20%, #101729),
+    #172036
+  );
+  box-shadow:
+    inset 0 -3px currentColor,
+    0 5px 12px #080c1c3d;
+}
+.status input:disabled {
+  cursor: wait;
 }
 .footer label {
   display: flex;
@@ -237,14 +318,9 @@
   min-height: 44px;
   font-size: 0.92rem;
 }
-.footer input {
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: #c2b5ff;
-  margin: 0;
-}
 .footer button {
-  min-width: 10rem;
+  min-width: min(100%, 12rem);
+  min-height: 48px;
   font-weight: 750;
   font-size: 1rem;
 }
@@ -255,8 +331,10 @@
     0 8px 20px #130d3644;
 }
 .footer {
-  border-top: 1px solid var(--mui-palette-divider);
-  padding-top: 14px;
+  background: linear-gradient(100deg, #121a2c, #292541);
+  border: 1px solid #414664;
+  border-radius: 1rem;
+  padding: 0.65rem 0.8rem 0.85rem;
   justify-content: space-between;
 }
 @container (max-width: 53rem) {
@@ -301,8 +379,17 @@
   .composer:focus-within .badge {
     transform: perspective(180px) rotateY(14deg) rotateZ(6deg) translateY(-3px);
   }
-  .extra[open] .more {
-    animation: reveal 0.24s ease-out;
+  .status input:checked + span svg {
+    animation: selectStatus 0.28s ease-out;
+  }
+  .status span {
+    transition:
+      transform 0.18s,
+      border-color 0.18s;
+  }
+  .status input:enabled:hover + span {
+    transform: translateY(-2px);
+    border-color: var(--tone);
   }
   .choices span,
   .dates button,
@@ -326,9 +413,8 @@
       border-color 0.2s;
   }
 }
-@keyframes reveal {
+@keyframes selectStatus {
   from {
-    opacity: 0;
-    transform: translateY(-7px);
+    transform: perspective(100px) rotateY(-60deg) scale(0.8);
   }
 }

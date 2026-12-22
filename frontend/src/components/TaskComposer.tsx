@@ -1,5 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Alert, Button, MenuItem, TextField } from "@mui/material";
+import { Alert, Button, Switch } from "@mui/material";
+import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
+import PlayCircleOutlineRounded from "@mui/icons-material/PlayCircleOutlineRounded";
+import CheckCircleOutlineRounded from "@mui/icons-material/CheckCircleOutlineRounded";
+import NotesRounded from "@mui/icons-material/NotesRounded";
 import Add from "@mui/icons-material/Add";
 import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
 import EventOutlined from "@mui/icons-material/EventOutlined";
@@ -11,6 +15,12 @@ import {
   type TaskInput,
 } from "@/services/tasks";
 import s from "./TaskComposer.module.css";
+
+const statusIcons = {
+  pending: <ScheduleRounded />,
+  in_progress: <PlayCircleOutlineRounded />,
+  completed: <CheckCircleOutlineRounded />,
+};
 
 function localDate(offset: number) {
   const date = new Date();
@@ -161,39 +171,44 @@ export function TaskComposer({
             </fieldset>
           </div>
         </div>
-        <details className={s.extra} open={revision === 0 && initiallyOpen}>
-          <summary>Notes &amp; status</summary>
-          <div className={s.more}>
+        <div className={s.more}>
+          <label className={s.notes}>
+            <span className={s.label}>
+              <NotesRounded fontSize="small" /> Notes <small>Optional</small>
+            </span>
             <textarea
               name="description"
               aria-label="Notes"
-              placeholder="Add notes (optional)"
+              placeholder="Add a link, reminder, or next step…"
               maxLength={4000}
               disabled={pending}
               rows={2}
             />
-            <TextField
-              fullWidth
-              select
-              name="status"
-              size="small"
-              label="Status"
-              defaultValue="pending"
-              disabled={pending}
-            >
+          </label>
+          <fieldset className={s.status} disabled={pending}>
+            <legend>Starting status</legend>
+            <div>
               {Object.entries(statuses).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
+                <label key={key}>
+                  <input
+                    type="radio"
+                    name="status"
+                    value={key}
+                    defaultChecked={key === "pending"}
+                  />
+                  <span>
+                    {statusIcons[key as keyof typeof statusIcons]}
+                    {label}
+                  </span>
+                </label>
               ))}
-            </TextField>
-          </div>
-        </details>
+            </div>
+          </fieldset>
+        </div>
         {error && <Alert severity="error">{error}</Alert>}
         <div className={s.footer}>
           <label>
-            <input
-              type="checkbox"
+            <Switch
               checked={again}
               disabled={pending}
               onChange={(e) => setAgain(e.target.checked)}
