@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Alert, Button, MenuItem, TextField } from "@mui/material";
 import Add from "@mui/icons-material/Add";
+import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import { authError } from "@/services/auth";
 import {
@@ -29,17 +30,17 @@ export function TaskComposer({
   initiallyOpen?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [expanded, setExpanded] = useState(initiallyOpen);
+  const [again, setAgain] = useState(false);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  function reset(again: boolean) {
+  function reset(keepAdding: boolean) {
     setTitle("");
     setDate("");
     setError("");
-    setExpanded(again);
+    setAgain(keepAdding);
     setRevision((n) => n + 1);
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -47,13 +48,9 @@ export function TaskComposer({
     if (pending) return;
     if (!title.trim()) {
       input.current?.focus();
-      setExpanded(true);
       return;
     }
     const data = new FormData(event.currentTarget);
-    const again =
-      (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
-      "again";
     setPending(true);
     setError("");
     try {
@@ -73,11 +70,30 @@ export function TaskComposer({
     }
   }
   return (
-    <form aria-label="New task" className={s.composer} onSubmit={submit}>
+    <form
+      aria-label="New task"
+      aria-busy={pending}
+      data-ready={Boolean(title.trim())}
+      className={s.composer}
+      onSubmit={submit}
+    >
+      <div className={s.heading}>
+        <span className={s.badge} aria-hidden="true">
+          <ChecklistRounded />
+        </span>
+        <div>
+          <h2>New task</h2>
+          <p>Only a title is required.</p>
+        </div>
+        <Button type="button" disabled={pending} onClick={() => reset(false)}>
+          Reset
+        </Button>
+      </div>
       <div className={s.entry}>
         <input
           key={revision}
-          autoFocus={expanded}
+          autoFocus={revision === 0 ? initiallyOpen : again}
+          required
           ref={input}
           name="title"
           aria-label="Task title"
@@ -85,61 +101,29 @@ export function TaskComposer({
           value={title}
           maxLength={150}
           disabled={pending}
-          onFocus={() => setExpanded(true)}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            setExpanded(true);
-          }}
+          onChange={(e) => setTitle(e.target.value)}
         />
-        <Button
-          type="submit"
-          variant="contained"
-          loading={pending}
-          startIcon={<Add />}
-          disabled={expanded && !title.trim()}
-        >
-          Add task
-        </Button>
+        <small>{title.length}/150</small>
       </div>
-      {expanded && (
-        <div key={revision} className={s.options}>
-          {error && <Alert severity="error">{error}</Alert>}
-          <textarea
-            name="description"
-            aria-label="Description"
-            placeholder="Add notes or details (optional)"
-            maxLength={4000}
-            disabled={pending}
-            rows={2}
-          />
-          <div className={s.plan}>
-            <div>
-              <div className={s.label}>
-                <EventOutlined fontSize="small" />
-                Due date
-              </div>
-              <div className={s.choices}>
-                {["Today", "Tomorrow"].map((label, i) => (
-                  <button
-                    type="button"
-                    key={label}
-                    disabled={pending}
-                    aria-pressed={date === localDate(i)}
-                    onClick={() => setDate(localDate(i))}
-                  >
-                    {label}
-                  </button>
-                ))}
-                {date && (
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => setDate("")}
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
+      <div key={revision} className={s.options}>
+        <div className={s.plan}>
+          <div>
+            <div className={s.label}>
+              <EventOutlined fontSize="small" />
+              Due date
+            </div>
+            <div className={s.dates}>
+              {["Today", "Tomorrow"].map((label, i) => (
+                <button
+                  type="button"
+                  key={label}
+                  disabled={pending}
+                  aria-pressed={date === localDate(i)}
+                  onClick={() => setDate(localDate(i))}
+                >
+                  {label}
+                </button>
+              ))}
               <input
                 type="date"
                 aria-label="Due date"
@@ -149,60 +133,84 @@ export function TaskComposer({
                 onChange={(e) => setDate(e.target.value)}
                 disabled={pending}
               />
-            </div>
-            <div>
-              <fieldset disabled={pending}>
-                <legend>Priority</legend>
-                <div className={s.choices}>
-                  {Object.entries(priorities).map(([key, label]) => (
-                    <label key={key}>
-                      <input
-                        type="radio"
-                        name="priority"
-                        value={key}
-                        defaultChecked={key === "medium"}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <TextField
-                fullWidth
-                select
-                name="status"
-                size="small"
-                label="Status"
-                defaultValue="pending"
-                disabled={pending}
+              <button
+                type="button"
+                disabled={!date || pending}
+                onClick={() => setDate("")}
               >
-                {Object.entries(statuses).map(([key, label]) => (
-                  <MenuItem key={key} value={key}>
-                    {label}
-                  </MenuItem>
-                ))}
-              </TextField>
+                Clear
+              </button>
             </div>
           </div>
-          <div className={s.footer}>
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() => reset(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="outlined"
-              value="again"
-              disabled={pending || !title.trim()}
-            >
-              Add &amp; create another
-            </Button>
+          <div>
+            <fieldset disabled={pending}>
+              <legend>Priority</legend>
+              <div className={s.choices}>
+                {Object.entries(priorities).map(([key, label]) => (
+                  <label key={key}>
+                    <input
+                      type="radio"
+                      name="priority"
+                      value={key}
+                      defaultChecked={key === "medium"}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
         </div>
-      )}
+        <details className={s.extra} open={revision === 0 && initiallyOpen}>
+          <summary>Notes &amp; status</summary>
+          <div className={s.more}>
+            <textarea
+              name="description"
+              aria-label="Notes"
+              placeholder="Add notes (optional)"
+              maxLength={4000}
+              disabled={pending}
+              rows={2}
+            />
+            <TextField
+              fullWidth
+              select
+              name="status"
+              size="small"
+              label="Status"
+              defaultValue="pending"
+              disabled={pending}
+            >
+              {Object.entries(statuses).map(([key, label]) => (
+                <MenuItem key={key} value={key}>
+                  {label}
+                </MenuItem>
+              ))}
+            </TextField>
+          </div>
+        </details>
+        {error && <Alert severity="error">{error}</Alert>}
+        <div className={s.footer}>
+          <label>
+            <input
+              type="checkbox"
+              checked={again}
+              disabled={pending}
+              onChange={(e) => setAgain(e.target.checked)}
+            />
+            Keep adding tasks
+          </label>
+          <Button
+            type="submit"
+            variant="contained"
+            loading={pending}
+            startIcon={<Add />}
+            disabled={!title.trim()}
+          >
+            Add task
+          </Button>
+        </div>
+      </div>
     </form>
   );
 }
