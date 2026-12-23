@@ -32,6 +32,7 @@ import { WorkspaceBanner } from "./WorkspaceBanner";
 import s from "./Workspace.module.css";
 import { TaskStatus } from "./TaskStatus";
 import SearchRounded from "@mui/icons-material/SearchRounded";
+import TuneRounded from "@mui/icons-material/TuneRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
 import { TaskComposer } from "./TaskComposer";
@@ -58,6 +59,12 @@ export function TasksPanel() {
     limit: 10,
   });
   const filters = { ...localFilters, status };
+  const [showFilters, setShowFilters] = useState(false);
+  const activeCount = [
+    status,
+    filters.priority,
+    filters.sort !== "createdAt:desc",
+  ].filter(Boolean).length;
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -179,34 +186,35 @@ export function TasksPanel() {
               <CloseRounded />
             </IconButton>
           )}
-          <span role="status">
-            {!current
-              ? "Searching…"
-              : current.error
-                ? "Unavailable"
-                : `${current.total} ${current.total === 1 ? "result" : "results"}`}
-          </span>
+          <button
+            type="button"
+            className={ui.toggle}
+            aria-expanded={showFilters}
+            aria-controls="task-filters"
+            onClick={() => setShowFilters((open) => !open)}
+          >
+            <TuneRounded fontSize="small" /> Filters{" "}
+            {activeCount > 0 && <span>{activeCount}</span>}
+          </button>
         </div>
-        <div className={ui.controls}>
+        <div id="task-filters" hidden={!showFilters} className={ui.controls}>
           {(["status", "priority"] as const).map((kind) => (
-            <fieldset key={kind}>
-              <legend>{kind === "status" ? "Status" : "Priority"}</legend>
-              <div>
-                {Object.entries({
-                  "": "All",
-                  ...(kind === "status" ? statuses : priorities),
-                }).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={filters[kind] === value}
-                    onClick={() => changeFilters({ [kind]: value })}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <label key={kind}>
+              {kind === "status" ? "Status" : "Priority"}
+              <select
+                value={filters[kind]}
+                onChange={(e) => changeFilters({ [kind]: e.target.value })}
+              >
+                <option value="">All</option>
+                {Object.entries(kind === "status" ? statuses : priorities).map(
+                  ([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
           ))}
           <label>
             Sort by

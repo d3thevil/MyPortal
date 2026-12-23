@@ -1,23 +1,17 @@
 .finder {
   container-type: inline-size;
-  padding: clamp(0.85rem, 2vw, 1.6rem);
-  border: 1px solid #50486d;
-  border-radius: 1.4rem;
-  background:
-    radial-gradient(ellipse at 100% 0, #392e60, transparent 65%), #182133;
-  box-shadow:
-    0 5px #101427,
-    0 12px 24px #060b1933;
 }
 .bar {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.65rem 1rem;
-  background: #101729;
+  gap: 0.6rem;
+  padding: 4px 5px 4px 12px;
+  background: linear-gradient(110deg, #252944, #182133 55%, #2a2643);
   border: 1px solid #49516c;
   border-radius: 1rem;
-  box-shadow: inset 0 3px 8px #0003;
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 3px #0b1020;
 }
 .bar:focus-within {
   border-color: #c2b5ff;
@@ -40,7 +34,7 @@
 .lens {
   display: grid;
   place-items: center;
-  width: 38px;
+  width: 30px;
   aspect-ratio: 1;
   border-radius: 12px;
   color: #362462;
@@ -50,28 +44,44 @@
     4px 6px 10px #05091966;
   transform: perspective(160px) rotateY(-20deg) rotateZ(-8deg);
 }
-.bar span[role="status"] {
-  font-size: 0.82rem;
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  border: 1px solid #7867a8;
+  border-radius: 0.76rem;
+  background: #3d345e;
+  color: #e7dfff;
+  font: inherit;
+  font-size: 0.9rem;
   font-weight: 650;
-  color: #dbceff;
-  background: #362d53;
-  padding: 0.4rem 0.8rem;
-  border-radius: 2rem;
+  padding: 0 0.75rem;
+  cursor: pointer;
+  box-shadow: inset 0 -3px #110e2844;
 }
-.controls {
+.toggle[aria-expanded="true"],
+.toggle:hover {
+  background: #c2b5ff;
+  color: #231644;
+}
+.toggle span {
   display: grid;
-  grid-template-columns: 1.25fr 1fr minmax(11rem, 0.58fr) auto;
-  gap: 1rem;
-  margin-top: 1.1rem;
+  place-items: center;
+  background: #19142d;
+  color: white;
+  border-radius: 50%;
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: 0.78rem;
+}
+.controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
   align-items: end;
 }
-.controls fieldset {
-  border: 0;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-.controls legend,
 .controls label {
   padding: 0;
   font-size: 0.875rem;
@@ -79,12 +89,6 @@
   color: #dbd6ef;
   min-width: 0;
 }
-.controls fieldset div {
-  display: flex;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-}
-.controls fieldset button,
 .controls select {
   font: inherit;
   font-size: 0.87rem;
@@ -96,20 +100,12 @@
   min-height: 44px;
   padding: 0.4rem 0.65rem;
   cursor: pointer;
-  flex: auto;
-}
-.controls select {
   display: block;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   width: 100%;
   color-scheme: dark;
 }
-.controls button[aria-pressed="true"] {
-  background: linear-gradient(145deg, #e0d3ff, #bca6ff);
-  color: #241648;
-  box-shadow: 0 3px #7355b3;
-  border-color: #deceff;
-}
+.toggle:focus-visible,
 .controls button:focus-visible,
 .controls select:focus-visible {
   outline: 2px solid #dccaff;
@@ -133,37 +129,30 @@
   box-shadow: none;
   min-width: 6rem;
 }
-@container (max-width:69rem) {
-  .controls {
-    grid-template-columns: 1fr 1fr;
-  }
-  .controls fieldset div {
-    display: grid;
+@container (max-width:42rem) {
+  .controls:not([hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-@container (max-width:42rem) {
-  .controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .bar {
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.65rem;
+    gap: 0.35rem;
   }
   .bar input {
-    flex-basis: 55%;
+    font-size: 1rem;
   }
-  .bar span[role="status"] {
-    margin-left: auto;
+  .toggle,
+  .controls select {
+    padding-inline: 0.4rem;
   }
-  .controls fieldset button {
-    padding-inline: 0.2rem;
+  .controls label:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .controls button {
+    grid-column: 1/-1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lens,
-  .controls fieldset button {
+  .toggle {
     transition:
       transform 0.22s,
       border-color 0.2s;
@@ -171,11 +160,11 @@
   .bar:focus-within .lens {
     transform: perspective(160px) rotateY(18deg) rotateZ(9deg) translateY(-2px);
   }
-  .controls fieldset button:hover {
-    transform: translateY(-2px);
-    border-color: #cabaff;
+  .controls:not([hidden]) {
+    animation: unfold 0.2s ease-out;
+    transform-origin: top;
   }
-  .controls fieldset button:active {
+  .toggle:active {
     transform: translateY(2px);
   }
   .editor form {
