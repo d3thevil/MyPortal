@@ -1,6 +1,6 @@
 import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
-import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
+import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
 import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
@@ -25,11 +25,11 @@ const features = [
     action: { href: "/dashboard?compose=1", label: "Add a task →" },
   },
   {
-    icon: DonutLargeOutlined,
-    title: "Review your progress",
+    icon: WalletOutlined,
+    title: "Track your expenses",
     description:
-      "See pending, active, and completed tasks together on your personal dashboard.",
-    action: { href: "/dashboard", label: "View dashboard →" },
+      "Log income and expenses, set a monthly budget, and see how much you spend in each category.",
+    action: { href: "/expenses", label: "Open Expense Tracker →" },
   },
   {
     icon: ShoppingBagOutlined,
