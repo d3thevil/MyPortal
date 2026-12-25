@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Button, LinearProgress } from "@mui/material";
 import Add from "@mui/icons-material/Add";
 import Wallet from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -25,7 +25,12 @@ function today() {
     .toISOString()
     .slice(0, 10);
 }
+const cacheLifetime = 5 * 60_000;
+const cacheLimit = 12;
 export function ExpenseTracker() {
+  // The workspace remounts on account changes. Never persist financial data.
+  const cache = useRef(new Map<string, { ledger: Ledger; expires: number }>());
+  const navigating = useRef(false);
   const [month, setMonth] = useState(() => today().slice(0, 7)),
     [currency, setCurrency] = useState("INR"),
     [version, reload] = useState(0);
@@ -37,19 +42,51 @@ export function ExpenseTracker() {
   const [editor, edit] = useState<Editor | null>(null),
     [search, setSearch] = useState(""),
     [filter, setFilter] = useState("");
-  const key = `${month}:${currency}:${version}`;
+  const period = `${month}:${currency}`;
+  const key = `${period}:${version}`;
   useEffect(() => {
+    const entries = cache.current;
+    const hit = entries.get(period);
+    if (hit && hit.expires > Date.now()) {
+      entries.delete(period);
+      entries.set(period, hit);
+      let active = true;
+      queueMicrotask(() => {
+        if (active) setResult({ key, ledger: hit.ledger });
+      });
+      return () => {
+        active = false;
+      };
+    }
     const c = new AbortController();
-    void loadLedger(month, currency, c.signal).then(
-      (ledger) => {
-        if (!c.signal.aborted) setResult({ key, ledger });
+    const timer = window.setTimeout(
+      async () => {
+        try {
+          const ledger = await loadLedger(month, currency, c.signal);
+          if (c.signal.aborted) return;
+          entries.delete(period);
+          if (entries.size >= cacheLimit) {
+            const oldest = entries.keys().next().value;
+            if (oldest) entries.delete(oldest);
+          }
+          entries.set(period, { ledger, expires: Date.now() + cacheLifetime });
+          setResult({ key, ledger });
+        } catch (e) {
+          if (!c.signal.aborted) setResult({ key, error: authError(e) });
+        }
       },
-      (e) => {
-        if (!c.signal.aborted) setResult({ key, error: authError(e) });
-      },
+      navigating.current ? 250 : 0,
     );
-    return () => c.abort();
-  }, [key, currency, month]);
+    return () => {
+      window.clearTimeout(timer);
+      c.abort();
+    };
+  }, [key, currency, month, period]);
+  function refresh() {
+    navigating.current = false;
+    cache.current.delete(period);
+    reload((v) => v + 1);
+  }
   const current = result?.key === key ? result : undefined,
     ledger = current?.ledger;
   const format = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
@@ -85,6 +122,7 @@ export function ExpenseTracker() {
     setFilter("");
   }
   function shift(n: number) {
+    navigating.current = true;
     const date = new Date(month + "-01T00:00Z");
     date.setUTCMonth(date.getUTCMonth() + n);
     setMonth(date.toISOString().slice(0, 7));
@@ -121,6 +159,7 @@ export function ExpenseTracker() {
             aria-label="Currency"
             value={currency}
             onChange={(e) => {
+              navigating.current = true;
               setCurrency(e.target.value);
               reset();
             }}
@@ -134,7 +173,7 @@ export function ExpenseTracker() {
       {current?.error ? (
         <Alert
           severity="error"
-          action={<Button onClick={() => reload((v) => v + 1)}>Retry</Button>}
+          action={<Button onClick={refresh}>Retry</Button>}
         >
           {current.error}
         </Alert>
@@ -375,7 +414,8 @@ export function ExpenseTracker() {
                 edit(null);
                 setMonth(next);
                 reset();
-                reload((v) => v + 1);
+                cache.current.delete(`${next}:${currency}`);
+                refresh();
               }}
             />
           )}
