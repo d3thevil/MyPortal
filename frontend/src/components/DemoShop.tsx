@@ -51,7 +51,8 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
   const attempt = useRef(""),
     lock = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
-  const review = step === "checkout";
+  const rows = (products ?? []).filter((p) => cart[p.sku] > 0);
+  const review = step === "checkout" && rows.length > 0;
   useEffect(() => {
     if (review) return;
     let lastRefresh = 0;
@@ -105,17 +106,18 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
       });
     return () => c.abort();
   }, [reload, content]);
-  const rows = (products ?? []).filter((p) => cart[p.sku] > 0);
   const total = rows.reduce((sum, p) => sum + p.priceCents * cart[p.sku], 0);
   const itemCount = rows.reduce((sum, p) => sum + cart[p.sku], 0);
   const ready = rows.length > 0 && rows.every((p) => cart[p.sku] <= p.stock);
   function quantity(p: Product, n: number) {
     if (lock.current) return;
+    const next = Math.max(0, Math.min(n, 99, p.stock));
+    if (review && !next && rows.length === 1) navigate("browse");
     attempt.current = "";
     setError("");
     setCart((prev) => ({
       ...prev,
-      [p.sku]: Math.max(0, Math.min(n, 99, p.stock)),
+      [p.sku]: next,
     }));
   }
   function stepper(p: Product) {
@@ -213,8 +215,8 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
       )}
       {!products && !error && <p role="status">Loading products…</p>}
       <div className={review ? s.checkoutFlow : undefined}>
-        {products && step === "browse" && (
-          <section>
+        {products && !review && (
+          <section className={itemCount > 0 ? s.withCart : undefined}>
             <div className={s.tools}>
               <div>
                 <Typography variant="h5" component="h2">
@@ -245,30 +247,22 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
               <span role="status">
                 {visible.length} {visible.length === 1 ? "product" : "products"}
               </span>
-              <aside
-                className={s.cartSummary}
-                aria-label="Cart summary"
-                data-empty={itemCount === 0}
-              >
-                <span role="status" aria-atomic="true">
-                  {itemCount ? (
-                    <>
-                      {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
-                      <strong>{money(total)}</strong>
-                    </>
-                  ) : (
-                    "Cart empty"
-                  )}
-                </span>
-                <Button
-                  variant="contained"
-                  startIcon={<ShoppingBagOutlined />}
-                  disabled={!ready}
-                  onClick={() => navigate("checkout")}
-                >
-                  Checkout
-                </Button>
-              </aside>
+              {itemCount > 0 && (
+                <aside className={s.cartSummary} aria-label="Cart summary">
+                  <span role="status" aria-atomic="true">
+                    {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
+                    <strong>{money(total)}</strong>
+                  </span>
+                  <Button
+                    variant="contained"
+                    startIcon={<ShoppingBagOutlined />}
+                    disabled={!ready}
+                    onClick={() => navigate("checkout")}
+                  >
+                    Checkout
+                  </Button>
+                </aside>
+              )}
             </div>
             {products.length > 0 && !visible.length && (
               <Alert
@@ -349,6 +343,20 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                         </div>
                         {stepper(p)}
                       </div>
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        type="button"
+                        startIcon={<ShoppingBagOutlined />}
+                        aria-label={`Buy now: ${p.name}`}
+                        disabled={busy || p.stock < 1 || count > p.stock}
+                        onClick={() => {
+                          if (!count) quantity(p, 1);
+                          navigate("checkout");
+                        }}
+                      >
+                        Buy now
+                      </Button>
                     </div>
                   </article>
                 );
@@ -356,7 +364,7 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
             </div>
           </section>
         )}
-        {products && step !== "browse" && (
+        {review && (
           <aside
             id="shop-cart"
             tabIndex={-1}
@@ -367,17 +375,6 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
               <Typography component="h2" variant="h5">
                 Your cart · {itemCount} {itemCount === 1 ? "item" : "items"}
               </Typography>
-              {!rows.length && (
-                <div>
-                  <p>Your cart is empty.</p>
-                  <Button
-                    variant="contained"
-                    onClick={() => navigate("browse")}
-                  >
-                    Explore products
-                  </Button>
-                </div>
-              )}
               {rows.map((p) => (
                 <Stack key={p.sku} className={s.bagRow}>
                   <div className={s.thumb}>

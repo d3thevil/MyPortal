@@ -371,24 +371,24 @@
   .mast {
     align-items: flex-start;
   }
-  /* Let the cart stick within the collection, not just the count row. */
-  .summaryRow {
-    display: contents;
+}
+@media (max-width: 800px), (hover: none) and (pointer: coarse) {
+  .withCart {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
   }
-  .summaryRow > span {
-    display: block;
-    margin-block: 1rem;
-  }
-  .cartSummary[data-empty="true"] {
-    display: none;
+  .withCart .product {
+    scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
   }
   .cartSummary {
-    position: sticky;
-    top: 66px;
-    z-index: 2;
-    margin-bottom: 1rem;
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    margin-inline: auto;
+    max-width: 36rem;
     box-shadow: 0 5px 14px #080c1c66;
-    width: 100%;
+    flex-wrap: nowrap;
     gap: 0.5rem;
     font-size: 0.875rem;
   }
