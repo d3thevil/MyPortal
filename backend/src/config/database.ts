@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { LedgerEntry, MonthlyPlan } from "../models/Expense.js";
 import { User } from "../models/User.js";
 import { Order, Product } from "../models/Shop.js";
 
@@ -7,7 +8,13 @@ export async function connectDatabase(uri: string): Promise<void> {
     serverSelectionTimeoutMS: 5000,
     autoIndex: true,
   });
-  await Promise.all([User.init(), Product.init(), Order.init()]);
+  await Promise.all([
+    User.init(),
+    Product.init(),
+    Order.init(),
+    LedgerEntry.init(),
+    MonthlyPlan.init(),
+  ]);
 }
 
 export async function isDatabaseAvailable(): Promise<boolean> {

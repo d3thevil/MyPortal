@@ -1,6 +1,7 @@
 "use client";
 
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
+import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
@@ -130,6 +131,7 @@ function NavigationMenu({ path }: { path: string }) {
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
+          { href: "/expenses", label: "Expense Tracker", Icon: WalletOutlined },
           { href: "/shop", label: "Shop", Icon: ShoppingBagOutlined },
           { href: "/profile", label: "My Profile", Icon: PersonOutlined },
         ]

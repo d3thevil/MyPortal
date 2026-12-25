@@ -6,6 +6,7 @@ import { createAuthRouter } from "./routes/auth.js";
 import { createProfileRouter } from "./routes/profile.js";
 import { createTaskRouter } from "./routes/tasks.js";
 import { createShopRouter } from "./routes/shop.js";
+import { createExpenseRouter } from "./routes/expenses.js";
 
 export function createApp(sessions: RequestHandler, origin: string) {
   const app = express();
@@ -26,6 +27,7 @@ export function createApp(sessions: RequestHandler, origin: string) {
   app.use("/api/users/me", createProfileRouter(sessions, origin));
   app.use("/api/tasks", createTaskRouter(sessions, origin));
   app.use("/api/shop", createShopRouter(sessions, origin));
+  app.use("/api/expenses", createExpenseRouter(sessions, origin));
   app.use(notFound);
   app.use(handleError);
   return app;
