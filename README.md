@@ -10,12 +10,6 @@ protected profile dashboard.
 
 Use Node.js 22.13+ (within Node 22), npm, and a MongoDB database.
 
-### Expense Tracker
-
-Sign in and open `/expenses`. Entries use local calendar dates and integer minor units. Each account has separate monthly views for INR, USD, EUR and GBP. Monthly net is entered income minus expenses, not an account balance. Targets are optional per month and currency. CSV exports the filtered list; use Print / PDF for a printable report. Entries are manual; no bank connection or automatic charges.
-
-The API initializes the `ledgerentries` and `monthlyplans` collections and indexes on startup using the existing MongoDB connection. No backfill is needed. Deploy the backend with the frontend. From `backend`, run `node --import tsx --test test/expenses.test.ts`. Set `EXPENSE_TEST_URI` to an isolated MongoDB server to run the API isolation test; it creates and drops a unique `expense_test_*` database.
-
 ```sh
 npm --prefix frontend ci
 npm --prefix backend ci
