@@ -111,6 +111,42 @@
   padding: 0.75rem;
   background: linear-gradient(115deg, #302850, #192339 65%);
 }
+.pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.pickers label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pickers select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  background: #11182a;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #535476;
+  border-radius: 0.75rem;
+  padding-inline: 0.4rem;
+  color-scheme: dark;
+}
+.quick .more {
+  grid-template-columns: 1fr;
+}
+.quick .footer {
+  background: none;
+  border: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.quick .footer button:enabled {
+  background: transparent;
+  color: #d6caff;
+  box-shadow: none;
+}
 .quick .entry {
   flex: 1 1 18rem;
   min-width: 0;
@@ -156,9 +192,18 @@
   .quickActions {
     flex-basis: 100%;
   }
+  .quickActions {
+    gap: 0;
+  }
   .quickActions button {
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 0.85rem;
     flex: 1;
     padding-inline: 0.25rem;
+  }
+  .quickActions button[type="submit"] :global(.MuiButton-startIcon) {
+    display: none;
   }
   .quick .footer button {
     width: auto;

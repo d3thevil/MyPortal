@@ -32,6 +32,7 @@ import { TaskOverview } from "./TaskOverview";
 import s from "./Workspace.module.css";
 import { TaskStatus } from "./TaskStatus";
 import SearchRounded from "@mui/icons-material/SearchRounded";
+import AddRounded from "@mui/icons-material/AddRounded";
 import TuneRounded from "@mui/icons-material/TuneRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
@@ -59,6 +60,13 @@ export function DashboardPanel({ name }: { name: string }) {
   });
   const filters = { ...localFilters, status };
   const [showFilters, setShowFilters] = useState(false);
+  const composing = route.get("compose") === "1";
+  function setComposing(open: boolean) {
+    const url = new URL(window.location.href);
+    if (open) url.searchParams.set("compose", "1");
+    else url.searchParams.delete("compose");
+    window.history.replaceState(null, "", url);
+  }
   const activeCount = [
     status,
     filters.priority,
@@ -158,102 +166,126 @@ export function DashboardPanel({ name }: { name: string }) {
           changeFilters({ status: next, priority: "", search: "" })
         }
       />
-      <TaskComposer
-        initiallyOpen={route.get("compose") === "1"}
-        onSaved={() => {
-          setNotice("Task added.");
-          changeFilters({
-            search: "",
-            status: "",
-            priority: "",
-            sort: "createdAt:desc",
-          });
-          setRevision((value) => value + 1);
-        }}
-      />
-      <section className={ui.finder} aria-label="Search and filter tasks">
-        <div className={ui.bar}>
-          <span className={ui.lens}>
-            <SearchRounded />
-          </span>
-          <input
-            aria-label="Search tasks"
-            placeholder="Search tasks…"
-            maxLength={100}
-            value={filters.search}
-            onChange={(e) => changeFilters({ search: e.target.value })}
-          />
-          {filters.search && (
-            <IconButton
-              aria-label="Clear search"
-              onClick={() => changeFilters({ search: "" })}
-            >
-              <CloseRounded />
-            </IconButton>
-          )}
-          <button
-            type="button"
-            className={ui.toggle}
-            aria-expanded={showFilters}
-            aria-controls="task-filters"
-            onClick={() => setShowFilters((open) => !open)}
-          >
-            <TuneRounded fontSize="small" /> Filters{" "}
-            {activeCount > 0 && <span>{activeCount}</span>}
-          </button>
-        </div>
-        <div id="task-filters" hidden={!showFilters} className={ui.controls}>
-          {(["status", "priority"] as const).map((kind) => (
-            <label key={kind}>
-              {kind === "status" ? "Status" : "Priority"}
-              <select
-                value={filters[kind]}
-                onChange={(e) => changeFilters({ [kind]: e.target.value })}
-              >
-                <option value="">All</option>
-                {Object.entries(kind === "status" ? statuses : priorities).map(
-                  ([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ),
-                )}
-              </select>
-            </label>
-          ))}
-          <label>
-            Sort by
-            <select
-              value={filters.sort}
-              onChange={(e) => changeFilters({ sort: e.target.value })}
-            >
-              <option value="createdAt:desc">Newest first</option>
-              <option value="createdAt:asc">Oldest first</option>
-              <option value="dueDate:asc">Earliest due date</option>
-              <option value="dueDate:desc">Latest due date</option>
-              <option value="priority:desc">Highest priority</option>
-              <option value="priority:asc">Lowest priority</option>
-            </select>
-          </label>
-          <Button
-            disabled={
-              !filters.search &&
-              !filters.priority &&
-              !filters.status &&
-              filters.sort === "createdAt:desc"
-            }
-            onClick={() =>
+      <section className={ui.finder} aria-label="Task tools">
+        {composing ? (
+          <TaskComposer
+            initiallyOpen
+            onCancel={() => setComposing(false)}
+            onSaved={(again) => {
+              if (!again) setComposing(false);
+              setShowFilters(false);
+              setNotice("Task added.");
               changeFilters({
                 search: "",
-                priority: "",
                 status: "",
+                priority: "",
                 sort: "createdAt:desc",
-              })
-            }
-          >
-            Clear filters
-          </Button>
-        </div>
+              });
+              setRevision((value) => value + 1);
+            }}
+          />
+        ) : (
+          <>
+            <div className={ui.bar}>
+              <span className={ui.lens}>
+                <SearchRounded />
+              </span>
+              <input
+                aria-label="Search tasks"
+                placeholder="Search tasks…"
+                maxLength={100}
+                value={filters.search}
+                onChange={(e) => changeFilters({ search: e.target.value })}
+              />
+              {filters.search && (
+                <IconButton
+                  aria-label="Clear search"
+                  onClick={() => changeFilters({ search: "" })}
+                >
+                  <CloseRounded />
+                </IconButton>
+              )}
+              <button
+                type="button"
+                className={ui.toggle}
+                aria-label={
+                  activeCount ? `Filters (${activeCount} active)` : "Filters"
+                }
+                aria-expanded={showFilters}
+                aria-controls="task-filters"
+                onClick={() => setShowFilters((open) => !open)}
+              >
+                <TuneRounded fontSize="small" /> <b>Filters</b>
+                {activeCount > 0 && <span>{activeCount}</span>}
+              </button>
+              <button
+                type="button"
+                className={`${ui.toggle} ${ui.create}`}
+                aria-label="New task"
+                onClick={() => setComposing(true)}
+              >
+                <AddRounded fontSize="small" />
+                <strong>New task</strong>
+              </button>
+            </div>
+            <div
+              id="task-filters"
+              hidden={!showFilters}
+              className={ui.controls}
+            >
+              {(["status", "priority"] as const).map((kind) => (
+                <label key={kind}>
+                  {kind === "status" ? "Status" : "Priority"}
+                  <select
+                    value={filters[kind]}
+                    onChange={(e) => changeFilters({ [kind]: e.target.value })}
+                  >
+                    <option value="">All</option>
+                    {Object.entries(
+                      kind === "status" ? statuses : priorities,
+                    ).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <label>
+                Sort by
+                <select
+                  value={filters.sort}
+                  onChange={(e) => changeFilters({ sort: e.target.value })}
+                >
+                  <option value="createdAt:desc">Newest first</option>
+                  <option value="createdAt:asc">Oldest first</option>
+                  <option value="dueDate:asc">Earliest due date</option>
+                  <option value="dueDate:desc">Latest due date</option>
+                  <option value="priority:desc">Highest priority</option>
+                  <option value="priority:asc">Lowest priority</option>
+                </select>
+              </label>
+              <Button
+                disabled={
+                  !filters.search &&
+                  !filters.priority &&
+                  !filters.status &&
+                  filters.sort === "createdAt:desc"
+                }
+                onClick={() =>
+                  changeFilters({
+                    search: "",
+                    priority: "",
+                    status: "",
+                    sort: "createdAt:desc",
+                  })
+                }
+              >
+                Clear filters
+              </Button>
+            </div>
+          </>
+        )}
       </section>
       {!current ? (
         <Stack role="status" aria-label="Loading tasks">

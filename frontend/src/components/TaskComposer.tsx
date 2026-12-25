@@ -44,7 +44,7 @@ export function TaskComposer({
   task?: Task;
   onCancel?: () => void;
   onSaving?: (saving: boolean) => void;
-  onSaved: () => void;
+  onSaved: (keepAdding: boolean) => void;
   initiallyOpen?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -87,7 +87,7 @@ export function TaskComposer({
         task?._id,
       );
       if (!task) reset(again);
-      onSaved();
+      onSaved(again);
     } catch (failure) {
       setError(authError(failure));
     } finally {
@@ -140,6 +140,9 @@ export function TaskComposer({
       </div>
       {!task && (
         <div className={s.quickActions}>
+          <Button type="button" disabled={pending} onClick={onCancel}>
+            Cancel
+          </Button>
           <Button
             type="button"
             aria-expanded={expanded}
@@ -206,24 +209,48 @@ export function TaskComposer({
               </button>
             </div>
           </div>
-          <div>
-            <fieldset disabled={pending}>
-              <legend>Priority</legend>
-              <div className={s.choices}>
-                {Object.entries(priorities).map(([key, label]) => (
-                  <label key={key}>
-                    <input
-                      type="radio"
-                      name="priority"
-                      value={key}
-                      defaultChecked={key === (task?.priority ?? "medium")}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
+          {!task && (
+            <div className={s.pickers}>
+              {(["priority", "status"] as const).map((kind) => (
+                <label key={kind}>
+                  {kind === "priority" ? "Priority" : "Status"}
+                  <select
+                    name={kind}
+                    defaultValue={kind === "priority" ? "medium" : "pending"}
+                    disabled={pending}
+                  >
+                    {Object.entries(
+                      kind === "priority" ? priorities : statuses,
+                    ).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          {task && (
+            <div>
+              <fieldset disabled={pending}>
+                <legend>Priority</legend>
+                <div className={s.choices}>
+                  {Object.entries(priorities).map(([key, label]) => (
+                    <label key={key}>
+                      <input
+                        type="radio"
+                        name="priority"
+                        value={key}
+                        defaultChecked={key === (task?.priority ?? "medium")}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
         </div>
         <div className={s.more}>
           <label className={s.notes}>
@@ -240,25 +267,27 @@ export function TaskComposer({
               rows={2}
             />
           </label>
-          <fieldset className={s.status} disabled={pending}>
-            <legend>{task ? "Status" : "Starting status"}</legend>
-            <div>
-              {Object.entries(statuses).map(([key, label]) => (
-                <label key={key}>
-                  <input
-                    type="radio"
-                    name="status"
-                    value={key}
-                    defaultChecked={key === (task?.status ?? "pending")}
-                  />
-                  <span>
-                    {statusIcons[key as keyof typeof statusIcons]}
-                    {label}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {task && (
+            <fieldset className={s.status} disabled={pending}>
+              <legend>Status</legend>
+              <div>
+                {Object.entries(statuses).map(([key, label]) => (
+                  <label key={key}>
+                    <input
+                      type="radio"
+                      name="status"
+                      value={key}
+                      defaultChecked={key === (task?.status ?? "pending")}
+                    />
+                    <span>
+                      {statusIcons[key as keyof typeof statusIcons]}
+                      {label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
         </div>
         {task && error && <Alert severity="error">{error}</Alert>}
         <div className={s.footer}>

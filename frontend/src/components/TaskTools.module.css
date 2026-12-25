@@ -65,6 +65,43 @@
   background: #c2b5ff;
   color: #231644;
 }
+.toggle.create {
+  background: linear-gradient(135deg, #e1d7ff, #b29aff);
+  color: #20163f;
+  border: none;
+  box-shadow: inset 0 -3px #7152aa;
+  white-space: nowrap;
+}
+.toggle.create:hover {
+  background: #e4dcff;
+}
+.toggle {
+  position: relative;
+  justify-content: center;
+  min-width: 44px;
+}
+@container (max-width:32rem) {
+  .toggle b {
+    display: none;
+  }
+  .toggle span {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+  }
+  .bar .lens {
+    background: none;
+    box-shadow: none;
+    color: #c4b6ff;
+    width: 22px;
+    transform: none;
+  }
+}
+@container (max-width:22rem) {
+  .create strong {
+    display: none;
+  }
+}
 .toggle span {
   display: grid;
   place-items: center;
