@@ -2,7 +2,7 @@
 
 import { Alert, Stack } from "@mui/material";
 import { useAuth } from "@/context/AuthContext";
-import { TaskOverview } from "./TaskOverview";
+import { DashboardPanel } from "./DashboardPanel";
 
 export function SessionPanel({ registered }: { registered: boolean }) {
   const { state } = useAuth();
@@ -14,12 +14,7 @@ export function SessionPanel({ registered }: { registered: boolean }) {
       {registered && (
         <Alert severity="success">Account created successfully.</Alert>
       )}
-      <TaskOverview
-        key={user.email}
-        name={user.name}
-        email={user.email}
-        createdAt={user.createdAt}
-      />
+      <DashboardPanel key={user.email} name={user.name} />
     </Stack>
   );
 }

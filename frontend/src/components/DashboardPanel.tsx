@@ -28,7 +28,7 @@ import {
   type Task,
 } from "@/services/tasks";
 
-import { WorkspaceBanner } from "./WorkspaceBanner";
+import { TaskOverview } from "./TaskOverview";
 import s from "./Workspace.module.css";
 import { TaskStatus } from "./TaskStatus";
 import SearchRounded from "@mui/icons-material/SearchRounded";
@@ -36,7 +36,6 @@ import TuneRounded from "@mui/icons-material/TuneRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
 import { TaskComposer } from "./TaskComposer";
-import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
@@ -47,7 +46,7 @@ const priorityColors = {
   high: "error",
 } as const;
 
-export function TasksPanel() {
+export function DashboardPanel({ name }: { name: string }) {
   const route = useSearchParams();
   const rawStatus = route.get("status") ?? "";
   const status = Object.hasOwn(statuses, rawStatus) ? rawStatus : "";
@@ -150,19 +149,25 @@ export function TasksPanel() {
   }
 
   return (
-    <Stack spacing={3}>
-      <WorkspaceBanner
-        label="Task planner"
-        title="My Tasks"
-        visual={<ChecklistOutlined />}
-      >
-        <p>Plan your work and track deadlines.</p>
-      </WorkspaceBanner>
+    <Stack spacing={2}>
+      <TaskOverview
+        name={name}
+        revision={revision}
+        status={status}
+        onSelect={(next) =>
+          changeFilters({ status: next, priority: "", search: "" })
+        }
+      />
       <TaskComposer
         initiallyOpen={route.get("compose") === "1"}
         onSaved={() => {
           setNotice("Task added.");
-          changeFilters({});
+          changeFilters({
+            search: "",
+            status: "",
+            priority: "",
+            sort: "createdAt:desc",
+          });
           setRevision((value) => value + 1);
         }}
       />
@@ -282,15 +287,9 @@ export function TasksPanel() {
       ) : (
         <div>
           <div className={s.row}>
-            <h2>
-              {current.total} {current.total === 1 ? "task" : "tasks"}
-            </h2>
+            <h2>Tasks · {current.total}</h2>
           </div>
-          <ul
-            aria-label="My tasks"
-            className={s.tasks}
-            style={{ marginTop: 16 }}
-          >
+          <ul aria-label="Tasks" className={s.tasks} style={{ marginTop: 16 }}>
             {current.tasks.map((item, index) => (
               <li
                 key={item._id}

@@ -22,7 +22,7 @@ const features = [
     title: "Organize your tasks",
     description:
       "Sign in to set priorities and due dates, then find what needs your attention with search and filters.",
-    action: { href: "/tasks", label: "Open task planner →" },
+    action: { href: "/dashboard?compose=1", label: "Add a task →" },
   },
   {
     icon: DonutLargeOutlined,

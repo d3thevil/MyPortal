@@ -6,7 +6,6 @@ import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import LoginOutlined from "@mui/icons-material/LoginOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
-import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import { Alert, Avatar, Snackbar } from "@mui/material";
@@ -132,7 +131,6 @@ function NavigationMenu({ path }: { path: string }) {
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
           { href: "/shop", label: "Shop", Icon: ShoppingBagOutlined },
-          { href: "/tasks", label: "My Tasks", Icon: ChecklistOutlined },
           { href: "/profile", label: "My Profile", Icon: PersonOutlined },
         ]
       : [

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Switch } from "@mui/material";
 import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
 import PlayCircleOutlineRounded from "@mui/icons-material/PlayCircleOutlineRounded";
@@ -48,6 +48,8 @@ export function TaskComposer({
   initiallyOpen?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(Boolean(task));
   const [again, setAgain] = useState(false);
   const [title, setTitle] = useState(task?.title ?? "");
   const [date, setDate] = useState(task?.dueDate?.slice(0, 10) ?? "");
@@ -59,6 +61,7 @@ export function TaskComposer({
     setDate(task?.dueDate?.slice(0, 10) ?? "");
     setError("");
     setAgain(keepAdding);
+    if (!task && !keepAdding) setExpanded(false);
     setRevision((n) => n + 1);
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -97,28 +100,29 @@ export function TaskComposer({
       aria-label={task ? "Edit task" : "New task"}
       aria-busy={pending}
       data-ready={Boolean(title.trim())}
-      className={s.composer}
+      className={task ? s.composer : `${s.composer} ${s.quick}`}
       onSubmit={submit}
     >
-      <div className={s.heading}>
-        <span className={s.badge} aria-hidden="true">
-          {task ? <EditOutlined /> : <ChecklistRounded />}
-        </span>
-        <div>
-          <h2 id={task ? "task-dialog-title" : undefined}>
-            {task ? "Edit task" : "New task"}
-          </h2>
-          <p>
-            {task
-              ? "Update the details or reschedule."
-              : "Only a title is required."}
-          </p>
+      {task && (
+        <div className={s.heading}>
+          <span className={s.badge} aria-hidden="true">
+            <EditOutlined />
+          </span>
+          <div>
+            <h2 id="task-dialog-title">Edit task</h2>
+            <p>Update the details or reschedule.</p>
+          </div>
+          <Button type="button" disabled={pending} onClick={() => reset(false)}>
+            Revert
+          </Button>
         </div>
-        <Button type="button" disabled={pending} onClick={() => reset(false)}>
-          {task ? "Revert" : "Reset"}
-        </Button>
-      </div>
+      )}
       <div className={s.entry}>
+        {!task && (
+          <span className={s.badge} aria-hidden="true">
+            <ChecklistRounded />
+          </span>
+        )}
         <input
           key={revision}
           autoFocus={revision === 0 ? initiallyOpen : again}
@@ -126,15 +130,46 @@ export function TaskComposer({
           ref={input}
           name="title"
           aria-label="Task title"
-          placeholder="What needs doing?"
+          placeholder={task ? "What needs doing?" : "Add a new task…"}
           value={title}
           maxLength={150}
           disabled={pending}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <small>{title.length}/150</small>
+        {(task || title.length >= 120) && <small>{title.length}/150</small>}
       </div>
-      <div key={revision} className={s.options}>
+      {!task && (
+        <div className={s.quickActions}>
+          <Button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Hide details" : "Details"} {expanded ? "−" : "+"}
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            loading={pending}
+            startIcon={<Add />}
+            disabled={!title.trim()}
+          >
+            Add task
+          </Button>
+        </div>
+      )}
+      {!task && error && (
+        <Alert className={s.quickError} severity="error">
+          {error}
+        </Alert>
+      )}
+      <div
+        id={detailsId}
+        hidden={!expanded}
+        key={revision}
+        className={s.options}
+      >
         <div className={s.plan}>
           <div>
             <div className={s.label}>
@@ -225,7 +260,7 @@ export function TaskComposer({
             </div>
           </fieldset>
         </div>
-        {error && <Alert severity="error">{error}</Alert>}
+        {task && error && <Alert severity="error">{error}</Alert>}
         <div className={s.footer}>
           {task ? (
             <Button
@@ -246,15 +281,25 @@ export function TaskComposer({
               Keep adding tasks
             </label>
           )}
-          <Button
-            type="submit"
-            variant="contained"
-            loading={pending}
-            startIcon={task ? <CheckCircleOutlineRounded /> : <Add />}
-            disabled={!title.trim()}
-          >
-            {task ? "Save changes" : "Add task"}
-          </Button>
+          {task ? (
+            <Button
+              type="submit"
+              variant="contained"
+              loading={pending}
+              startIcon={<CheckCircleOutlineRounded />}
+              disabled={!title.trim()}
+            >
+              Save changes
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              disabled={pending}
+              onClick={() => reset(false)}
+            >
+              Reset
+            </Button>
+          )}
         </div>
       </div>
     </form>

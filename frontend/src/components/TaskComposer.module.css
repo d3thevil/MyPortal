@@ -103,6 +103,82 @@
   min-height: 44px;
   scroll-margin-top: 92px;
 }
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  background: linear-gradient(115deg, #302850, #192339 65%);
+}
+.quick .entry {
+  flex: 1 1 18rem;
+  min-width: 0;
+  background: #12192b;
+  padding: 0.4rem 0.8rem;
+  gap: 0.9rem;
+}
+.quick .badge {
+  width: 2rem;
+  border-radius: 0.65rem;
+}
+.quick .badge svg {
+  font-size: 1.35rem;
+}
+.quickActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.quickActions button[type="submit"]:enabled {
+  background: linear-gradient(135deg, #e4d8ff, #ae98ff);
+  box-shadow: 0 3px #7352b3;
+}
+.quickError,
+.quick .options {
+  width: 100%;
+  min-width: 0;
+}
+.quick .options {
+  padding: 0.6rem 0.25rem 0.25rem;
+}
+.quick .footer button {
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.options[hidden] {
+  display: none;
+}
+@container (max-width:35rem) {
+  .quick .entry,
+  .quickActions {
+    flex-basis: 100%;
+  }
+  .quickActions button {
+    flex: 1;
+    padding-inline: 0.25rem;
+  }
+  .quick .footer button {
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick .options:not([hidden]) {
+    animation: openDetails 0.2s ease-out;
+    transform-origin: top;
+  }
+  .quickActions button:enabled:active {
+    transform: translateY(2px);
+  }
+  @keyframes openDetails {
+    from {
+      opacity: 0;
+      transform: perspective(700px) rotateX(-6deg);
+    }
+  }
+}
 .options {
   display: grid;
   gap: 18px;
