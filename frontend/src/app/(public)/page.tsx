@@ -35,7 +35,7 @@ const features = [
     icon: CodeRounded,
     title: "Developer Tools",
     description:
-      "Format JSON, test regular expressions, and compare text. All 14 tools run in your browser, no sign-in needed.",
+      "Run JavaScript, format JSON, and compare text. All 15 tools run in your browser, no sign-in needed.",
     action: { href: "/developer-tools", label: "Open Developer Tools →" },
   },
 ];

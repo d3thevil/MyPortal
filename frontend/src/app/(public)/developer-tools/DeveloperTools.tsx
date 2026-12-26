@@ -12,23 +12,52 @@ import {
 } from "./transforms";
 import Markdown from "./Markdown";
 import s from "./tools.module.css";
+import dynamic from "next/dynamic";
+import PlayArrow from "@mui/icons-material/PlayArrow";
+const Playground = dynamic(() => import("./Playground"), {
+  ssr: false,
+  loading: () => <span role="status">Loading editor…</span>,
+});
 
 export default function DeveloperTools() {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const compiler = "JavaScript Compiler";
   const [query, search] = useState(""),
     [selected, select] = useState<Tool>("json");
   const matches = tools.filter((t) =>
     t.join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const found = "javascript compiler js playground run code".includes(
+    query.trim().toLowerCase(),
+  );
   return (
     <div className={s.page}>
       <header>
         <div>
-          <small>MYPORTAL / {tools.length} UTILITIES</small>
+          <small>MYPORTAL / {tools.length + 1} UTILITIES</small>
           <h1>Developer Tools</h1>
           <p>Runs in your browser. No sign-in or uploads.</p>
+          <Button
+            variant="contained"
+            sx={{ mt: 2 }}
+            startIcon={<PlayArrow />}
+            onClick={() => setOpen(true)}
+          >
+            Open {compiler}
+          </Button>
         </div>
         <b aria-hidden="true">&lt;/&gt;</b>
       </header>
+      {open && (
+        <Playground
+          initial={draft}
+          close={(value) => {
+            setDraft(value);
+            setOpen(false);
+          }}
+        />
+      )}
       <div className={s.layout}>
         <nav aria-label="Developer tools">
           <input
@@ -38,7 +67,10 @@ export default function DeveloperTools() {
             value={query}
             onChange={(e) => search(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && matches.length) select(matches[0][0]);
+              if (e.key === "Enter") {
+                if (matches.length) select(matches[0][0]);
+                else if (found) setOpen(true);
+              }
             }}
           />
           <div>
@@ -52,7 +84,13 @@ export default function DeveloperTools() {
                 {name}
               </button>
             ))}
-            {!matches.length && (
+            {found && (
+              <button onClick={() => setOpen(true)}>
+                <span aria-hidden="true">JS</span>
+                {compiler}
+              </button>
+            )}
+            {!matches.length && !found && (
               <p>
                 No tools found.{" "}
                 <Button onClick={() => search("")}>Clear search</Button>
