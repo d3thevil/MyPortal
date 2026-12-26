@@ -2,7 +2,7 @@ import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
 import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
 import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
 import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
-import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
+import CodeRounded from "@mui/icons-material/CodeRounded";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
@@ -32,11 +32,11 @@ const features = [
     action: { href: "/expenses", label: "Open Expense Tracker →" },
   },
   {
-    icon: ShoppingBagOutlined,
-    title: "Shop electronics",
+    icon: CodeRounded,
+    title: "Developer Tools",
     description:
-      "Check stock, adjust quantities, and review your total before placing a demo order. No payment or shipment is scheduled.",
-    action: { href: "/shop", label: "Explore electronics →" },
+      "Format JSON, test regular expressions, and compare text. All 14 tools run in your browser, no sign-in needed.",
+    action: { href: "/developer-tools", label: "Open Developer Tools →" },
   },
 ];
 
