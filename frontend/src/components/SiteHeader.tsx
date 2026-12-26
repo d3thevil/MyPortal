@@ -8,6 +8,7 @@ import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import LoginOutlined from "@mui/icons-material/LoginOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
+import CodeRounded from "@mui/icons-material/CodeRounded";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import { Alert, Avatar, Snackbar } from "@mui/material";
 import { authError } from "@/services/auth";
@@ -128,6 +129,7 @@ function NavigationMenu({ path }: { path: string }) {
     { href: "/", label: "Home", Icon: HomeOutlined },
     { href: "/weather", label: "Weather", Icon: WbSunnyOutlined },
     { href: "/pdf-tools", label: "PDF Tools", Icon: DescriptionOutlined },
+    { href: "/developer-tools", label: "Developer Tools", Icon: CodeRounded },
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
