@@ -14,17 +14,37 @@ export type Ledger = {
   plan: { budget: number; goal: number };
   categories: Record<Kind, string[]>;
 };
-export async function loadLedger(
-  month: string,
+type YearResponse = Omit<Ledger, "plan"> & {
+  plans: (Ledger["plan"] & { month: string })[];
+};
+export type YearLedger = Map<string, Ledger>;
+export async function loadYear(
+  year: string,
   currency: string,
   signal: AbortSignal,
 ) {
-  return (
-    await api.get<{ data: Ledger }>("/expenses", {
-      params: { month, currency },
+  const { entries, plans, categories } = (
+    await api.get<{ data: YearResponse }>("/expenses", {
+      params: { year, currency },
       signal,
     })
   ).data.data;
+  const months: YearLedger = new Map();
+  for (let i = 1; i <= 12; i++) {
+    const month = `${year}-${String(i).padStart(2, "0")}`;
+    months.set(month, {
+      entries: [],
+      plan: { budget: 0, goal: 0 },
+      categories,
+    });
+  }
+  for (const entry of entries)
+    months.get(entry.date.slice(0, 7))?.entries.push(entry);
+  for (const { month, budget, goal } of plans) {
+    const ledger = months.get(month);
+    if (ledger) ledger.plan = { budget, goal };
+  }
+  return months;
 }
 export function minor(value: string) {
   if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value))

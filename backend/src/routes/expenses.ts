@@ -81,23 +81,41 @@ export function createExpenseRouter(sessions: RequestHandler, origin: string) {
     json({ limit: "4kb", inflate: false }),
   );
   router.get("/", async (req, res) => {
-    const { month, currency } = period(req.query.month, req.query.currency);
+    const { year } = req.query;
+    if (
+      year !== undefined &&
+      (typeof year !== "string" ||
+        !/^(19|20)\d{2}$/.test(year) ||
+        req.query.month !== undefined)
+    )
+      invalid("Choose either a month or a year from 1900 to 2099.");
+    const { month, currency } = period(
+      year ? `${year}-01` : req.query.month,
+      req.query.currency,
+    );
+    const last = year ? `${year}-12` : month;
     const scope = { userId: req.session.userId, currency };
-    const [entries, plan] = await Promise.all([
+    const [entries, plans] = await Promise.all([
       LedgerEntry.find({
         ...scope,
-        date: { $gte: month + "-01", $lte: month + "-31" },
+        date: { $gte: month + "-01", $lte: last + "-31" },
       })
         .select("-userId -createdAt -updatedAt")
         .sort({ date: -1, _id: -1 })
         .lean(),
-      MonthlyPlan.findOne({ ...scope, month })
-        .select("budget goal -_id")
+      MonthlyPlan.find({ ...scope, month: { $gte: month, $lte: last } })
+        .select("month budget goal -_id")
         .lean(),
     ]);
     res.json({
       success: true,
-      data: { entries, plan: plan ?? { budget: 0, goal: 0 }, categories },
+      data: year
+        ? { entries, plans, categories }
+        : {
+            entries,
+            plan: { budget: plans[0]?.budget ?? 0, goal: plans[0]?.goal ?? 0 },
+            categories,
+          },
     });
   });
   router.put("/plan", async (req, res) => {

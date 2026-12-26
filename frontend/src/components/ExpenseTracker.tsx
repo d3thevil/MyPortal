@@ -5,7 +5,7 @@ import Add from "@mui/icons-material/Add";
 import Wallet from "@mui/icons-material/AccountBalanceWalletOutlined";
 import Edit from "@mui/icons-material/EditOutlined";
 import { authError } from "@/services/auth";
-import { loadLedger, exportEntries, type Ledger } from "@/services/expenses";
+import { loadYear, exportEntries, type YearLedger } from "@/services/expenses";
 import { ExpenseEditor, type Editor } from "./ExpenseEditor";
 import s from "./Expenses.module.css";
 
@@ -26,23 +26,26 @@ function today() {
     .slice(0, 10);
 }
 const cacheLifetime = 5 * 60_000;
-const cacheLimit = 12;
+const cacheLimit = 4;
 export function ExpenseTracker() {
   // The workspace remounts on account changes. Never persist financial data.
-  const cache = useRef(new Map<string, { ledger: Ledger; expires: number }>());
+  const cache = useRef(
+    new Map<string, { ledger: YearLedger; expires: number }>(),
+  );
   const navigating = useRef(false);
   const [month, setMonth] = useState(() => today().slice(0, 7)),
     [currency, setCurrency] = useState("INR"),
     [version, reload] = useState(0);
   const [result, setResult] = useState<{
     key: string;
-    ledger?: Ledger;
+    ledger?: YearLedger;
     error?: string;
   }>();
   const [editor, edit] = useState<Editor | null>(null),
     [search, setSearch] = useState(""),
     [filter, setFilter] = useState("");
-  const period = `${month}:${currency}`;
+  const year = month.slice(0, 4);
+  const period = `${year}:${currency}`;
   const key = `${period}:${version}`;
   useEffect(() => {
     const entries = cache.current;
@@ -62,7 +65,7 @@ export function ExpenseTracker() {
     const timer = window.setTimeout(
       async () => {
         try {
-          const ledger = await loadLedger(month, currency, c.signal);
+          const ledger = await loadYear(year, currency, c.signal);
           if (c.signal.aborted) return;
           entries.delete(period);
           if (entries.size >= cacheLimit) {
@@ -81,14 +84,14 @@ export function ExpenseTracker() {
       window.clearTimeout(timer);
       c.abort();
     };
-  }, [key, currency, month, period]);
+  }, [key, currency, year, period]);
   function refresh() {
     navigating.current = false;
     cache.current.delete(period);
     reload((v) => v + 1);
   }
   const current = result?.key === key ? result : undefined,
-    ledger = current?.ledger;
+    ledger = current?.ledger?.get(month);
   const format = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
     style: "currency",
     currency,
@@ -414,7 +417,7 @@ export function ExpenseTracker() {
                 edit(null);
                 setMonth(next);
                 reset();
-                cache.current.delete(`${next}:${currency}`);
+                cache.current.delete(`${next.slice(0, 4)}:${currency}`);
                 refresh();
               }}
             />
