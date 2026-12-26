@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { authError } from "@/services/auth";
 import { getTaskStats, type TaskStats } from "@/services/tasks";
 import { PortalLink } from "./PortalLink";
+import List from "@mui/icons-material/AssignmentRounded";
+import Clock from "@mui/icons-material/WatchLaterRounded";
+import Play from "@mui/icons-material/PlayCircleRounded";
+import Flag from "@mui/icons-material/FlagRounded";
 import { ProgressOrbit } from "./WorkspaceBanner";
 import s from "./TaskOverview.module.css";
 type Result = { data: TaskStats } | { error: string };
@@ -46,15 +50,9 @@ export function TaskOverview({
     <section className={s.overview} aria-label="Task dashboard">
       <div className={s.intro}>
         <div>
-          <PortalLink href="/profile">{name} ↗</PortalLink>
-          <h1>Dashboard</h1>
-          <p>
-            {stats?.total
-              ? `${stats.completed} of ${stats.total} tasks complete`
-              : stats
-                ? "Add your first task below."
-                : "Your task overview"}
-          </p>
+          <PortalLink href="/profile">Hi {name} 👋</PortalLink>
+          <h1>My Tasks</h1>
+          <p>Stay on track and get things done!</p>
         </div>
         <div className={s.progress}>
           {stats ? (
@@ -75,26 +73,28 @@ export function TaskOverview({
         </Alert>
       ) : (
         <div className={s.metrics}>
-          {items.map(([label, value, count]) => (
+          {items.map(([label, value, count], index) => (
             <button
               key={label}
               type="button"
               aria-pressed={status === value}
               onClick={() => onSelect(value)}
             >
+              {
+                [
+                  <List key="list" />,
+                  <Clock key="clock" />,
+                  <Play key="play" />,
+                  <Flag key="flag" />,
+                ][index]
+              }
               <span>{label}</span>
               <strong>{count ?? "–"}</strong>
-              <i aria-hidden="true">
-                <b
-                  style={{
-                    width: `${stats?.total && count ? (count / stats.total) * 100 : 0}%`,
-                  }}
-                />
-              </i>
             </button>
           ))}
         </div>
       )}
+      <div aria-hidden="true" className={s.art} />
     </section>
   );
 }

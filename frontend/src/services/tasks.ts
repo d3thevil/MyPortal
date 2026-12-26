@@ -103,3 +103,8 @@ export async function removeTask(id: string) {
   await api.delete(`/tasks/${id}`);
   clearTaskCache();
 }
+
+export async function setTaskStatus(id: string, status: Task["status"]) {
+  await api.patch(`/tasks/${id}`, { status });
+  clearTaskCache();
+}

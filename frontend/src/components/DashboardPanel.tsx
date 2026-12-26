@@ -4,13 +4,12 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
-  Paper,
   Skeleton,
   Snackbar,
   Stack,
@@ -22,6 +21,7 @@ import { useSearchParams } from "next/navigation";
 import { authError } from "@/services/auth";
 import {
   listTasks,
+  setTaskStatus,
   priorities,
   removeTask,
   statuses,
@@ -30,10 +30,12 @@ import {
 
 import { TaskOverview } from "./TaskOverview";
 import s from "./Workspace.module.css";
-import { TaskStatus } from "./TaskStatus";
+import Flag from "@mui/icons-material/FlagRounded";
+import Sort from "@mui/icons-material/TuneRounded";
+import Restore from "@mui/icons-material/RestartAltRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
-import TuneRounded from "@mui/icons-material/TuneRounded";
+import TuneRounded from "@mui/icons-material/FilterAltOutlined";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
 import { TaskComposer } from "./TaskComposer";
@@ -41,12 +43,6 @@ import EventOutlined from "@mui/icons-material/EventOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 type Editor = { kind: "edit" | "delete"; task: Task };
-const priorityColors = {
-  low: "default",
-  medium: "warning",
-  high: "error",
-} as const;
-
 export function DashboardPanel({ name }: { name: string }) {
   const route = useSearchParams();
   const rawStatus = route.get("status") ?? "";
@@ -59,7 +55,25 @@ export function DashboardPanel({ name }: { name: string }) {
     limit: 10,
   });
   const filters = { ...localFilters, status };
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
+  const [changing, setChanging] = useState(false);
+  const [failure, setFailure] = useState("");
+  async function toggle(item: Task) {
+    setChanging(true);
+    setFailure("");
+    try {
+      await setTaskStatus(
+        item._id,
+        item.status === "completed" ? "pending" : "completed",
+      );
+      if (current?.tasks.length === 1 && status) changeFilters({});
+      setRevision((v) => v + 1);
+    } catch (e) {
+      setFailure(authError(e));
+    } finally {
+      setChanging(false);
+    }
+  }
   const composing = route.get("compose") === "1";
   function setComposing(open: boolean) {
     const url = new URL(window.location.href);
@@ -157,7 +171,7 @@ export function DashboardPanel({ name }: { name: string }) {
   }
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} className={ui.board}>
       <TaskOverview
         name={name}
         revision={revision}
@@ -167,13 +181,58 @@ export function DashboardPanel({ name }: { name: string }) {
         }
       />
       <section className={ui.finder} aria-label="Task tools">
-        {composing ? (
+        <div className={ui.bar}>
+          <div className={ui.search}>
+            <span className={ui.lens}>
+              <SearchRounded />
+            </span>
+            <input
+              aria-label="Search tasks"
+              placeholder="Search tasks…"
+              maxLength={100}
+              value={filters.search}
+              onChange={(e) => changeFilters({ search: e.target.value })}
+            />
+            {filters.search && (
+              <IconButton
+                aria-label="Clear search"
+                onClick={() => changeFilters({ search: "" })}
+              >
+                <CloseRounded />
+              </IconButton>
+            )}
+          </div>
+          <button
+            type="button"
+            className={ui.toggle}
+            aria-label={
+              activeCount ? `Filters (${activeCount} active)` : "Filters"
+            }
+            aria-expanded={showFilters}
+            aria-controls="task-filters"
+            onClick={() => setShowFilters((open) => !open)}
+          >
+            <TuneRounded fontSize="small" /> <b>Filters</b>
+            {activeCount > 0 && <span>{activeCount}</span>}
+          </button>
+          <button
+            type="button"
+            className={`${ui.toggle} ${ui.create}`}
+            aria-label="New task"
+            aria-expanded={composing}
+            onClick={() => setComposing(!composing)}
+          >
+            <AddRounded fontSize="small" />
+            <strong>New Task</strong>
+          </button>
+        </div>
+        {composing && (
           <TaskComposer
             initiallyOpen
             onCancel={() => setComposing(false)}
             onSaved={(again) => {
               if (!again) setComposing(false);
-              setShowFilters(false);
+
               setNotice("Task added.");
               changeFilters({
                 search: "",
@@ -184,109 +243,67 @@ export function DashboardPanel({ name }: { name: string }) {
               setRevision((value) => value + 1);
             }}
           />
-        ) : (
-          <>
-            <div className={ui.bar}>
-              <span className={ui.lens}>
-                <SearchRounded />
-              </span>
-              <input
-                aria-label="Search tasks"
-                placeholder="Search tasks…"
-                maxLength={100}
-                value={filters.search}
-                onChange={(e) => changeFilters({ search: e.target.value })}
-              />
-              {filters.search && (
-                <IconButton
-                  aria-label="Clear search"
-                  onClick={() => changeFilters({ search: "" })}
-                >
-                  <CloseRounded />
-                </IconButton>
-              )}
-              <button
-                type="button"
-                className={ui.toggle}
-                aria-label={
-                  activeCount ? `Filters (${activeCount} active)` : "Filters"
-                }
-                aria-expanded={showFilters}
-                aria-controls="task-filters"
-                onClick={() => setShowFilters((open) => !open)}
-              >
-                <TuneRounded fontSize="small" /> <b>Filters</b>
-                {activeCount > 0 && <span>{activeCount}</span>}
-              </button>
-              <button
-                type="button"
-                className={`${ui.toggle} ${ui.create}`}
-                aria-label="New task"
-                onClick={() => setComposing(true)}
-              >
-                <AddRounded fontSize="small" />
-                <strong>New task</strong>
-              </button>
-            </div>
-            <div
-              id="task-filters"
-              hidden={!showFilters}
-              className={ui.controls}
-            >
-              {(["status", "priority"] as const).map((kind) => (
-                <label key={kind}>
-                  {kind === "status" ? "Status" : "Priority"}
-                  <select
-                    value={filters[kind]}
-                    onChange={(e) => changeFilters({ [kind]: e.target.value })}
-                  >
-                    <option value="">All</option>
-                    {Object.entries(
-                      kind === "status" ? statuses : priorities,
-                    ).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <label>
-                Sort by
-                <select
-                  value={filters.sort}
-                  onChange={(e) => changeFilters({ sort: e.target.value })}
-                >
-                  <option value="createdAt:desc">Newest first</option>
-                  <option value="createdAt:asc">Oldest first</option>
-                  <option value="dueDate:asc">Earliest due date</option>
-                  <option value="dueDate:desc">Latest due date</option>
-                  <option value="priority:desc">Highest priority</option>
-                  <option value="priority:asc">Lowest priority</option>
-                </select>
-              </label>
-              <Button
-                disabled={
-                  !filters.search &&
-                  !filters.priority &&
-                  !filters.status &&
-                  filters.sort === "createdAt:desc"
-                }
-                onClick={() =>
-                  changeFilters({
-                    search: "",
-                    priority: "",
-                    status: "",
-                    sort: "createdAt:desc",
-                  })
-                }
-              >
-                Clear filters
-              </Button>
-            </div>
-          </>
         )}
+        <div id="task-filters" hidden={!showFilters} className={ui.controls}>
+          {(["status", "priority"] as const).map((kind) => (
+            <label key={kind}>
+              {kind === "priority" ? <Flag /> : <EventOutlined />}
+              {kind === "status" ? "Status" : "Priority"}
+              <select
+                value={filters[kind]}
+                onChange={(e) => changeFilters({ [kind]: e.target.value })}
+              >
+                <option value="">All</option>
+                {Object.entries(kind === "status" ? statuses : priorities).map(
+                  ([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          ))}
+          <label>
+            <Sort /> Sort by
+            <select
+              value={filters.sort}
+              onChange={(e) => changeFilters({ sort: e.target.value })}
+            >
+              <option value="createdAt:desc">Newest first</option>
+              <option value="createdAt:asc">Oldest first</option>
+              <option value="dueDate:asc">Earliest due date</option>
+              <option value="dueDate:desc">Latest due date</option>
+              <option value="priority:desc">Highest priority</option>
+              <option value="priority:asc">Lowest priority</option>
+            </select>
+          </label>
+          <Button
+            startIcon={<Restore />}
+            disabled={
+              !filters.search &&
+              !filters.priority &&
+              !filters.status &&
+              filters.sort === "createdAt:desc"
+            }
+            onClick={() =>
+              changeFilters({
+                search: "",
+                priority: "",
+                status: "",
+                sort: "createdAt:desc",
+              })
+            }
+          >
+            Clear filters
+          </Button>
+        </div>
       </section>
+      {failure && (
+        <Alert severity="error" onClose={() => setFailure("")}>
+          {failure}
+        </Alert>
+      )}
       {!current ? (
         <Stack role="status" aria-label="Loading tasks">
           {[0, 1, 2].map((row) => (
@@ -308,86 +325,126 @@ export function DashboardPanel({ name }: { name: string }) {
           {current.error}
         </Alert>
       ) : current.total === 0 ? (
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <Typography variant="h6">No tasks found</Typography>
-          <Typography color="text.secondary">
-            {filters.search || filters.status || filters.priority
-              ? "Try a different search or filter."
-              : "Add a task to get started."}
-          </Typography>
-        </Paper>
+        <section className={ui.empty}>
+          <div aria-hidden="true" />
+          <h2>No tasks found</h2>
+          {filters.search || filters.priority || status ? (
+            <>
+              <p>Try a different search or filter.</p>
+              <Button
+                startIcon={<Restore />}
+                onClick={() =>
+                  changeFilters({ search: "", status: "", priority: "" })
+                }
+              >
+                Clear filters
+              </Button>
+            </>
+          ) : (
+            <>
+              <p>Add a task to get started.</p>
+              {!composing && (
+                <Button
+                  className={ui.create}
+                  startIcon={<AddRounded />}
+                  onClick={() => setComposing(true)}
+                >
+                  Add Your First Task
+                </Button>
+              )}
+            </>
+          )}
+        </section>
       ) : (
         <div>
-          <div className={s.row}>
-            <h2>Tasks · {current.total}</h2>
-          </div>
-          <ul aria-label="Tasks" className={s.tasks} style={{ marginTop: 16 }}>
+          <ul aria-label="Tasks" className={ui.list}>
             {current.tasks.map((item, index) => (
               <li
                 key={item._id}
-                className={s.task}
-                style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+                className={ui.task}
+                data-status={item.status}
+                style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
               >
-                <div className={s.row}>
-                  <TaskStatus status={item.status} />
-                  <Chip
-                    variant="outlined"
-                    size="small"
-                    label={`${priorities[item.priority]} priority`}
-                    color={priorityColors[item.priority]}
-                  />
+                <Checkbox
+                  disabled={changing}
+                  checked={item.status === "completed"}
+                  slotProps={{
+                    input: {
+                      "aria-label": `${item.status === "completed" ? "Reopen" : "Complete"} ${item.title}`,
+                    },
+                  }}
+                  onChange={() => void toggle(item)}
+                />
+                <div className={ui.copy}>
+                  <h3>{item.title}</h3>
+                  {item.description && <p>{item.description}</p>}
                 </div>
-                <h3>{item.title}</h3>
-                {item.description && <p>{item.description}</p>}
-                <div className={s.meta}>
+                <span className={ui.pill} data-tone={item.priority}>
+                  <Flag />
+                  {priorities[item.priority]}
+                </span>
+                <span className={ui.date}>
                   <EventOutlined fontSize="small" />
                   {item.dueDate
                     ? `Due ${new Date(item.dueDate).toLocaleDateString(undefined, { timeZone: "UTC", dateStyle: "medium" })}`
                     : "No due date"}
-                </div>
-                <div className={s.actions}>
-                  <Button
-                    startIcon={<EditOutlined />}
+                </span>
+                <span className={ui.pill} data-tone={item.status}>
+                  {statuses[item.status]}
+                </span>
+                <div className={ui.actions}>
+                  <IconButton
+                    disabled={changing}
                     aria-label={`Edit ${item.title}`}
                     onClick={() => open({ kind: "edit", task: item })}
                   >
-                    Edit
-                  </Button>
-                  <Button
-                    startIcon={<DeleteOutlined />}
+                    <EditOutlined />
+                  </IconButton>
+                  <IconButton
+                    disabled={changing}
                     color="error"
                     aria-label={`Delete ${item.title}`}
                     onClick={() => open({ kind: "delete", task: item })}
                   >
-                    Delete
-                  </Button>
+                    <DeleteOutlined />
+                  </IconButton>
                 </div>
               </li>
             ))}
           </ul>
           {!current.tasks.length && <p>No tasks on this page.</p>}
-          <TablePagination
-            sx={{
-              "& .MuiToolbar-root": {
-                flexWrap: "wrap",
-                justifyContent: "center",
-                px: 0,
-              },
-              "& .MuiTablePagination-spacer": { display: "none" },
-            }}
-            component="div"
-            count={current.total}
-            page={Math.min(
-              filters.page,
-              Math.max(0, Math.ceil(current.total / filters.limit) - 1),
-            )}
-            rowsPerPage={filters.limit}
-            rowsPerPageOptions={[10, 20, 50]}
-            onPageChange={(_, page) => changeFilters({ page })}
-            onRowsPerPageChange={(event) =>
-              changeFilters({ limit: Number(event.target.value) })
-            }
-          />
+          {current.total <= 10 && current.tasks.length > 0 && (
+            <div className={ui.end}>
+              💡{" "}
+              {current.tasks.every((t) => t.status === "completed")
+                ? "All done! Great work."
+                : "That’s the end of your list."}
+            </div>
+          )}{" "}
+          {current.total > 10 && (
+            <TablePagination
+              sx={{
+                "& .MuiToolbar-root": {
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  px: 0,
+                },
+                "& .MuiTablePagination-spacer": { display: "none" },
+              }}
+              component="div"
+              count={current.total}
+              page={Math.min(
+                filters.page,
+                Math.max(0, Math.ceil(current.total / filters.limit) - 1),
+              )}
+              rowsPerPage={filters.limit}
+              rowsPerPageOptions={[10, 20, 50]}
+              onPageChange={(_, page) => changeFilters({ page })}
+              onRowsPerPageChange={(event) =>
+                changeFilters({ limit: Number(event.target.value) })
+              }
+            />
+          )}
         </div>
       )}
       <Dialog
