@@ -3,14 +3,9 @@
   align-items: center;
   container-type: inline-size;
   gap: 2%;
-  background:
-    radial-gradient(ellipse at 0 0, #5326ad99, transparent 60%),
-    linear-gradient(130deg, #21194f, #101332);
-  border: 1px solid #ac66ff;
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
   border-radius: 1.4rem;
-  box-shadow:
-    0 0 16px #832eff33,
-    inset 0 0 25px #7237ca33;
   padding: clamp(0.9rem, 1.6vw, 2rem);
   scroll-margin-top: 80px;
 }
@@ -27,12 +22,12 @@
   width: 90px;
   aspect-ratio: 1;
   line-height: 1;
-  background: linear-gradient(145deg, #c487ff, #662bfa);
+  background: linear-gradient(145deg, #d7ceff, #8271ce);
   box-shadow:
     inset 2px 3px 7px #efdfff99,
-    -6px 6px #5221ca,
+    -6px 6px #625398,
     0 16px 24px #080832;
-  text-shadow: 0 6px 6px #5721c7;
+  text-shadow: 0 6px 6px #504589;
   transform: rotate(-12deg);
   border-radius: 27%;
 }
@@ -42,10 +37,10 @@
   top: 70%;
   width: 105px;
   height: 105px;
-  background: #612cd1;
+  background: #6758a5;
   box-shadow:
-    inset 0 0 10px #d37cff,
-    8px 8px #381580;
+    inset 0 0 10px #c2b5ff,
+    8px 8px #39325e;
   transform: scaleY(0.34) rotate(45deg);
   border-radius: 10px;
 }
@@ -82,7 +77,7 @@
   font-size: 0.82rem;
   padding: 0.2rem 0;
   background: none;
-  color: #d2bbff;
+  color: var(--mui-palette-primary-main);
   border: 0;
   cursor: pointer;
 }
@@ -100,10 +95,10 @@
   min-width: 0;
   font: inherit;
   font-weight: 400;
-  color: white;
-  background: #10133599;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-default);
   color-scheme: dark;
-  border: 1px solid #544687;
+  border: 1px solid var(--mui-palette-divider);
   border-radius: 12px;
   padding: 0.65rem;
   margin-top: 0.4rem;
@@ -113,10 +108,10 @@
   scroll-margin-top: 100px;
 }
 .form option {
-  background: #161534;
+  background: var(--mui-palette-background-paper);
 }
 .form ::placeholder {
-  color: #c0bade;
+  color: var(--mui-palette-text-secondary);
 }
 .footer {
   justify-content: flex-end;
@@ -127,14 +122,6 @@
 }
 .footer button {
   min-width: 110px;
-  background: #29235b;
-  color: white;
-}
-.footer button[type="submit"] {
-  background: linear-gradient(120deg, #6338ec, #a93cff);
-}
-.footer button:disabled {
-  opacity: 0.6;
 }
 @container (max-width:64rem) {
   .art {

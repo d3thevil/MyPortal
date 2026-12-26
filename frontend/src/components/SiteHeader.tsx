@@ -31,11 +31,7 @@ export function SiteHeader() {
       color="inherit"
       elevation={0}
       sx={{
-        borderBottom: path === "/dashboard" ? 0 : 1,
-        ...(path === "/dashboard" && {
-          backgroundColor: "#090d25",
-          color: "#d2c4ff",
-        }),
+        borderBottom: 1,
         borderColor: "divider",
         zIndex: "appBar",
         top: 0,
