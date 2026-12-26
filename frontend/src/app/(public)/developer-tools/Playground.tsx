@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Dialog } from "@mui/material";
 import { beautify } from "./transforms";
-import { examples } from "./examples";
+import { examples, groups } from "./examples";
 import { execute, type Line } from "./runner";
 import s from "./play.module.css";
 
@@ -225,10 +225,16 @@ export default function Playground({
             onChange={(e) => reset(examples[e.target.value])}
           >
             <option value="" disabled>
-              Examples
+              Examples ({Object.keys(examples).length})
             </option>
-            {Object.keys(examples).map((k) => (
-              <option key={k}>{k}</option>
+            {Object.entries(groups).map(([topic, items]) => (
+              <optgroup key={topic} label={topic}>
+                {Object.keys(items).map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           <Button onClick={format}>Format</Button>
