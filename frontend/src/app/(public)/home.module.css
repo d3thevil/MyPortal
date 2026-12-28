@@ -1,3 +1,9 @@
+.hero,
+.gallery,
+.directory {
+  position: relative;
+  isolation: isolate;
+}
 .main {
   background: #0c0b1c;
   color: #faf9ff;

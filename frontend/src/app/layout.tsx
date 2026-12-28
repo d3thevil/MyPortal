@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Ambience } from "@/components/Ambience";
 import { PortalThemeProvider } from "@/theme/ThemeProvider";
 
 export const metadata: Metadata = {
@@ -14,10 +15,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark" style={{ colorScheme: "dark" }}>
-      <body>
+      <body style={{ isolation: "isolate" }}>
         <AppRouterCacheProvider>
           <PortalThemeProvider>
             <AuthProvider>
+              <Ambience variant="canvas" />
               <SiteHeader />
               {children}
             </AuthProvider>

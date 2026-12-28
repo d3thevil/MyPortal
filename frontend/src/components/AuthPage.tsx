@@ -7,6 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { AuthForm } from "./AuthForm";
 import { AuthStage } from "./AuthStage";
+import { Ambience } from "./Ambience";
 import { PortalLink } from "./PortalLink";
 import { RegistrationNotice } from "./RegistrationNotice";
 
@@ -15,6 +16,7 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
 
   return (
     <main className={styles.page} data-mode={mode}>
+      <Ambience />
       <AuthStage>
         <p>
           {signup ? "Your space." : "Your day."}{" "}

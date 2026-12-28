@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <radialGradient id="halo"><stop stop-color="#9777ff" stop-opacity=".65"/><stop offset="1" stop-color="#7252ee" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pearl" cx="32%" cy="22%" r="78%"><stop stop-color="white"/><stop offset=".25" stop-color="#a6dcff"/><stop offset=".64" stop-color="#9075ef"/><stop offset=".94" stop-color="#392377"/><stop offset="1" stop-color="#c9aaff"/></radialGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#c4faff"/><stop offset=".36" stop-color="#9274ff" stop-opacity=".12"/><stop offset=".72" stop-color="#c8aaff"/><stop offset="1" stop-color="#7159cc" stop-opacity=".24"/></linearGradient>
+    <path id="star" d="M0-13 Q1-1 11 0 Q1 1 0 13 Q-1 1-11 0 Q-1-1 0-13" fill="#edeaff"/>
+  </defs>
+  <circle cx="250" cy="250" r="250" fill="url(#halo)"/>
+  <g stroke="url(#glass)" transform="rotate(-32 250 250)">
+    <ellipse cx="250" cy="250" rx="234" ry="116"/>
+    <ellipse cx="250" cy="250" rx="197" ry="97" stroke-width="12"/>
+    <ellipse cx="250" cy="250" rx="204" ry="104"/>
+    <ellipse cx="250" cy="250" rx="83" ry="176" stroke-width="9"/>
+    <ellipse cx="250" cy="250" rx="90" ry="183"/>
+  </g>
+  <g fill="url(#pearl)"><circle cx="250" cy="250" r="57"/><circle cx="94" cy="141" r="12"/><circle cx="436" cy="212" r="17"/><circle cx="166" cy="403" r="7"/></g>
+  <use href="#star" x="138" y="90"/><use href="#star" x="398" y="340"/><use href="#star" x="57" y="270"/>
+</svg>

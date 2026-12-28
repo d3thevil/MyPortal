@@ -1,0 +1,99 @@
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #cfbfff55 1px, transparent 1.5px) 0 0/113px 97px,
+    radial-gradient(circle, #98ddff44 1px, transparent 1.6px) 27px 47px/167px
+      139px,
+    radial-gradient(ellipse at 0 70%, #835eff26, transparent 40%),
+    radial-gradient(ellipse at 100% 20%, #539ffa20, transparent 35%);
+  mask-image: linear-gradient(90deg, black, #0002 40% 60%, black);
+}
+.field::before,
+.field::after {
+  content: "";
+  position: absolute;
+  width: clamp(15rem, 30%, 55rem);
+  aspect-ratio: 1;
+  background: url("/portal-orbit.svg") center/contain no-repeat;
+  opacity: 0.48;
+}
+.field::before {
+  left: -14%;
+  top: 8%;
+}
+.field::after {
+  right: -12%;
+  bottom: 4%;
+  rotate: 60deg;
+}
+.canvas {
+  position: fixed;
+  opacity: 0.5;
+}
+.feature::before {
+  left: -2%;
+  top: 30%;
+  width: 27%;
+}
+.feature::after {
+  right: 2%;
+  bottom: 19%;
+  width: 21%;
+}
+.quiet {
+  opacity: 0.45;
+}
+.quiet::before {
+  display: none;
+}
+.quiet::after {
+  bottom: -25%;
+  right: -7%;
+}
+.edge:nth-child(odd)::before {
+  top: auto;
+  bottom: 1%;
+}
+@media (max-width: 800px) {
+  .field::before,
+  .field::after {
+    width: 12rem;
+    opacity: 0.27;
+  }
+  .field::before {
+    left: -7rem;
+    top: 5%;
+  }
+  .field::after {
+    right: -7rem;
+    bottom: 12%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field::before,
+  .field::after {
+    animation: glide 12s ease-in-out infinite alternate;
+  }
+  .field::after {
+    animation-duration: 16s;
+    animation-delay: -9s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes glide {
+    from {
+      transform: translateY(-5%) rotate(-14deg);
+    }
+    to {
+      transform: translateY(6%) rotate(24deg);
+    }
+  }
+}
+@media print, (forced-colors: active) {
+  .field {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@ import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
 import Discover from "./Discover";
+import { Ambience } from "@/components/Ambience";
 import s from "./home.module.css";
 
 const directory = {
@@ -100,6 +101,7 @@ export default function HomePage() {
     <>
       <main id="top" className={s.main}>
         <section className={s.hero}>
+          <Ambience variant="feature" />
           <div className={s.intro}>
             <h1>
               Your day. <span>One portal.</span>
@@ -113,6 +115,7 @@ export default function HomePage() {
           <Preview />
         </section>
         <section id="features" className={s.gallery}>
+          <Ambience />
           <h2>
             What’s on <span>your list?</span>
           </h2>
@@ -133,6 +136,7 @@ export default function HomePage() {
         <Discover />
       </main>
       <Container component="footer" className={s.directory}>
+        <Ambience variant="quiet" />
         <nav aria-label="Footer">
           {Object.entries(directory).map(([heading, links]) => (
             <div key={heading}>

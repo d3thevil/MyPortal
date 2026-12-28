@@ -1,3 +1,9 @@
+.shelf,
+.story,
+.end {
+  position: relative;
+  isolation: isolate;
+}
 .shelf {
   padding: 1.5rem 0 2rem;
 }

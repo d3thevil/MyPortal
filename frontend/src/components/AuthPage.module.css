@@ -1,4 +1,6 @@
 .page {
+  position: relative;
+  isolation: isolate;
   --accent: #bb9aff;
   display: grid;
   grid-template-columns: minmax(0, 38rem) minmax(24rem, 31rem);
