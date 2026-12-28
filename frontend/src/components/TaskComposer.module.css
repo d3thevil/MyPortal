@@ -145,6 +145,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .refreshed {
+    animation: refreshFields 0.3s ease-out;
+  }
+  @keyframes refreshFields {
+    from {
+      opacity: 0.55;
+      transform: translateY(4px);
+    }
+  }
   .form {
     animation: open 0.25s ease-out;
     transform-origin: top;

@@ -92,7 +92,11 @@ export function TaskComposer({
           <b>+</b>
         </div>
       )}
-      <fieldset key={revision} disabled={pending}>
+      <fieldset
+        key={revision}
+        disabled={pending}
+        className={revision > 0 ? s.refreshed : undefined}
+      >
         <div className={s.head}>
           <h2 id={task ? "task-dialog-title" : undefined}>
             {task ? "Edit task" : "Add a New Task"}

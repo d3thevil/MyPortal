@@ -70,8 +70,13 @@
   cursor: pointer;
   justify-content: center;
 }
-.toggle[aria-expanded="true"] {
-  border-color: var(--mui-palette-primary-main);
+.bar .toggle[aria-expanded="true"] {
+  background: rgba(194, 181, 255, 0.16);
+  color: var(--mui-palette-primary-main);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.bar .create[aria-expanded="true"] svg {
+  transform: rotate(45deg);
 }
 .toggle span {
   color: var(--mui-palette-primary-main);
@@ -302,9 +307,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .create svg {
+    transition: transform 0.24s ease;
+  }
   .toggle,
   .task {
     transition:
+      background-color 0.2s,
+      box-shadow 0.2s,
+      color 0.2s,
       transform 0.2s,
       border-color 0.2s;
   }
