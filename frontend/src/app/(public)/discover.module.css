@@ -5,72 +5,109 @@
   isolation: isolate;
 }
 .shelf {
-  padding: 1.5rem 0 2rem;
-}
-.shelf h2 {
-  margin-inline: 4%;
-}
-.rail {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(78vw, 21rem);
-  gap: 1.2rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 4%;
-  padding: 0.5rem 4% 1rem;
-  scrollbar-width: none;
-}
-.rail a {
-  --tone: #b9a4ff;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  min-height: 24rem;
-  padding: 2rem;
-  border-radius: 1.8rem;
+  grid-template-columns: 4fr 5fr;
+  align-items: center;
+  gap: 6%;
+  padding: 3rem 7%;
   background:
-    radial-gradient(ellipse at bottom, var(--tone), transparent 63%), #191a34;
-  box-shadow: inset 0 0 0 1px #ffffff26;
-  perspective: 700px;
+    radial-gradient(ellipse at 23% 60%, #392566, transparent 48%), #0c0b1c;
 }
-.rail a:nth-child(3n + 2) {
-  --tone: #7edcd6;
+.spotlight {
+  text-align: center;
 }
-.rail a:nth-child(3n) {
-  --tone: #fbac98;
+.shelf .spotlight h2 {
+  font-size: clamp(3rem, 5.6vw, 5.6rem);
+  margin: 0;
 }
-.rail h3 {
-  font-size: 1.6rem;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+.orbit {
+  width: min(100%, 29rem);
+  aspect-ratio: 1.24;
+  margin: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
 }
-.rail a p,
+.orbit:before,
+.orbit:after {
+  content: "";
+  position: absolute;
+  inset: 24% 3%;
+  border-radius: 50%;
+  border: 1px solid #c7b8ff77;
+  rotate: -25deg;
+  box-shadow:
+    0 0 2rem #9e7bff24,
+    inset 0 0 1.5rem #9e7bff22;
+}
+.orbit:after {
+  rotate: 28deg;
+  inset: 28% 9%;
+  border-color: #a9ddff66;
+  z-index: -1;
+}
+.orbit b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 52%;
+  aspect-ratio: 1;
+  font-size: 14cqi;
+  letter-spacing: -0.07em;
+  color: #24134d;
+  text-shadow: 0 2px 2px #fff9;
+  background: radial-gradient(
+    circle at 32% 20%,
+    #fff,
+    #d9e3ff 16%,
+    #ba9aff 48%,
+    #7042c2 76%,
+    #372073
+  );
+  box-shadow:
+    inset -3px -4px 10px #decaffaa,
+    0 0 4rem #a084ff66,
+    0 2rem 3rem #06012177;
+}
+.index a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.3rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #ffffff24;
+}
+.index small {
+  font-variant-numeric: tabular-nums;
+  color: #ada5c8;
+}
+.index strong {
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.index span span {
+  display: block;
+  color: #bcbad0;
+  font-size: 0.94rem;
+  margin-top: 0.2rem;
+}
+.index i {
+  font-size: 1.5rem;
+  font-style: normal;
+  color: #aba1c7;
+}
+.index a[data-active="true"] :is(strong, i, small) {
+  color: #d0baff;
+}
+.index a[data-active="true"] {
+  border-color: #b79aff;
+}
 .editor p {
   font-size: 1rem;
   margin-inline: 0;
 }
-.rail b {
-  margin: auto auto 1rem;
-  display: grid;
-  place-items: center;
-  width: 8rem;
-  aspect-ratio: 1;
-  border-radius: 26%;
-  font-size: 3rem;
-  color: #23203d;
-  background: linear-gradient(135deg, white, var(--tone));
-  box-shadow:
-    inset 0 3px 5px white,
-    0 9px #443e75,
-    0 22px 30px #100d3077;
-  transform: rotateY(-22deg) rotateZ(12deg);
-}
-.arrows {
-  text-align: right;
-  padding-inline: 4%;
-}
-.arrows button,
 .editor button {
   border: 1px solid #ffffff38;
   border-radius: 3rem;
@@ -85,7 +122,6 @@
 .editor button {
   padding: 0 1.3rem;
 }
-.arrows button:hover,
 .editor button:is(:hover, [aria-pressed="true"]) {
   background: #ded2ff;
   color: #201738;
@@ -205,25 +241,65 @@
     padding: 3rem 5%;
   }
   .shelf {
-    padding-block: 0.5rem 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 2rem 6%;
+    background: radial-gradient(ellipse at top, #312058, transparent 55%);
+  }
+  .spotlight {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shelf .spotlight h2 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  .orbit {
+    width: 32%;
+    margin: 0;
+  }
+  .index a {
+    gap: 0.75rem;
+  }
+  .index span span {
+    font-size: 0.86rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rail {
-    scroll-behavior: smooth;
+  .orbit:before {
+    animation: turn 6s ease-in-out infinite alternate;
   }
-  .rail b,
+  .orbit:after {
+    animation: turn 7s ease-in-out infinite alternate-reverse;
+  }
+  .orbit b {
+    animation:
+      appear 0.38s ease-out,
+      lift 3s ease-in-out infinite alternate;
+  }
+  .index i {
+    transition: transform 0.3s;
+  }
+  .index a[data-active="true"] i {
+    transform: translate(3px, -3px);
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(16deg) scale(0.94);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.5;
+      transform: perspective(500px) rotateY(-48deg) scale(0.8);
+    }
+  }
   .dial {
     animation: lift 3s ease-in-out infinite alternate;
   }
-  .rail a:nth-child(even) b {
-    animation-delay: -2s;
-  }
-  .rail b,
   .editor {
     transition: transform 0.4s;
   }
-  .rail a:is(:hover, :focus-visible) b,
   .editor:is(:hover, :focus-within) {
     transform: none;
   }

@@ -1,6 +1,6 @@
 "use client";
 import { Ambience } from "@/components/Ambience";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
@@ -46,36 +46,39 @@ const shortcuts = [
 ] as const;
 
 export default function Discover() {
-  const rail = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState("");
   const [spent, setSpent] = useState(720);
-  function slide(direction: number) {
-    const el = rail.current;
-    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8 });
-  }
   return (
     <div className={s.discover}>
-      <section className={d.shelf}>
-        <Ambience variant="quiet" />
-        <h2>
-          Shortcuts. <span>Start here.</span>
-        </h2>
-        <div className={d.rail} ref={rail}>
-          {shortcuts.map(([icon, title, copy, href]) => (
-            <PortalLink key={title} href={href}>
-              <h3>{title} ↗</h3>
-              <p>{copy}</p>
-              <b aria-hidden="true">{icon}</b>
+      <section className={d.shelf} aria-labelledby="shortcuts-title">
+        <div className={d.spotlight}>
+          <h2 id="shortcuts-title">
+            Shortcuts<span>.</span>
+          </h2>
+          <div className={d.orbit} aria-hidden="true">
+            <b key={active}>{shortcuts[active][0]}</b>
+          </div>
+        </div>
+        <div className={d.index}>
+          {shortcuts.map(([, title, copy, href], index) => (
+            <PortalLink
+              key={title}
+              href={href}
+              data-active={index === active}
+              onPointerEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+            >
+              <small aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </small>
+              <span>
+                <strong>{title}</strong>
+                <span>{copy}</span>
+              </span>
+              <i aria-hidden="true">↗</i>
             </PortalLink>
           ))}
-        </div>
-        <div className={d.arrows}>
-          <button aria-label="Previous shortcuts" onClick={() => slide(-1)}>
-            ←
-          </button>
-          <button aria-label="Next shortcuts" onClick={() => slide(1)}>
-            →
-          </button>
         </div>
       </section>
       <section className={d.story}>
