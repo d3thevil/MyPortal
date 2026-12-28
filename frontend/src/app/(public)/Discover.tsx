@@ -5,40 +5,41 @@ import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
 import d from "./discover.module.css";
+import { ShortcutArt } from "./ShortcutArt";
 
 const shortcuts = [
   [
-    "JPG",
+    "photos",
     "Make a photo PDF",
     "Arrange your pictures in order, then export a single file.",
     "/pdf-tools/photos",
   ],
   [
-    "+",
+    "merge",
     "Merge documents",
     "Combine a cover letter and résumé in one PDF.",
     "/pdf-tools/merge",
   ],
   [
-    "↓",
+    "compress",
     "Shrink a PDF",
     "Reduce the size of a large attachment before sending it.",
     "/pdf-tools/reduce",
   ],
   [
-    "{ }",
+    "json",
     "Tidy up JSON",
     "Format a compact response so you can read each field.",
     "/developer-tools",
   ],
   [
-    "✓",
+    "calendar",
     "Set a deadline",
     "Give your next task a due date and priority.",
     "/dashboard?compose=1",
   ],
   [
-    "7d",
+    "weather",
     "Plan a weekend",
     "Compare the forecast for Saturday and Sunday.",
     "/weather",
@@ -57,7 +58,9 @@ export default function Discover() {
             Shortcuts<span>.</span>
           </h2>
           <div className={d.orbit} aria-hidden="true">
-            <b key={active}>{shortcuts[active][0]}</b>
+            <div className={d.sphere}>
+              <ShortcutArt key={active} kind={shortcuts[active][0]} />
+            </div>
           </div>
         </div>
         <div className={d.index}>

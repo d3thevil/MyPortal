@@ -498,12 +498,6 @@
     translate: 0 -9px;
   }
   @supports (animation-timeline: view()) {
-    .tile,
-    .gallery h2 {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
     .preview {
       animation: depart linear both;
       animation-timeline: view();
@@ -591,12 +585,6 @@
     .discover {
       zoom: 2.1;
     }
-  }
-}
-@keyframes reveal {
-  from {
-    opacity: 0.25;
-    transform: translateY(52px) scale(0.94);
   }
 }
 @keyframes depart {

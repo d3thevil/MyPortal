@@ -4,6 +4,7 @@ import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
 import Discover from "./Discover";
+import ScrollReveals from "./ScrollReveals";
 import { Ambience } from "@/components/Ambience";
 import s from "./home.module.css";
 
@@ -100,6 +101,7 @@ export default function HomePage() {
   return (
     <>
       <main id="top" className={s.main}>
+        <ScrollReveals />
         <section className={s.hero}>
           <Ambience variant="feature" />
           <div className={s.intro}>
