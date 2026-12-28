@@ -1,3 +1,32 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  min-height: 44px;
+  font-size: clamp(1.08rem, 2vw, 1.32rem);
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.brand span {
+  background: linear-gradient(105deg, #fafaff, #bba7ff);
+  background-clip: text;
+  color: transparent;
+}
+.brand svg {
+  filter: drop-shadow(0 3px 7px #9a6bff55);
+}
+.brand path:last-child {
+  transform-origin: 11px center;
+}
+.heading {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #cdbdff;
+  padding: 12px;
+}
 .menu {
   position: relative;
 }
@@ -12,11 +41,69 @@
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
-  border: 0;
-  border-radius: 15px;
+  border: 1px solid #d5caff55;
+  border-radius: 32px;
   cursor: pointer;
-  color: var(--mui-palette-primary-contrastText);
-  background: var(--mui-palette-primary-main);
+  color: #ede8ff;
+  background: #bbaaff18;
+}
+.trigger:is(:hover, [aria-expanded="true"]) {
+  background: #ccbeff;
+  color: #20183e;
+  box-shadow: 0 4px 18px #977aff35;
+}
+.trigger[aria-expanded="false"] .icon span:nth-child(2) {
+  transform: scaleX(0.65);
+  transform-origin: left;
+}
+.panel[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transform: perspective(700px) rotateX(-10deg) translateY(-10px) scale(0.95);
+  pointer-events: none;
+}
+.panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.heading,
+.identity,
+.logout {
+  grid-column: 1/-1;
+}
+.panel a {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  background: #ffffff08;
+  font-size: 0.875rem;
+  min-height: 82px;
+  border: 1px solid #ffffff0d;
+}
+.panel a[aria-current] {
+  border-color: #b69bff88;
+  background: #ac91ff20;
+}
+.panel a svg {
+  font-size: 24px;
+}
+.panel a:is(:hover, :focus-visible) {
+  background: #b09fff25;
+}
+.panel a:is(:hover, :focus-visible) svg {
+  transform: translateY(-2px) scale(1.12);
+}
+@media (max-width: 380px) {
+  .panel a {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+}
+.panel a,
+.panel .logout {
+  gap: 7px;
+  padding: 10px 5px;
 }
 .icon {
   display: grid;
@@ -41,14 +128,14 @@
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
-  width: min(19rem, calc(100vw - 32px));
+  width: min(23rem, calc(100vw - 2 * var(--page-gutter)));
   max-height: calc(100dvh - 84px);
   overflow: auto;
   padding: 8px;
-  background: var(--mui-palette-background-paper);
+  background: linear-gradient(145deg, #272442, #14192f);
   border: 1px solid var(--mui-palette-divider);
   border-radius: 20px;
-  box-shadow: 0 14px 44px #10102e38;
+  box-shadow: 0 22px 60px #05051da8;
   transform-origin: top right;
 }
 .panel a,
@@ -70,14 +157,6 @@
 .panel a[aria-current] {
   background: var(--mui-palette-action-selected);
   color: var(--mui-palette-primary-main);
-}
-.panel a[aria-current]::after {
-  content: "";
-  margin-left: auto;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
 }
 .identity {
   overflow-wrap: anywhere;
@@ -101,24 +180,43 @@
   opacity: 0.65;
   cursor: wait;
 }
-@media (min-width: 600px) and (hover: hover) {
-  .panel a + a,
-  .panel a + .logout {
-    margin-top: 6px;
-  }
-  .panel a:not([aria-current]):hover {
-    background: var(--mui-palette-action-hover);
-    color: var(--mui-palette-text-primary);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
+  .brand path:last-child,
+  .panel a svg {
+    transition: transform 0.3s;
+  }
+  .brand:is(:hover, :focus-visible) path:last-child {
+    transform: perspective(50px) rotateY(-55deg);
+  }
+  .trigger,
+  .panel a {
+    transition:
+      background-color 0.22s,
+      color 0.22s,
+      box-shadow 0.22s;
+  }
+  .panel {
+    transition:
+      opacity 0.2s,
+      transform 0.24s,
+      visibility 0s;
+  }
+  .panel[inert] {
+    transition-delay: 0s, 0s, 0.24s;
+  }
   .icon span {
     transition:
       transform 0.2s ease,
       opacity 0.2s ease;
   }
-  .panel:not([hidden]) {
-    animation: reveal 0.22s ease-out;
+  .panel:not([inert]) a {
+    animation: reveal 0.28s ease-out backwards;
+  }
+  .panel:not([inert]) a:nth-of-type(n + 3) {
+    animation-delay: 0.05s;
+  }
+  .panel:not([inert]) a:nth-of-type(n + 5) {
+    animation-delay: 0.1s;
   }
 }
 @keyframes reveal {

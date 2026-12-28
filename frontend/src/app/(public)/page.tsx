@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Container from "@mui/material/Container";
+import { PortalBrand } from "@/components/PortalBrand";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
@@ -103,10 +105,14 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <footer className={s.footer}>
-        <b>MyPortal</b>
-        <a href="#top">Back to top ↑</a>
-      </footer>
+      <Container component="footer">
+        <div className={s.footer}>
+          <PortalBrand />
+          <a className={s.back} href="#top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
+        </div>
+      </Container>
     </main>
   );
 }

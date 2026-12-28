@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
 import { usePathname } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
-import Button from "@mui/material/Button";
+import { PortalBrand } from "./PortalBrand";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { PortalLink as Link } from "./PortalLink";
@@ -36,6 +36,8 @@ export function SiteHeader() {
         borderColor: "divider",
         zIndex: "appBar",
         top: 0,
+        background: "rgba(19, 25, 47, .9)",
+        backdropFilter: "blur(18px)",
       }}
     >
       <Container>
@@ -48,22 +50,7 @@ export function SiteHeader() {
             py: { xs: 1, sm: 1.25 },
           }}
         >
-          <Button
-            component={Link}
-            href="/"
-            startIcon={<DashboardOutlined />}
-            sx={{
-              fontSize: { xs: "1.05rem", sm: "1.15rem" },
-              fontWeight: 800,
-              px: { xs: 0, sm: 1 },
-              mr: "auto",
-              "@media(max-width:350px)": {
-                "& .MuiButton-startIcon": { display: "none" },
-              },
-            }}
-          >
-            MyPortal
-          </Button>
+          <PortalBrand />
           <Stack
             component="nav"
             aria-label="Main navigation"
@@ -160,7 +147,8 @@ function NavigationMenu({ path }: { path: string }) {
         </span>
         {open ? "Close" : "Menu"}
       </button>
-      <div className={styles.panel} id="portal-links" hidden={!open}>
+      <div className={styles.panel} id="portal-links" inert={!open}>
+        {!user && <div className={styles.heading}>Explore MyPortal</div>}
         {user && (
           <div className={styles.identity}>
             <Avatar
