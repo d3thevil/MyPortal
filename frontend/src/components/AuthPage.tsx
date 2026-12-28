@@ -1,9 +1,6 @@
 import { Suspense } from "react";
 import PersonAddRounded from "@mui/icons-material/PersonAddRounded";
-import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
-import LightModeRounded from "@mui/icons-material/LightModeRounded";
-import DescriptionRounded from "@mui/icons-material/DescriptionRounded";
-import DashboardRounded from "@mui/icons-material/DashboardRounded";
+import FingerprintRounded from "@mui/icons-material/FingerprintRounded";
 import styles from "./AuthPage.module.css";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
@@ -17,52 +14,42 @@ export function AuthPage({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-mode={mode}>
       <AuthStage>
-        <div className={styles.scene}>
-          <div className={styles.orbit} />
-          <div className={styles.platform} />
-          <div className={styles.float}>
-            <div className={styles.tile}>
-              {signup ? (
-                <PersonAddRounded />
-              ) : (
-                <>
-                  <span className={styles.shackle} />
-                  <span className={styles.keyhole} />
-                </>
-              )}
-            </div>
-          </div>
-          <span className={styles.sun}>
-            <LightModeRounded />
-          </span>
-          <span className={styles.tasks}>
-            <ChecklistRounded />
-          </span>
-          <span className={styles.file}>
-            <DescriptionRounded />
-          </span>
-        </div>
         <p>
           {signup ? "Your space." : "Your day."}{" "}
-          <span>{signup ? "Your way." : "In sync."}</span>
+          <span>{signup ? "Your way." : "One portal."}</span>
         </p>
+        <div className={styles.scene}>
+          <div className={styles.orbit} />
+          <div className={styles.float}>
+            <div className={styles.back} />
+            <div className={styles.middle} />
+            <div className={styles.tile}>
+              {signup ? <PersonAddRounded /> : <FingerprintRounded />}
+              <div className={styles.lines}>
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+          </div>
+          <span />
+          <span />
+          <span />
+        </div>
       </AuthStage>
       <div className={styles.panel}>
         <Stack spacing={3} className={styles.content}>
           <Stack spacing={1.25}>
-            <div className={styles.brand}>
-              <DashboardRounded fontSize="small" /> MyPortal
-            </div>
             <h1>
-              {signup ? "Create your account" : "Welcome back"}
-              <span>.</span>
+              {signup ? "Create your " : "Welcome "}
+              <span>{signup ? "account." : "back."}</span>
             </h1>
             <Typography color="text.secondary">
               {signup
-                ? "Enter your details to set up your MyPortal profile."
-                : "Sign in with your email to open your dashboard."}
+                ? "Set up your MyPortal profile."
+                : "Sign in to open your dashboard."}
             </Typography>
           </Stack>
           {!signup && (
