@@ -1,212 +1,112 @@
-import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
-import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
-import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
-import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
-import CodeRounded from "@mui/icons-material/CodeRounded";
+import Image from "next/image";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
-import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
-import styles from "./home.module.css";
-import Image from "next/image";
+import Preview from "./Preview";
+import s from "./home.module.css";
 
-const features = [
-  {
-    icon: PictureAsPdfOutlined,
-    title: "Work with PDFs",
-    description:
-      "Turn photos into a PDF, combine documents, or shrink a large file. Your files stay on this device. No account needed.",
-    action: { href: "/pdf-tools", label: "Open PDF tools →" },
-  },
-  {
-    icon: ChecklistOutlined,
-    title: "Organize your tasks",
-    description:
-      "Sign in to set priorities and due dates, then find what needs your attention with search and filters.",
-    action: { href: "/dashboard?compose=1", label: "Add a task →" },
-  },
-  {
-    icon: WalletOutlined,
-    title: "Track your expenses",
-    description:
-      "Log income and expenses, set a monthly budget, and see how much you spend in each category.",
-    action: { href: "/expenses", label: "Open Expense Tracker →" },
-  },
-  {
-    icon: CodeRounded,
-    title: "Developer Tools",
-    description:
-      "Run JavaScript, format JSON, and compare text. All 15 tools run in your browser, no sign-in needed.",
-    action: { href: "/developer-tools", label: "Open Developer Tools →" },
-  },
-];
+const tools = [
+  [
+    "Tasks",
+    "Make room for what matters.",
+    "Set priorities, choose due dates and filter your list.",
+    "/dashboard?compose=1",
+    "Add a task",
+    <div key="tasks" className={s.check}>
+      ✓
+    </div>,
+  ],
+  [
+    "Expenses",
+    "See where it goes.",
+    "Track spending by category against your monthly budget.",
+    "/expenses",
+    "Track expenses",
+    <div key="budget" className={s.ring} />,
+  ],
+  [
+    "PDF tools",
+    "From photos to one file.",
+    "Create, merge and compress PDFs without uploading your files.",
+    "/pdf-tools",
+    "Open PDF tools",
+    <div key="pdf" className={s.paper}>
+      PDF
+    </div>,
+  ],
+  [
+    "Developer tools",
+    "Try it in the browser.",
+    "Run JavaScript, compare text or format JSON without signing in.",
+    "/developer-tools",
+    "Explore developer tools",
+    <div key="code" className={s.key}>
+      &lt;/&gt;
+    </div>,
+  ],
+  [
+    "Weather",
+    "Know when to head out.",
+    "Check the next few hours or plan around the seven-day forecast.",
+    "/weather",
+    "Check the forecast",
+    <div key="sun" className={s.sun}>
+      <i />
+    </div>,
+  ],
+  [
+    "Shop",
+    "Find your next upgrade.",
+    "Browse phones, TVs and audio gear.",
+    "/shop",
+    "Browse electronics",
+    <Image
+      key="shop"
+      src="/shop/portal-bag.svg"
+      width={230}
+      height={210}
+      alt=""
+    />,
+  ],
+] as const;
 
 export default function HomePage() {
   return (
-    <>
-      <main className={styles.main}>
-        <section className={styles.hero} aria-labelledby="home-title">
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>
-              <span className={styles.brandBadge} aria-hidden="true">
-                <AutoAwesomeOutlined />
-              </span>
-              PERSONAL WORKSPACE
-            </p>
-            <h1 id="home-title">
-              Your day,
-              <br />
-              <span>assembled.</span>
-            </h1>
-            <p className={styles.lead}>
-              Check the forecast, organize your tasks, work with PDFs, and
-              explore the electronics shop.
-            </p>
-            <div className={styles.actions}>
-              <HomeBannerAction />
-            </div>
+    <main id="top" className={s.main}>
+      <section className={s.hero}>
+        <div className={s.intro}>
+          <h1>
+            Your day. <span>One portal.</span>
+          </h1>
+          <p>Plan tasks, track spending and get work done in your browser.</p>
+          <div className={s.actions}>
+            <HomeBannerAction />
+            <a href="#features">Explore tools ↓</a>
           </div>
-          <div className={styles.scene} aria-hidden="true">
-            <div className={styles.deck} />
-            {[
-              { name: "Forecast", Icon: WbSunnyOutlined, layer: styles.sky },
-              { name: "Tasks", Icon: ChecklistOutlined, layer: styles.plan },
-              {
-                name: "PDF Tools",
-                Icon: PictureAsPdfOutlined,
-                layer: styles.paper,
-              },
-            ].map(({ name, Icon, layer }, i) => (
-              <div
-                key={name}
-                aria-hidden="true"
-                className={`${styles.plate} ${layer}`}
-              >
-                <span className={styles.moduleIcon}>
-                  <Icon />
-                </span>
-                <strong>{name}</strong>
-                <small>0{i + 1}</small>
+        </div>
+        <Preview />
+      </section>
+      <section id="features" className={s.gallery}>
+        <h2>
+          What’s on <span>your list?</span>
+        </h2>
+        <div className={s.grid}>
+          {tools.map(([name, title, description, href, label, art]) => (
+            <PortalLink key={name} href={href} className={s.tile}>
+              <small>{name}</small>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <strong>{label} ↗</strong>
+              <div aria-hidden="true" className={s.art}>
+                {art}
               </div>
-            ))}
-          </div>
-        </section>
-        <section className={styles.store} aria-labelledby="shop-title">
-          <div>
-            <p className={`${styles.kicker} ${styles.shopBrand}`}>
-              <span aria-hidden="true" className={styles.brandBadge}>
-                e
-              </span>{" "}
-              MYPORTAL SHOP
-            </p>
-            <h2 id="shop-title">Electronics for every day</h2>
-            <p className={styles.storeCopy}>
-              Browse phones, TVs, and audio gear. Sign in to check availability,
-              add items to your cart, and review your order at checkout.
-            </p>
-            <PortalLink className={styles.storeLink} href="/shop">
-              Browse the shop →
             </PortalLink>
-          </div>
-          <div className={styles.display} aria-hidden="true">
-            <Image
-              src="/shop/portal-bag.svg"
-              alt=""
-              width={320}
-              height={200}
-              unoptimized
-            />
-          </div>
-        </section>
-        <section
-          className={`${styles.store} ${styles.weather}`}
-          aria-labelledby="weather-title"
-        >
-          <div>
-            <p className={`${styles.kicker} ${styles.weatherBrand}`}>
-              <span className={styles.brandBadge} aria-hidden="true">
-                <WbSunnyOutlined />
-              </span>
-              WEATHER OUTLOOK
-            </p>
-            <h2 id="weather-title">Your week in weather</h2>
-            <p className={styles.storeCopy}>
-              Search a city for current conditions and air quality, then check
-              the hourly and seven-day forecasts.
-            </p>
-            <PortalLink className={styles.storeLink} href="/weather">
-              Open forecast →
-            </PortalLink>
-          </div>
-          <svg
-            className={`${styles.display} ${styles.weatherArt}`}
-            viewBox="0 0 300 160"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <defs>
-              <path
-                id="weather-cloud"
-                d="M86 111a21 21 0 0 1-2-42 34 34 0 0 1 65-12 26 26 0 0 1 39 17 19 19 0 0 1 1 38Z"
-              />
-              <linearGradient id="cloud-face" x2=".8" y2="1">
-                <stop stopColor="#faf7ff" />
-                <stop offset="1" stopColor="#b4a3f0" />
-              </linearGradient>
-              <radialGradient id="sun-face" cx=".32" cy=".25" r=".85">
-                <stop stopColor="#fff4dc" />
-                <stop offset="1" stopColor="#efbc84" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="149" cy="137" rx="102" ry="12" fill="#211b39" />
-            <ellipse
-              cx="149"
-              cy="137"
-              rx="80"
-              ry="7"
-              stroke="#9788ba"
-              fill="none"
-            />
-            <circle cx="190" cy="53" r="34" fill="#ad87a6" />
-            <circle cx="187" cy="48" r="34" fill="url(#sun-face)" />
-            <g className={styles.cloud}>
-              <use
-                href="#weather-cloud"
-                transform="translate(4 7)"
-                fill="#8474ab"
-              />
-              <use href="#weather-cloud" fill="url(#cloud-face)" />
-            </g>
-          </svg>
-        </section>
-        <section
-          id="features"
-          className={styles.features}
-          aria-labelledby="features-title"
-        >
-          <p className={styles.kicker}>EXPLORE MYPORTAL</p>
-          <h2 id="features-title">Tools for your day</h2>
-          <div className={styles.grid}>
-            {features.map(({ icon: Icon, title, description, action }) => (
-              <article key={title} className={styles.card}>
-                <div className={styles.icon}>
-                  <Icon aria-hidden="true" />
-                </div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <PortalLink className={styles.featureLink} href={action.href}>
-                  {action.label}
-                </PortalLink>
-              </article>
-            ))}
-          </div>
-        </section>
-      </main>
-      <footer className={styles.footer}>
-        <strong>MyPortal</strong>
-        <span>
-          Weather forecasts · Personal tasks · PDF tools · Electronics shop
-        </span>
+          ))}
+        </div>
+      </section>
+      <footer className={s.footer}>
+        <b>MyPortal</b>
+        <a href="#top">Back to top ↑</a>
       </footer>
-    </>
+    </main>
   );
 }
