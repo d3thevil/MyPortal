@@ -1,5 +1,5 @@
 .shelf {
-  padding: 3rem 0 6rem;
+  padding: 1.5rem 0 2rem;
 }
 .shelf h2 {
   margin-inline: 4%;
@@ -12,7 +12,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 4%;
-  padding: 1rem 4% 2rem;
+  padding: 0.5rem 4% 1rem;
   scrollbar-width: none;
 }
 .rail a {
@@ -89,7 +89,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6%;
   align-items: center;
-  padding: 8rem 7%;
+  padding: 4rem 7%;
   background:
     radial-gradient(ellipse at 80% 50%, #49337a, transparent 55%), #14112a;
 }
@@ -180,14 +180,14 @@
 }
 .end {
   text-align: center;
-  padding: 9rem 5%;
+  padding: 4.5rem 5%;
   background: radial-gradient(ellipse at bottom, #44327b, transparent 65%);
 }
 @media (max-width: 800px) {
   .story {
     grid-template-columns: minmax(0, 1fr);
     gap: 3rem;
-    padding: 4rem 6%;
+    padding: 2.5rem 6%;
   }
   .dial {
     grid-area: auto;
@@ -196,10 +196,10 @@
     transform: none;
   }
   .end {
-    padding: 5rem 5%;
+    padding: 3rem 5%;
   }
   .shelf {
-    padding-bottom: 3rem;
+    padding-block: 0.5rem 1.5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

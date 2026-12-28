@@ -1,11 +1,34 @@
 import Image from "next/image";
 import Container from "@mui/material/Container";
-import { PortalBrand } from "@/components/PortalBrand";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
 import Discover from "./Discover";
 import s from "./home.module.css";
+
+const directory = {
+  Explore: [
+    ["Weather", "/weather"],
+    ["Developer Tools", "/developer-tools"],
+    ["Electronics shop", "/shop"],
+  ],
+  "PDF tools": [
+    ["Photos to PDF", "/pdf-tools/photos"],
+    ["Merge PDFs", "/pdf-tools/merge"],
+    ["Reduce file size", "/pdf-tools/reduce"],
+  ],
+  Workspace: [
+    ["Dashboard", "/dashboard"],
+    ["Add a task", "/dashboard?compose=1"],
+    ["Expense tracker", "/expenses"],
+  ],
+  Account: [
+    ["Sign in", "/login"],
+    ["Create account", "/signup"],
+    ["Profile", "/profile"],
+    ["Settings", "/settings"],
+  ],
+} as const;
 
 const tools = [
   [
@@ -74,47 +97,65 @@ const tools = [
 
 export default function HomePage() {
   return (
-    <main id="top" className={s.main}>
-      <section className={s.hero}>
-        <div className={s.intro}>
-          <h1>
-            Your day. <span>One portal.</span>
-          </h1>
-          <p>Plan tasks, track spending and get work done in your browser.</p>
-          <div className={s.actions}>
-            <HomeBannerAction />
-            <a href="#features">Explore tools ↓</a>
+    <>
+      <main id="top" className={s.main}>
+        <section className={s.hero}>
+          <div className={s.intro}>
+            <h1>
+              Your day. <span>One portal.</span>
+            </h1>
+            <p>Plan tasks, track spending and get work done in your browser.</p>
+            <div className={s.actions}>
+              <HomeBannerAction />
+              <a href="#features">Explore tools ↓</a>
+            </div>
           </div>
-        </div>
-        <Preview />
-      </section>
-      <section id="features" className={s.gallery}>
-        <h2>
-          What’s on <span>your list?</span>
-        </h2>
-        <div className={s.grid}>
-          {tools.map(([name, title, description, href, label, art]) => (
-            <PortalLink key={name} href={href} className={s.tile}>
-              <small>{name}</small>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <strong>{label} ↗</strong>
-              <div aria-hidden="true" className={s.art}>
-                {art}
-              </div>
-            </PortalLink>
+          <Preview />
+        </section>
+        <section id="features" className={s.gallery}>
+          <h2>
+            What’s on <span>your list?</span>
+          </h2>
+          <div className={s.grid}>
+            {tools.map(([name, title, description, href, label, art]) => (
+              <PortalLink key={name} href={href} className={s.tile}>
+                <small>{name}</small>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <strong>{label} ↗</strong>
+                <div aria-hidden="true" className={s.art}>
+                  {art}
+                </div>
+              </PortalLink>
+            ))}
+          </div>
+        </section>
+        <Discover />
+      </main>
+      <Container component="footer" className={s.directory}>
+        <nav aria-label="Footer">
+          {Object.entries(directory).map(([heading, links]) => (
+            <div key={heading}>
+              <h2>{heading}</h2>
+              {links.map(([label, href]) => (
+                <PortalLink key={label} href={href}>
+                  {label}
+                </PortalLink>
+              ))}
+            </div>
           ))}
-        </div>
-      </section>
-      <Discover />
-      <Container component="footer">
+        </nav>
+        <p>
+          Weather, PDF tools and Developer Tools are available without an
+          account. Sign in to manage tasks, track expenses and shop.
+        </p>
         <div className={s.footer}>
-          <PortalBrand />
+          <small>© {new Date().getFullYear()} MyPortal</small>
           <a className={s.back} href="#top">
             Back to top <span aria-hidden="true">↑</span>
           </a>
         </div>
       </Container>
-    </main>
+    </>
   );
 }
