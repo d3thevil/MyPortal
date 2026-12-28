@@ -1,0 +1,246 @@
+.shelf {
+  padding: 3rem 0 6rem;
+}
+.shelf h2 {
+  margin-inline: 4%;
+}
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78vw, 21rem);
+  gap: 1.2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 4%;
+  padding: 1rem 4% 2rem;
+  scrollbar-width: none;
+}
+.rail a {
+  --tone: #b9a4ff;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  min-height: 24rem;
+  padding: 2rem;
+  border-radius: 1.8rem;
+  background:
+    radial-gradient(ellipse at bottom, var(--tone), transparent 63%), #191a34;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+  perspective: 700px;
+}
+.rail a:nth-child(3n + 2) {
+  --tone: #7edcd6;
+}
+.rail a:nth-child(3n) {
+  --tone: #fbac98;
+}
+.rail h3 {
+  font-size: 1.6rem;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.rail a p,
+.editor p {
+  font-size: 1rem;
+  margin-inline: 0;
+}
+.rail b {
+  margin: auto auto 1rem;
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  font-size: 3rem;
+  color: #23203d;
+  background: linear-gradient(135deg, white, var(--tone));
+  box-shadow:
+    inset 0 3px 5px white,
+    0 9px #443e75,
+    0 22px 30px #100d3077;
+  transform: rotateY(-22deg) rotateZ(12deg);
+}
+.arrows {
+  text-align: right;
+  padding-inline: 4%;
+}
+.arrows button,
+.editor button {
+  border: 1px solid #ffffff38;
+  border-radius: 3rem;
+  background: #292844;
+  color: white;
+  font: inherit;
+  min-height: 46px;
+  min-width: 46px;
+  cursor: pointer;
+  margin: 0.3rem;
+}
+.editor button {
+  padding: 0 1.3rem;
+}
+.arrows button:hover,
+.editor button:is(:hover, [aria-pressed="true"]) {
+  background: #ded2ff;
+  color: #201738;
+}
+.story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+  align-items: center;
+  padding: 8rem 7%;
+  background:
+    radial-gradient(ellipse at 80% 50%, #49337a, transparent 55%), #14112a;
+}
+.story h2,
+.end h2 {
+  font-size: clamp(2.4rem, 5vw, 5rem);
+  margin: 1rem 0;
+  line-height: 1.05;
+}
+.story small {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ccb9ff;
+  font-weight: 700;
+}
+.story a {
+  color: #dfcfff;
+  font-weight: 650;
+  text-underline-offset: 0.3em;
+}
+.story a:hover {
+  text-decoration: underline;
+}
+.editor {
+  background: linear-gradient(135deg, #242240, #0d0c1e);
+  border: 1px solid #ffffff50;
+  border-radius: 1.6rem;
+  box-shadow:
+    0 9px #453971,
+    0 35px 65px #09042288;
+  padding: clamp(1rem, 3vw, 3rem);
+  transform: perspective(1100px) rotateY(-7deg);
+  color: #c2abff;
+}
+.editor pre {
+  font-size: clamp(0.86rem, 1.5vw, 1.4rem);
+  line-height: 1.6;
+  color: #9cf4db;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.editor p {
+  min-height: 3em;
+  margin-bottom: 0;
+}
+.money {
+  background:
+    radial-gradient(ellipse at 20% 55%, #173846, transparent 50%), #0e1023;
+}
+.money label {
+  display: block;
+  font-weight: 650;
+  margin: 1.6rem 0;
+}
+.money input {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  accent-color: #bea4ff;
+  cursor: pointer;
+}
+.dial {
+  grid-area: 1/1;
+  justify-self: center;
+  width: min(85%, 26rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 5px 10px #ffffffaa,
+    0 1rem #6554a4,
+    0 3rem 5rem #030316aa;
+  transform: perspective(800px) rotateX(18deg);
+}
+.dial output {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #14162d;
+  border-radius: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  box-shadow: inset 0 12px #08091a;
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-weight: 750;
+}
+.end {
+  text-align: center;
+  padding: 9rem 5%;
+  background: radial-gradient(ellipse at bottom, #44327b, transparent 65%);
+}
+@media (max-width: 800px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding: 4rem 6%;
+  }
+  .dial {
+    grid-area: auto;
+  }
+  .editor {
+    transform: none;
+  }
+  .end {
+    padding: 5rem 5%;
+  }
+  .shelf {
+    padding-bottom: 3rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail {
+    scroll-behavior: smooth;
+  }
+  .rail b,
+  .dial {
+    animation: lift 3s ease-in-out infinite alternate;
+  }
+  .rail a:nth-child(even) b {
+    animation-delay: -2s;
+  }
+  .rail b,
+  .editor {
+    transition: transform 0.4s;
+  }
+  .rail a:is(:hover, :focus-visible) b,
+  .editor:is(:hover, :focus-within) {
+    transform: none;
+  }
+  @supports (animation-timeline: view()) {
+    .story > div,
+    .end h2 {
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .story .dial {
+      animation: lift 3s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes lift {
+  to {
+    translate: 0 -0.7rem;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0.3;
+    translate: 0 3rem;
+  }
+}

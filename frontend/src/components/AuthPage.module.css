@@ -236,6 +236,46 @@
     display: none;
   }
 }
+@media (min-width: 1500px) {
+  .page {
+    grid-template-columns: minmax(0, 43vw) minmax(0, 35vw);
+    gap: 7vw;
+  }
+  .stage p {
+    font-size: min(6.2vw, 12svh);
+  }
+  .scene {
+    width: min(100%, 66svh);
+    perspective: 65vw;
+  }
+  .panel {
+    justify-self: center;
+    width: 100%;
+    max-width: 36rem;
+    padding: 2.6rem;
+    zoom: clamp(1, min(calc(100vw / 1480px), calc(100svh / 850px)), 3);
+  }
+  .content h1 {
+    font-size: 2.6rem;
+  }
+}
+@supports not (zoom: calc(100vw / 1500px)) {
+  @media (min-width: 1900px) and (min-height: 1050px) {
+    .panel {
+      zoom: 1.25;
+    }
+  }
+  @media (min-width: 2500px) and (min-height: 1400px) {
+    .panel {
+      zoom: 1.65;
+    }
+  }
+  @media (min-width: 3200px) and (min-height: 1800px) {
+    .panel {
+      zoom: 2.1;
+    }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .panel,
   .stage p,
@@ -249,6 +289,7 @@
     animation-delay: 0.08s;
   }
   .float {
+    animation: hoverCard 3.6s ease-in-out infinite alternate;
     transform: rotateX(calc(12deg - var(--pointer-y, 0) * 24deg))
       rotateY(calc(-20deg + var(--pointer-x, 0) * 38deg)) rotateZ(-9deg);
     transition: transform 0.35s ease-out;
@@ -265,16 +306,33 @@
   .page:has(form input:focus) .middle {
     transform: translate3d(7%, -15%, -6cqi) rotate(12deg);
   }
-  .page:has(form input:focus) .tile:after,
-  .stage:hover .tile:after {
-    animation: shine 1s ease-out;
+  .tile:after {
+    animation: shine 5.8s ease-in-out infinite;
+  }
+  .orbit {
+    animation: orbit 6s ease-in-out infinite alternate;
+  }
+  @keyframes orbit {
+    to {
+      rotate: -10deg;
+    }
+  }
+  @keyframes hoverCard {
+    from {
+      translate: 0 1.5cqi;
+      rotate: -2deg;
+    }
+    to {
+      translate: 0 -2cqi;
+      rotate: 3deg;
+    }
   }
   .page:has(input[name="email"]:focus) .lines i:nth-child(2),
   .page:has(input[name="password"]:focus) .lines i:last-child {
     transform: scaleX(1.25);
   }
   .scene > span {
-    animation: float 2.2s ease-in-out 2 alternate;
+    animation: float 2.8s ease-in-out infinite alternate;
   }
   .scene > span:last-child {
     animation-direction: alternate-reverse;
@@ -294,6 +352,10 @@
     }
   }
   @keyframes shine {
+    0%,
+    62% {
+      transform: translateX(-100%);
+    }
     to {
       transform: translateX(100%);
     }

@@ -4,6 +4,7 @@ import { PortalBrand } from "@/components/PortalBrand";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
+import Discover from "./Discover";
 import s from "./home.module.css";
 
 const tools = [
@@ -105,6 +106,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <Discover />
       <Container component="footer">
         <div className={s.footer}>
           <PortalBrand />

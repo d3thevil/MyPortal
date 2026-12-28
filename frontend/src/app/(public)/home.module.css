@@ -59,7 +59,7 @@
   color: #322157;
   padding-inline: 1.4rem;
 }
-.actions a:last-child,
+.actions a + a,
 .tile strong {
   color: var(--lilac);
   font-weight: 600;
@@ -68,7 +68,7 @@
   text-decoration: underline;
 }
 .preview {
-  width: min(94vw, 740px);
+  width: min(94%, 740px);
   margin: 2.7rem auto 0;
   container-type: inline-size;
 }
@@ -415,6 +415,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .stack {
+    animation: breathe 3.8s ease-in-out infinite alternate;
     transform: rotateX(calc(8deg + var(--pitch, 0deg)))
       rotateY(calc(-9deg + var(--yaw, 0deg))) rotateZ(-3deg);
     transition: transform 0.35s ease-out;
@@ -433,6 +434,7 @@
     animation-duration: 0.35s;
   }
   .art > * {
+    animation: sway 3s ease-in-out infinite alternate;
     transition:
       scale 0.5s,
       translate 0.5s;
@@ -459,6 +461,82 @@
   from {
     opacity: 0;
     translate: 0 18px;
+  }
+}
+@keyframes breathe {
+  from {
+    translate: 0 1%;
+    rotate: -1deg;
+  }
+  to {
+    translate: 0 -3%;
+    rotate: 1deg;
+  }
+}
+@keyframes sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+@media (min-width: 1500px) {
+  .hero,
+  .gallery,
+  .discover {
+    zoom: clamp(1, calc(100vw / 1500px), 3);
+  }
+  .gallery {
+    width: 92%;
+    max-width: none;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tile h3 {
+    font-size: 2.45rem;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2.5rem;
+  }
+  .tile strong {
+    margin-top: auto;
+  }
+  .hero {
+    padding-top: 4rem;
+  }
+  .main h1 {
+    font-size: 7rem;
+  }
+  .main h2 {
+    font-size: 5rem;
+  }
+}
+@supports not (zoom: calc(100vw / 1500px)) {
+  @media (min-width: 1900px) {
+    .hero,
+    .gallery,
+    .discover {
+      zoom: 1.25;
+    }
+  }
+  @media (min-width: 2500px) {
+    .hero,
+    .gallery,
+    .discover {
+      zoom: 1.65;
+    }
+  }
+  @media (min-width: 3200px) {
+    .hero,
+    .gallery,
+    .discover {
+      zoom: 2.1;
+    }
   }
 }
 @keyframes reveal {
