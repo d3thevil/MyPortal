@@ -498,11 +498,35 @@
     translate: 0 -9px;
   }
   @supports (animation-timeline: view()) {
+    /* Keep each reveal on one reversible timeline, including the first visible pixel. */
+    .hero,
+    .gallery h2,
+    .tile,
+    .discover section,
+    .directory {
+      animation: reveal linear both;
+      animation-timeline: view();
+    }
     .preview {
       animation: depart linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.25;
+    translate: 0 24px;
+  }
+  14%,
+  86% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0.25;
+    translate: 0 -24px;
   }
 }
 @keyframes arrive {
