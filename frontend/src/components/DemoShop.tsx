@@ -168,7 +168,7 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
   }
   return (
     <Stack spacing={3}>
-      <header className={review ? s.mast : `${s.mast} ${s.shopMast}`}>
+      <header className={`${s.mast} ${s.shopMast}`}>
         <div>
           <small>{review ? "02 · CHECKOUT" : "01 · COLLECTION"}</small>
           <Typography variant="h1" component="h1" tabIndex={-1} ref={title}>
@@ -179,26 +179,25 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
               ? "Review your cart and enter your delivery details."
               : "Choose your quantities, then continue to checkout."}
           </p>
+          {review && (
+            <Button
+              sx={{ mt: 2 }}
+              variant="outlined"
+              disabled={busy}
+              onClick={() => navigate("browse")}
+            >
+              ← Continue shopping
+            </Button>
+          )}
         </div>
-        {!review && (
-          <Image
-            className={s.shopEmblem}
-            src="/shop/portal-bag.svg"
-            alt=""
-            width={300}
-            height={200}
-            unoptimized
-          />
-        )}
-        {review && (
-          <Button
-            variant="outlined"
-            disabled={busy}
-            onClick={() => navigate("browse")}
-          >
-            ← Continue shopping
-          </Button>
-        )}
+        <Image
+          className={s.shopEmblem}
+          src="/shop/portal-bag.svg"
+          alt=""
+          width={300}
+          height={200}
+          unoptimized
+        />
       </header>
       {error && (
         <Alert role="alert" severity="warning">

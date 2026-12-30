@@ -138,8 +138,11 @@ export function ExpenseTracker() {
   });
   return (
     <div className={s.page}>
-      <header className={s.row}>
+      <header className={s.banner}>
         <h1>Expense Tracker</h1>
+        <div className={s.emblem} aria-hidden="true">
+          <Wallet />
+        </div>
         <div className={s.tools}>
           <div className={s.period}>
             <button

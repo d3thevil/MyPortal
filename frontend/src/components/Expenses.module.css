@@ -441,16 +441,70 @@
     overflow-wrap: anywhere;
   }
 }
-.page > header {
+.banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
   padding: clamp(1rem, 3vw, 2.5rem);
   background: var(--portal-banner);
   border-radius: 1.75rem;
   box-shadow: var(--portal-depth);
 }
-.page > header .tools {
+.banner .tools {
   max-width: 100%;
   flex-wrap: wrap;
 }
-.page > header h1 {
+.banner h1 {
   --tone: #92eadb;
+}
+.emblem {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  font-size: clamp(4rem, 10vw, 9rem);
+  margin-inline: 3vw;
+  transform: rotate(-12deg);
+  color: #e0d3ff;
+  filter: drop-shadow(0 0.035em #8562d4) drop-shadow(0 0.09em 0.1em #150d39aa);
+}
+.emblem svg {
+  display: block;
+  font-size: inherit;
+}
+.emblem::before,
+.emblem::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 0.12em;
+}
+.emblem::before {
+  inset: 26% 14% 14%;
+  background: linear-gradient(140deg, #bba3ff, #5530b2);
+}
+.emblem::after {
+  width: 55%;
+  height: 25%;
+  top: 0;
+  left: 30%;
+  background: linear-gradient(160deg, #ddfff6, #63dcca);
+  transform: rotate(22deg);
+}
+@media (max-width: 710px) {
+  .emblem {
+    grid-row: 1;
+    margin: 0;
+  }
+  .banner .tools {
+    grid-column: 1/-1;
+  }
+  .banner h1 {
+    font-size: clamp(1.65rem, 6vw, 2.2rem);
+  }
+}
+@media print {
+  .emblem {
+    display: none;
+  }
 }

@@ -1,6 +1,5 @@
 .wrap {
-  width: min(92%, 80rem);
-  margin: auto;
+  padding-inline: var(--page-gutter);
   color: #f4f1ff;
   padding-block: 2rem;
   overflow-wrap: anywhere;
