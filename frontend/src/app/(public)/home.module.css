@@ -110,11 +110,158 @@
   text-decoration: underline;
 }
 .preview {
+  position: relative;
   width: min(94%, 740px);
   margin: 2.7rem auto 0;
   container-type: inline-size;
 }
+.planet {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  aspect-ratio: 1;
+  opacity: 0.85;
+  rotate: -24deg;
+  --rim: #dfc8ff;
+  --surface: #8c65ce;
+  --shade: #251952;
+}
+.planet i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 26% 18%, #fff9, transparent 24%),
+    radial-gradient(circle at 76% 84%, #08081ddd 5%, transparent 66%),
+    repeating-linear-gradient(
+        6deg,
+        transparent 0 8%,
+        #f5eaff30 10%,
+        #1f174627 15%,
+        transparent 21%
+      )
+      0 0 / 100% 170%,
+    radial-gradient(
+      circle at 30% 20%,
+      var(--rim),
+      var(--surface) 44%,
+      var(--shade) 78%
+    );
+  box-shadow:
+    inset 2px 2px 4px var(--rim),
+    inset -3px -3px 6px #120c34,
+    0 0 2.6rem #926fff52;
+}
+.ringed {
+  width: clamp(52px, 8vw, 115px);
+  right: calc(100% + 9%);
+  top: 38%;
+}
+.ringed:before,
+.ringed:after {
+  content: "";
+  position: absolute;
+  width: 195%;
+  height: 43%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    transparent 61%,
+    #baa6ff66 62%,
+    #fff1faab 68%,
+    #b08bee80 76%,
+    transparent 78% 82%,
+    #decaff91 84%,
+    transparent 90% 95%,
+    #abacff88 97%,
+    transparent
+  );
+}
+.ringed:after {
+  clip-path: inset(50% 0 0);
+}
+.ocean {
+  --rim: #b5f6ff;
+  --surface: #427dc8;
+  --shade: #151f51;
+  width: min(6%, 5rem);
+  right: 9%;
+  bottom: 19%;
+  rotate: 22deg;
+}
+.ocean:after {
+  content: "";
+  position: absolute;
+  width: 21%;
+  aspect-ratio: 1;
+  left: -49%;
+  top: 18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 28% 25%,
+    #fbeaff,
+    #876cbc 46%,
+    #251841 75%
+  );
+}
+@media (max-width: 1200px) {
+  .ringed {
+    width: 44px;
+    right: auto;
+    left: 5%;
+    top: auto;
+    bottom: 8px;
+  }
+}
+@media (max-width: 680px) {
+  .ringed {
+    display: none;
+  }
+  .ocean {
+    width: 26px;
+    right: 6%;
+    bottom: 3.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planet {
+    animation: planetFloat 8s ease-in-out infinite alternate;
+  }
+  .ocean {
+    animation-delay: -5s;
+    animation-duration: 11s;
+  }
+  .planet i {
+    animation: cloudBands 23s ease-in-out infinite alternate;
+  }
+}
+@keyframes planetFloat {
+  from {
+    translate: 0 -7%;
+    rotate: -16deg;
+  }
+  to {
+    translate: 0 8%;
+    rotate: -29deg;
+  }
+}
+@keyframes cloudBands {
+  to {
+    background-position:
+      0 0,
+      0 0,
+      0 100%,
+      0 0;
+  }
+}
+@media print {
+  .planet {
+    display: none;
+  }
+}
 .stage {
+  touch-action: pan-y pinch-zoom;
   perspective: 1200px;
   display: grid;
   place-items: center;
@@ -192,6 +339,44 @@
   font-size: 0.98em;
   color: #d4c8ff;
 }
+.content input,
+.content output {
+  display: block;
+  width: 95%;
+  font: inherit;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: auto;
+}
+.content input {
+  color: white;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 1.3cqw;
+  background: #120f2e99;
+  padding: 0.65cqw 1.5cqw;
+  margin: 0.6cqw 0;
+  min-height: 5.5cqw;
+  font-size: max(16px, 2.7cqw);
+}
+.content output {
+  color: #8fffe1;
+  font-size: 3.25cqw;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  width: 72%;
+}
+.content a {
+  display: inline-flex;
+  align-items: center;
+  color: #e3d8ff;
+  font-weight: 600;
+  min-height: 5cqw;
+  font-size: max(11px, 2.45cqw);
+}
+.stage:focus-within .stack {
+  animation-play-state: paused;
+}
 .badge,
 .stat {
   display: grid;
@@ -237,6 +422,13 @@
   cursor: pointer;
   border-radius: 3rem;
   padding: 0.8rem clamp(0.7rem, 2vw, 1.5rem);
+  min-height: 44px;
+}
+@container (max-width: 400px) {
+  .switcher button {
+    padding-inline: 1.9cqw;
+    font-size: clamp(0.75rem, 3.65cqw, 0.9rem);
+  }
 }
 .switcher button:hover {
   background: #ffffff10;
@@ -806,6 +998,15 @@
   .badge {
     animation-duration: 0.35s;
   }
+  .screen .content {
+    animation: turnPage 0.56s cubic-bezier(0.22, 0.76, 0.28, 1) both;
+    transform-origin: top center;
+  }
+  .switcher button {
+    transition:
+      color 0.3s,
+      background 0.3s;
+  }
   .art > * {
     animation: sway 3s ease-in-out infinite alternate;
     transition:
@@ -846,6 +1047,16 @@
   to {
     opacity: 0.25;
     translate: 0 -24px;
+  }
+}
+@keyframes turnPage {
+  from {
+    opacity: 0;
+    transform: perspective(70cqw) rotateX(-13deg) translateY(1.5cqw);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes arrive {

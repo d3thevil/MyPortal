@@ -167,6 +167,9 @@ export default function Discover({ children }: { children: ReactNode }) {
         </div>
       </section>
       <section className={d.end}>
+        <span className={`${s.planet} ${s.ocean}`} aria-hidden="true">
+          <i />
+        </span>
         <h2>
           Ready for <span>your day?</span>
         </h2>
