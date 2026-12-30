@@ -1,0 +1,318 @@
+.sky {
+  min-height: calc(100svh - 72px);
+  overflow: clip;
+  color: #f8f7ff;
+  background:
+    url("/home-stars.svg") repeat,
+    radial-gradient(ellipse 62% 30rem at 76% 8rem, #7952d94d, transparent),
+    radial-gradient(ellipse 55% 26rem at 2% 34rem, #346a9429, transparent),
+    linear-gradient(#14152c, #0e0d20 80%);
+}
+.hero {
+  --tone: #c5abff;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding: clamp(1rem, 3vw, 3rem) 3%;
+  isolation: isolate;
+}
+.weather {
+  --tone: #91defd;
+}
+.pdf {
+  --tone: #ffb1d3;
+}
+.copy {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.copy small {
+  color: var(--tone);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.copy h1 {
+  margin: 0.6rem 0 0.85rem;
+  font-size: clamp(3rem, 6.4vw, 6rem);
+  line-height: 1.03;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.copy h1 span,
+.weather h1 {
+  background: linear-gradient(115deg, #f8f5ff, #bc9cff 56%, var(--tone));
+  background-clip: text;
+  color: transparent;
+}
+.copy p {
+  margin: 0;
+  max-width: 45ch;
+  line-height: 1.55;
+  font-size: clamp(1rem, 1.4vw, 1.23rem);
+  color: #d2cfe5;
+  text-wrap: pretty;
+}
+.art {
+  justify-self: center;
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 1.48;
+  pointer-events: none;
+  container-type: inline-size;
+  perspective: 800px;
+}
+.orbit,
+.orbit::before {
+  position: absolute;
+  inset: 21% 0;
+  border: 1px solid #e8daff55;
+  transform: rotate(-19deg);
+  border-radius: 50%;
+  box-shadow: inset 0 0 36px #c5abff16;
+}
+.orbit::before {
+  content: "";
+  inset: -8% 4%;
+  transform: rotate(41deg);
+  border-color: #ffffff25;
+}
+.moon,
+.sun {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.moon {
+  width: 8%;
+  left: 8%;
+  top: 59%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    white,
+    var(--tone) 28%,
+    #6641b6 65%,
+    #211744
+  );
+  box-shadow: 0 0 26px #bf98ff66;
+}
+.model {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.sun {
+  width: 39%;
+  left: 39%;
+  top: 5%;
+  background: radial-gradient(
+    circle at 32% 24%,
+    #fffdda,
+    #ffcd64 40%,
+    #ff8354 72%,
+    #be496e
+  );
+  box-shadow:
+    0 0 9cqw #ffbd5c66,
+    inset -1cqw -1cqw 2cqw #ffdd9277;
+}
+.cloud,
+.cloud::before,
+.cloud::after {
+  position: absolute;
+  background: linear-gradient(#fff, #d9dfff 60%, #9076cd);
+  border-radius: 30cqw;
+}
+.cloud {
+  left: 19%;
+  top: 51%;
+  width: 53%;
+  height: 25%;
+  box-shadow:
+    0 2cqw 0 #7262b7,
+    0 5cqw 9cqw #17123c88;
+  transform: rotate(-6deg);
+}
+.cloud::before,
+.cloud::after {
+  content: "";
+  width: 49%;
+  aspect-ratio: 1;
+  bottom: 28%;
+  left: 14%;
+  background: linear-gradient(#fff, #e8ebff 70%, #d9dfff);
+}
+.cloud::after {
+  left: 53%;
+  width: 32%;
+}
+.rain {
+  position: absolute;
+  top: 83%;
+  left: 31%;
+  background: #acdfff;
+  width: 1.6cqw;
+  height: 5cqw;
+  border-radius: 1cqw;
+  box-shadow:
+    9cqw 1cqw #beabff,
+    18cqw 0 #acdfff;
+  transform: skew(-24deg);
+}
+.sheet {
+  position: absolute;
+  inset: 12% 30%;
+  border-radius: 4cqw;
+  transform: rotate(-21deg) translateX(-22%);
+  background: linear-gradient(130deg, #a8fff2, #4591ca);
+  box-shadow:
+    0 1.5cqw #5264a0,
+    0 5cqw 7cqw #10062755;
+}
+.sheet:nth-child(2) {
+  background: linear-gradient(120deg, #decaff, #8153de);
+  transform: rotate(19deg) translateX(20%);
+}
+.sheet:last-child {
+  transform: rotateY(-15deg) rotate(-7deg);
+  background: linear-gradient(145deg, white, #cdc1ff);
+  box-shadow:
+    0 1.6cqw #9c86d6,
+    0 5cqw 9cqw #160a3f77;
+}
+.sheet i {
+  position: absolute;
+  top: 18%;
+  left: 14%;
+  width: 60%;
+  height: 2cqw;
+  border-radius: 2cqw;
+  background: #bfb4df;
+  box-shadow:
+    0 5cqw #bfb4df,
+    0 10cqw #bfb4df;
+}
+.sheet strong,
+.key {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 3cqw;
+  font-size: 7cqw;
+  line-height: 1;
+  background: linear-gradient(140deg, #ff95bd, #c33274);
+  box-shadow:
+    inset 0 0.5cqw 1cqw #fff7,
+    0 1.5cqw #902252,
+    0 3cqw 5cqw #35093555;
+}
+.sheet strong {
+  left: -11%;
+  bottom: 13%;
+  padding: 3cqw 5cqw;
+  letter-spacing: 0.04em;
+}
+.terminal {
+  position: absolute;
+  inset: 12% 14% 15% 15%;
+  border: 1px solid #efe4ff80;
+  border-radius: 5cqw;
+  transform: rotateY(-20deg) rotate(7deg);
+  background: linear-gradient(140deg, #554384, #17132f 75%);
+  box-shadow:
+    0 2cqw #7560ac,
+    0 6cqw 9cqw #09042377;
+  padding: 6cqw;
+}
+.terminal i,
+.terminal span {
+  display: block;
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 3cqw;
+  background: #ff96c1;
+  box-shadow:
+    5cqw 0 #ffdb95,
+    10cqw 0 #80e6d7;
+  margin-bottom: 6cqw;
+}
+.terminal span {
+  width: 60%;
+  height: 2.3cqw;
+  background: #bc9cff;
+  box-shadow: none;
+  margin-bottom: 4cqw;
+}
+.terminal span:nth-child(3) {
+  margin-left: 9%;
+  background: #8aead9;
+  width: 72%;
+}
+.terminal span:nth-child(4) {
+  margin-left: 9%;
+  width: 48%;
+  background: #e4c9ff;
+}
+.terminal span:last-child {
+  width: 24%;
+}
+.key {
+  right: 7%;
+  bottom: 7%;
+  padding: 5cqw 4cqw;
+  font: bold 10cqw/1 monospace;
+  color: #30215f;
+  transform: rotate(-9deg);
+  background: linear-gradient(145deg, #fff, #a78aff);
+  box-shadow:
+    inset 0 0.6cqw 1cqw white,
+    0 2cqw #7153b5,
+    0 4cqw 8cqw #11093377;
+}
+@media (max-width: 700px) {
+  .hero {
+    grid-template-columns: 100%;
+    gap: 1rem;
+    text-align: center;
+    padding: 0 0 1.25rem;
+  }
+  .art {
+    grid-row: 1;
+    width: min(60vw, 14rem);
+  }
+  .copy h1 {
+    font-size: clamp(2.3rem, 10vw, 3.6rem);
+  }
+  .copy p {
+    margin-inline: auto;
+    font-size: 0.96rem;
+  }
+  .copy small {
+    font-size: 0.68rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art[data-visible="true"] .model {
+    animation: float 5s ease-in-out infinite alternate;
+  }
+  .art[data-visible="true"] .moon {
+    animation: float 3s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes float {
+    from {
+      transform: translateY(-2%) rotateY(-5deg);
+    }
+    to {
+      transform: translateY(3%) rotateY(7deg);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .copy h1 span,
+  .weather h1 {
+    color: CanvasText;
+  }
+}

@@ -21,7 +21,7 @@ import {
 } from "@/services/weather";
 import { WeatherReport } from "@/components/WeatherReport";
 import Search from "@mui/icons-material/Search";
-import { WeatherScene } from "@/components/WeatherScene";
+import { ToolHero } from "@/components/ToolHero";
 import s from "./WeatherPanel.module.css";
 
 const storageKey = "myportal-weather-cities";
@@ -161,7 +161,11 @@ export default function WeatherPanel() {
             gap: 1,
           }}
         >
-          <Typography variant="h1">Weather</Typography>
+          {report ? (
+            <Typography variant="h1">Weather</Typography>
+          ) : (
+            <Typography variant="body2">Temperature unit</Typography>
+          )}
           <ToggleButtonGroup
             exclusive
             size="small"
@@ -179,15 +183,7 @@ export default function WeatherPanel() {
           </ToggleButtonGroup>
         </Stack>
         <div className={report ? s.compact : s.intro}>
-          {!report && (
-            <>
-              <WeatherScene />
-              <div className={s.copy}>
-                <h2>Where to next?</h2>
-                <p>Explore local skies, air quality and the week ahead.</p>
-              </div>
-            </>
-          )}
+          {!report && <ToolHero kind="weather" label="Local forecast" />}
           <form
             className={s.tools}
             onSubmit={(e) => {

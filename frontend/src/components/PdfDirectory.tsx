@@ -1,3 +1,4 @@
+import { ToolHero } from "./ToolHero";
 import ArrowForward from "@mui/icons-material/ArrowForward";
 import CompressOutlined from "@mui/icons-material/CompressOutlined";
 import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
@@ -37,64 +38,7 @@ const tools = {
 export function PdfDirectory() {
   return (
     <>
-      <div className={s.hero}>
-        <div>
-          <small>NO SIGN-IN REQUIRED</small>
-          <h1>PDF Tools</h1>
-          <p>Start with the files you have. Choose a tool below.</p>
-        </div>
-        <svg
-          className={s.paperArt}
-          viewBox="0 0 220 150"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="110" cy="75" r="65" fill="#ffffff0d" stroke="#ffffff26" />
-          <g className={s.sheets}>
-            <rect
-              x="61"
-              y="31"
-              width="76"
-              height="97"
-              rx="9"
-              fill="#9ae5db"
-              transform="rotate(-14 99 80)"
-            />
-            <rect
-              x="83"
-              y="25"
-              width="77"
-              height="98"
-              rx="9"
-              fill="#c3b5fb"
-              transform="rotate(11 121 74)"
-            />
-            <path
-              d="M86 18h42l21 21v75a8 8 0 0 1-8 8H86a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8Z"
-              fill="#faf8ff"
-            />
-            <path d="M128 18v15a6 6 0 0 0 6 6h15Z" fill="#d7cafa" />
-            <path
-              d="M92 51h31m-31 10h42"
-              stroke="#b5a7d9"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <rect x="71" y="74" width="63" height="29" rx="7" fill="#5b408e" />
-            <text
-              x="102"
-              y="94"
-              textAnchor="middle"
-              fill="white"
-              fontSize="17"
-              fontWeight="700"
-              letterSpacing="2"
-            >
-              PDF
-            </text>
-          </g>
-        </svg>
-      </div>
+      <ToolHero kind="pdf" label="Private · No uploads" />
       <section aria-labelledby="all-pdf-tools">
         <div className={s.section}>
           <h2 id="all-pdf-tools">All tools</h2>
@@ -103,11 +47,7 @@ export function PdfDirectory() {
         <div className={s.grid}>
           {Object.entries(tools).map(
             ([key, { name, category, href, description, input, Icon }]) => (
-              <PortalLink
-                href={href}
-                key={key}
-                className={`${s.card} ${s[key]}`}
-              >
+              <article key={key} className={`${s.card} ${s[key]}`}>
                 <div className={s.top}>
                   <span className={s.icon}>
                     <Icon />
@@ -118,9 +58,11 @@ export function PdfDirectory() {
                 <p>{description}</p>
                 <div className={s.foot}>
                   <span>Input: {input}</span>
-                  <ArrowForward fontSize="small" />
+                  <PortalLink href={href} aria-label={`Open ${name}`}>
+                    Open <ArrowForward fontSize="small" />
+                  </PortalLink>
                 </div>
-              </PortalLink>
+              </article>
             ),
           )}
         </div>

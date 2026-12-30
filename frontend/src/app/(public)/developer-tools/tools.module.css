@@ -1,49 +1,10 @@
 .page {
   --accent: var(--mui-palette-primary-main);
-  --line: var(--mui-palette-divider);
-  --surface: var(--mui-palette-background-paper);
-  --base: var(--mui-palette-background-default);
+  --line: #c4baff30;
+  --surface: linear-gradient(145deg, #22213f, #14152b 65%);
+  --base: #0e1022;
   --muted: var(--mui-palette-text-secondary);
   overflow-wrap: anywhere;
-}
-.page header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: clamp(1.2rem, 3vw, 3rem);
-  background:
-    radial-gradient(ellipse at 100% 110%, #227f91, transparent 51%),
-    radial-gradient(ellipse at 70% -40%, #9465fc, transparent 60%),
-    linear-gradient(115deg, #211b48, #463796 80%);
-  border-radius: 26px;
-}
-.page header small {
-  letter-spacing: 0.14em;
-  font-weight: 700;
-  color: #dfd9ff;
-}
-.page header h1 {
-  font-size: clamp(1.9rem, 4vw, 3.5rem);
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-  margin: 0.45rem 0;
-}
-.page header p {
-  margin: 0;
-}
-.page header b {
-  font: 900 clamp(1.4rem, 4vw, 4rem) monospace;
-  background: linear-gradient(140deg, #f3eaff, #a38bf4);
-  color: #34246d;
-  padding: 0.5em;
-  border-radius: 0.4em;
-  box-shadow:
-    inset 2px 2px 4px #fff9,
-    0 7px #7561bf,
-    0 16px 28px #17103088;
-  transform: perspective(420px) rotateY(-20deg) rotate(8deg);
-  margin-right: 5%;
 }
 .layout {
   display: grid;
@@ -56,6 +17,9 @@
 .workspace {
   border-radius: 20px;
   background: var(--surface);
+  box-shadow:
+    inset 0 1px #ffffff0c,
+    0 16px 38px #08061950;
   border: 1px solid var(--line);
   min-width: 0;
 }
@@ -97,7 +61,8 @@
   background: var(--mui-palette-action-hover);
 }
 .page nav button[aria-pressed="true"] {
-  background: var(--accent);
+  background: linear-gradient(100deg, #e1d6ff, #ac98fa);
+  box-shadow: 0 3px #6a55b4;
   color: var(--mui-palette-primary-contrastText);
 }
 .page nav button[aria-pressed="true"] span {
@@ -230,9 +195,6 @@
   .page nav button {
     flex: none;
   }
-  .page header b {
-    margin-right: 0;
-  }
   .row {
     gap: 0.4rem;
   }
@@ -240,28 +202,9 @@
     padding-inline: 0.7rem;
   }
 }
-@media (max-width: 480px) {
-  .page header b {
-    display: none;
-  }
-  .page header small {
-    font-size: 0.7rem;
-  }
-  .page header p {
-    font-size: 0.9rem;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .page header b {
-    animation: float 3s ease-in-out infinite alternate;
-  }
   .workspace {
     animation: enter 0.22s ease-out;
-  }
-  @keyframes float {
-    to {
-      transform: perspective(420px) rotateY(8deg) rotate(3deg) translateY(-5px);
-    }
   }
   @keyframes enter {
     from {

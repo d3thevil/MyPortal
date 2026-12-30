@@ -1,5 +1,6 @@
 import Container from "@mui/material/Container";
 import DeveloperTools from "./DeveloperTools";
+import theme from "@/components/ToolHero.module.css";
 export const metadata = {
   title: "Developer Tools | MyPortal",
   description:
@@ -7,8 +8,10 @@ export const metadata = {
 };
 export default function Page() {
   return (
-    <Container component="main" sx={{ py: 4 }}>
-      <DeveloperTools />
-    </Container>
+    <div className={theme.sky}>
+      <Container component="main" sx={{ py: 4 }}>
+        <DeveloperTools />
+      </Container>
+    </div>
   );
 }

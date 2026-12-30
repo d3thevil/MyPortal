@@ -12,6 +12,7 @@ import {
 } from "./transforms";
 import Markdown from "./Markdown";
 import s from "./tools.module.css";
+import { ToolHero } from "@/components/ToolHero";
 import dynamic from "next/dynamic";
 import PlayArrow from "@mui/icons-material/PlayArrow";
 const Playground = dynamic(() => import("./Playground"), {
@@ -33,22 +34,27 @@ export default function DeveloperTools() {
   );
   return (
     <div className={s.page}>
-      <header>
-        <div>
-          <small>MYPORTAL / {tools.length + 1} UTILITIES</small>
-          <h1>Developer Tools</h1>
-          <p>Runs in your browser. No sign-in or uploads.</p>
-          <Button
-            variant="contained"
-            sx={{ mt: 2 }}
-            startIcon={<PlayArrow />}
-            onClick={() => setOpen(true)}
-          >
-            Open {compiler}
-          </Button>
-        </div>
-        <b aria-hidden="true">&lt;/&gt;</b>
-      </header>
+      <ToolHero
+        kind="code"
+        label={`${tools.length + 1} utilities · No sign-in`}
+      >
+        <Button
+          variant="contained"
+          sx={{
+            mt: 2.5,
+            borderRadius: "3rem",
+            minHeight: 46,
+            px: 2.5,
+            background: "linear-gradient(120deg,#f5f0ff,#baa6ff)",
+            color: "#21163e",
+            boxShadow: "0 5px #7054ad",
+          }}
+          startIcon={<PlayArrow />}
+          onClick={() => setOpen(true)}
+        >
+          Open {compiler}
+        </Button>
+      </ToolHero>
       {open && (
         <Playground
           initial={draft}

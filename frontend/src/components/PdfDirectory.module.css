@@ -1,38 +1,13 @@
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(4rem, 20vw, 14rem);
-  align-items: center;
-  gap: clamp(0.5rem, 2vw, 2rem);
-  padding: clamp(24px, 4vw, 52px);
-  border-radius: 26px;
-  color: white;
-  background:
-    radial-gradient(ellipse at 95% 100%, #237987, transparent 50%),
-    linear-gradient(115deg, #27204e, #54419e);
-}
-.paperArt {
-  display: block;
-  width: 100%;
-  pointer-events: none;
-}
-@keyframes paperFloat {
-  50% {
-    transform: translateY(-5px) rotate(-3deg);
-  }
-}
-.hero h1,
 .toolHeader h1 {
   margin: 6px 0;
   letter-spacing: -0.045em;
   line-height: 1.1;
   font-size: clamp(2rem, 5vw, 3.3rem);
 }
-.hero p,
 .card p {
   line-height: 1.55;
   margin: 8px 0 0;
 }
-.hero small,
 .top small,
 .toolHeader small {
   font-size: 0.76rem;
@@ -71,7 +46,16 @@
   border: 1px solid var(--mui-palette-divider);
   border-radius: 20px;
   padding: clamp(18px, 3vw, 30px);
-  background: var(--mui-palette-background-paper);
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--wash) 13%, transparent),
+      transparent 70%
+    ),
+    #191930;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 16px 35px #07051955;
   color: inherit;
   text-decoration: none;
 }
@@ -113,11 +97,11 @@
   font-weight: 650;
   color: var(--mui-palette-primary-main);
 }
-.card:hover,
-.card:focus-visible {
+.card:has(a:hover),
+.foot a:focus-visible {
   border-color: var(--mui-palette-primary-main);
 }
-.card:focus-visible,
+.foot a:focus-visible,
 .toolHeader a:focus-visible {
   outline: 3px solid var(--mui-palette-primary-main);
   outline-offset: 3px;
@@ -143,18 +127,34 @@
   font-size: clamp(1.7rem, 4vw, 2.6rem);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sheets {
-    transform-origin: center;
-    animation: paperFloat 2.2s ease-in-out infinite;
-  }
   .card,
   .foot svg {
     transition: transform 0.18s ease;
   }
-  .card:hover {
+  .card:has(a:hover) {
     transform: translateY(-2px);
   }
-  .card:hover .foot svg {
+  .card:has(a:hover) .foot svg {
     transform: translateX(3px);
   }
+}
+.card .icon {
+  box-shadow:
+    inset 1px 2px white,
+    0 4px color-mix(in srgb, var(--wash) 60%, black);
+  transform: rotate(-6deg);
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--wash);
+  color: var(--ink);
+  padding: 0 14px;
+  min-height: 44px;
+  border-radius: 30px;
+  text-decoration: none;
+}
+.foot a:hover {
+  filter: brightness(0.88);
 }
