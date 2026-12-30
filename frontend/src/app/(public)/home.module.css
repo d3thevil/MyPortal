@@ -572,56 +572,64 @@
   left: auto;
   right: 2%;
 }
-.controls,
-.dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.controls {
-  gap: 0.45rem;
-  margin: 1.5rem auto 0;
-  padding: 0.3rem;
-  width: fit-content;
-  background: #201d36;
-  border-radius: 3rem;
-  position: relative;
-  z-index: 3;
-}
 .controls button {
-  min-width: 44px;
-  height: 44px;
-  border-radius: 3rem;
-  background: #ffffff0d;
-  border: 0;
-  color: white;
-  font: inherit;
-  cursor: pointer;
-  padding: 0 0.8rem;
-}
-.controls button:hover {
-  background: #ffffff20;
-}
-.controls button:active {
-  scale: 0.95;
-}
-.dots button {
-  background: none;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  translate: 0 -50%;
+  width: clamp(44px, 4vw, 56px);
+  aspect-ratio: 1;
   padding: 0;
   display: grid;
   place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: #17152966;
+  border: 1px solid #ede6ff55;
+  color: #faf8ff;
+  border-radius: 50%;
+  box-shadow:
+    0 4px 16px #09072040,
+    inset 0 1px #ffffff18;
 }
-.dots i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2rem;
-  background: #918aaa;
+.controls button:first-child {
+  left: max(4px, 6% - 28px);
+}
+.controls button:last-child {
+  right: max(4px, 6% - 28px);
+}
+.controls button:focus-visible {
+  outline: 3px solid #dfceff;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .controls button:hover {
+    background: #8274b566;
+    border-color: #ede6ffad;
+  }
+}
+.controls button:active {
+  background: #917dcb88;
+}
+.progress {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 8%;
+  right: 8%;
+  height: 3px;
   overflow: hidden;
+  pointer-events: none;
+  border-radius: 6px;
+  background: #ffffff26;
 }
-.dots [aria-current] i {
-  width: 34px;
-  background: #d6c6ff;
+.progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--glow), #f2eaff);
+  transform-origin: left;
+  border-radius: inherit;
 }
 .counter {
   position: absolute;
@@ -640,18 +648,7 @@
       animation: arrive 0.55s ease-out both;
     }
   }
-  .dots i {
-    transition: width 0.34s;
-  }
-  .carousel[data-running="true"] [aria-current] i {
-    background: #665d84;
-  }
-  .carousel[data-running="true"] [aria-current] i:after {
-    content: "";
-    display: block;
-    height: 100%;
-    background: #eee6ff;
-    transform-origin: left;
+  .carousel[data-running="true"] .progress::after {
     animation: fill 5.5s linear;
   }
   .carousel[data-running="false"] .art *,
@@ -743,26 +740,12 @@
     }
   }
 }
-@media (max-width: 560px) {
-  .controls {
-    gap: 4px;
-    width: min(96%, 424px);
-    box-sizing: border-box;
+@media (max-width: 900px) {
+  .controls button:first-child {
+    left: 4px;
   }
-  .controls > button {
-    flex: 0 0 44px;
-    padding: 0;
-  }
-  .dots {
-    flex: 1;
-    min-width: 0;
-  }
-  .dots button {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .dots [aria-current] i {
-    width: min(85%, 34px);
+  .controls button:last-child {
+    right: 4px;
   }
 }
 .art {

@@ -118,6 +118,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
             }
           >
             {slide}
+            {i === index && <span aria-hidden="true" className={s.progress} />}
           </article>
         ))}
       </div>
@@ -127,7 +128,19 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
           aria-label="Previous feature"
           onClick={() => move(-1)}
         >
-          ←
+          <svg
+            aria-hidden="true"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
         <span
           className={s.counter}
@@ -135,21 +148,20 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
         >
           {index + 1} / {count}
         </span>
-        <div className={s.dots}>
-          {slides.map((_, i) => (
-            <button
-              type="button"
-              key={i}
-              aria-label={`Show feature ${i + 1}`}
-              aria-current={i === index ? "true" : undefined}
-              onClick={() => setIndex(i)}
-            >
-              <i />
-            </button>
-          ))}
-        </div>
         <button type="button" aria-label="Next feature" onClick={() => move(1)}>
-          →
+          <svg
+            aria-hidden="true"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
       </div>
     </div>
