@@ -8,10 +8,8 @@
   border: 1px solid var(--mui-palette-divider);
   border-radius: clamp(20px, 2vw, 36px);
   padding: clamp(18px, 2.4vw, 46px) 18% clamp(18px, 2.4vw, 46px) 3%;
-  background:
-    radial-gradient(ellipse at 100% 110%, #227f91, transparent 51%),
-    radial-gradient(ellipse at 70% -40%, #9465fc, transparent 60%),
-    linear-gradient(115deg, #211b48, #463796 80%);
+  background: var(--portal-banner);
+  box-shadow: var(--portal-depth);
 }
 .overview:before {
   content: "";
@@ -38,7 +36,7 @@
   text-decoration: underline;
 }
 .intro h1 {
-  font-size: clamp(2rem, 3.55vw, 4rem);
+  font-size: clamp(2rem, 4.4vw, 4.5rem);
   line-height: 1.15;
   margin: 0.5rem 0;
   letter-spacing: -0.04em;
@@ -56,7 +54,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #10152366;
+  background: radial-gradient(circle at 35% 25%, #59478c, #17132f);
   box-shadow:
     0 0 22px #10152344,
     inset 0 0 14px #ffffff20;
@@ -91,7 +89,8 @@
   font: inherit;
   border: 1px solid var(--mui-palette-divider);
   border-radius: clamp(14px, 1.4vw, 25px);
-  background: var(--mui-palette-background-paper);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   box-shadow:
     0 9px 16px #08032455,
     inset 0 1px 2px #ffffff24;
@@ -215,5 +214,16 @@
     to {
       transform: translateY(-4px) rotate(3deg);
     }
+  }
+}
+
+@media screen and (forced-colors: none) {
+  .intro h1 {
+    background: var(--portal-title);
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 }

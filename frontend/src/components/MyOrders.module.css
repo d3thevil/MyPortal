@@ -2,7 +2,8 @@
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--mui-palette-divider);
   border-radius: 1.25rem;
-  background: var(--mui-palette-background-paper);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   scroll-margin-top: 5rem;
 }
 .heading,

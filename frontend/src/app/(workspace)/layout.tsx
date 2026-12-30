@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { WorkspaceLayout } from "@/components/WorkspaceLayout";
+import theme from "@/components/ToolHero.module.css";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <WorkspaceLayout>{children}</WorkspaceLayout>;
+  return (
+    <div className={theme.sky}>
+      <WorkspaceLayout>{children}</WorkspaceLayout>
+    </div>
+  );
 }

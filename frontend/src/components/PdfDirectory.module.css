@@ -158,3 +158,31 @@
 .foot a:hover {
   filter: brightness(0.88);
 }
+
+@media screen and (forced-colors: none) {
+  .toolHeader h1 {
+    background: var(--portal-title);
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+}
+.toolHeader {
+  --tone: var(--wash);
+}
+.toolHeader .icon {
+  box-shadow:
+    inset 1px 2px white,
+    0 5px color-mix(in srgb, var(--wash) 54%, black),
+    0 12px 28px #120d32;
+  transform: rotate(-7deg);
+  flex-shrink: 0;
+}
+.toolHeader a {
+  color: #d1c1ff;
+}
+.toolHeader small {
+  color: var(--wash);
+}

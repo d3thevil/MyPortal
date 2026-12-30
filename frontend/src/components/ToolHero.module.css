@@ -1,4 +1,16 @@
 .sky {
+  --portal-panel: linear-gradient(145deg, #282644, #191931 70%, #15152c);
+  --portal-depth: inset 0 1px #ffffff15, 0 14px 32px #09071d42;
+  --portal-title: linear-gradient(
+    115deg,
+    #faf8ff 12%,
+    #c0a5ff 65%,
+    var(--tone, #a9dfff)
+  );
+  --portal-banner:
+    url("/home-stars.svg"),
+    radial-gradient(ellipse at 79% 45%, #7653dd66, transparent 50%),
+    linear-gradient(120deg, #1d1b38, #29234c 72%, #213757);
   min-height: calc(100svh - 72px);
   overflow: clip;
   color: #f8f7ff;
@@ -7,6 +19,13 @@
     radial-gradient(ellipse 62% 30rem at 76% 8rem, #7952d94d, transparent),
     radial-gradient(ellipse 55% 26rem at 2% 34rem, #346a9429, transparent),
     linear-gradient(#14152c, #0e0d20 80%);
+}
+@media print {
+  .sky {
+    background: none;
+    overflow: visible;
+    min-height: 0;
+  }
 }
 .hero {
   --tone: #c5abff;

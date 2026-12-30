@@ -2,7 +2,8 @@
   min-width: 0;
   padding: clamp(16px, 3vw, 32px);
   border: 1px solid var(--mui-palette-divider);
-  background: var(--mui-palette-background-paper);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   border-radius: 22px;
   overflow-wrap: anywhere;
 }
@@ -19,6 +20,8 @@
   font-weight: 600;
 }
 .panel select {
+  min-width: 0;
+  max-width: 100%;
   font: inherit;
   min-height: 44px;
   padding: 6px 10px;
@@ -68,4 +71,15 @@
 .panel span[role="status"] {
   display: block;
   margin-top: 8px;
+}
+.panel input[type="file"] + button:enabled {
+  min-height: 48px;
+  padding-inline: 1.5rem;
+  border-radius: 2rem;
+  background: linear-gradient(120deg, #f2edff, #bcabff);
+  box-shadow: 0 4px #7051b0;
+  color: #241644;
+}
+.panel input[type="file"] + button:enabled:hover {
+  filter: brightness(0.92);
 }

@@ -11,9 +11,6 @@
   min-height: calc(100svh - 65px);
   overflow: clip;
   color: #faf9ff;
-  background:
-    radial-gradient(ellipse at 24% 62%, #53329170, transparent 44%),
-    radial-gradient(ellipse at 90% 10%, #25335b80, transparent 50%), #0c0b1c;
 }
 .page[data-mode="signup"] {
   --accent: #9dcaff;
@@ -161,7 +158,13 @@
   padding: clamp(1.7rem, 3vw, 3rem);
   border: 1px solid #e8dcff30;
   border-radius: 2rem;
-  background: linear-gradient(145deg, #262641ee, #15152aed);
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--accent) 15%, transparent),
+      transparent 56%
+    ),
+    var(--portal-panel);
   box-shadow:
     inset 0 1px #fff2,
     0 30px 80px #03031666;
@@ -209,8 +212,6 @@
     gap: 0.75rem;
     align-content: center;
     padding-block: 1rem;
-    background:
-      radial-gradient(ellipse at 65% 0%, #382761, transparent 58%), #0c0b1c;
   }
   .stage {
     display: flex;
@@ -362,4 +363,14 @@
       transform: translateX(100%);
     }
   }
+}
+.content button[type="submit"] {
+  border-radius: 2rem;
+  min-height: 50px;
+  box-shadow:
+    0 4px #7051b0,
+    0 10px 24px #734dc733;
+}
+.panel {
+  border-top-color: #dbcaff70;
 }

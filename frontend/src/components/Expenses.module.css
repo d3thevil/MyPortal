@@ -30,14 +30,14 @@
   letter-spacing: -0.035em;
 }
 .page h1 {
-  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
 }
 .page h2 {
   font-size: 1.16rem;
 }
 .period,
 .tabs {
-  background: #141a2c;
+  background: #201e3b;
   border: 1px solid #424964;
   border-radius: 14px;
   gap: 0;
@@ -88,7 +88,8 @@
 .panel {
   padding: clamp(1rem, 1.65vw, 1.8rem);
   border-radius: 24px;
-  background: linear-gradient(135deg, #202940, #171f32);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   border: 1px solid #38435d;
   min-width: 0;
   box-shadow:
@@ -428,4 +429,28 @@
   .page select {
     appearance: none;
   }
+}
+
+@media screen and (forced-colors: none) {
+  .page h1 {
+    background: var(--portal-title);
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+}
+.page > header {
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--portal-banner);
+  border-radius: 1.75rem;
+  box-shadow: var(--portal-depth);
+}
+.page > header .tools {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.page > header h1 {
+  --tone: #92eadb;
 }

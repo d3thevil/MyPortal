@@ -78,7 +78,7 @@
   min-width: 44px;
 }
 .wrap :is(button:hover, button[aria-pressed="true"]) {
-  background: #58419a;
+  background: #6249a4;
 }
 .wrap button:active {
   transform: scale(0.94);
@@ -398,8 +398,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.35rem 0.9rem;
-  background: #ffffff08;
+  padding: 0.65rem 1rem;
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   border-radius: 16px;
   border: 1px solid #ffffff15;
 }
@@ -535,5 +536,37 @@
   .wrap * {
     color: black !important;
     background: white !important;
+  }
+}
+.hero input[type="search"] {
+  border-radius: 2rem;
+  padding: 0.95rem 1.35rem;
+  background: #1a1934;
+  border: 1px solid #bdabff66;
+  box-shadow: var(--portal-depth);
+}
+.hero small {
+  color: #c7b4ff;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.list > div:is(:hover, :focus-within) {
+  border-color: #baa5ff;
+}
+.list a {
+  color: #efebff;
+}
+.heading {
+  padding: clamp(0.8rem, 2vw, 2rem);
+  background: var(--portal-banner);
+  border-radius: 1.6rem;
+  margin-block: 1rem;
+}
+.heading h1 {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+@media (forced-colors: active) {
+  .wrap :is(h1, h2) {
+    color: CanvasText;
   }
 }

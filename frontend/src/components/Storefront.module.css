@@ -14,11 +14,13 @@
   gap: 1rem;
 }
 .mast {
-  background: linear-gradient(110deg, #281f45, #353054 76%, #344657);
+  background: var(--portal-banner);
+  box-shadow: var(--portal-depth);
   border-radius: 1rem;
   color: var(--mui-palette-text-primary);
   padding: clamp(1.4rem, 5vw, 4rem);
-  border-bottom: 5px solid var(--mui-palette-primary-main);
+  border: 1px solid #cfbaff38;
+  border-radius: 1.8rem;
 }
 .mast small,
 .category {
@@ -90,7 +92,8 @@
 .panel,
 .receipt {
   min-width: 0;
-  background: var(--mui-palette-background-paper);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
   border: 1px solid var(--mui-palette-divider);
   border-radius: 1rem;
 }
@@ -100,7 +103,7 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 1.45rem;
-  background: linear-gradient(155deg, #282941, #182133 68%);
+  background: var(--portal-panel);
   box-shadow: 0 10px 24px #06091433;
   overflow-wrap: anywhere;
 }
@@ -395,5 +398,36 @@
   .product {
     scroll-margin-top: 9rem;
     width: 100%;
+  }
+}
+
+@media screen and (forced-colors: none) {
+  .mast h1 {
+    background: var(--portal-title);
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+}
+.mast h1 {
+  font-size: clamp(2rem, 5vw, 4.6rem);
+  margin-block: 0.5rem;
+}
+.mast small {
+  color: #cbbaff;
+}
+.shopEmblem {
+  filter: drop-shadow(0 18px 20px #110b3280);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shopEmblem {
+    animation: arrive 0.8s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(15px) rotate(-6deg);
+    }
   }
 }

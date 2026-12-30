@@ -17,9 +17,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 24%);
   gap: 0.8rem 1rem;
   align-items: center;
-  background:
-    radial-gradient(ellipse at top right, #4d406a, transparent 70%),
-    linear-gradient(115deg, #281f45, #353054);
+  background: var(--portal-banner);
+  box-shadow: var(--portal-depth);
 }
 .hero h1 {
   margin-top: 0.35rem;
@@ -115,7 +114,8 @@
   align-items: start;
 }
 .panel {
-  background: var(--mui-palette-background-paper);
+  background: var(--portal-panel);
+  box-shadow: var(--portal-depth);
 }
 .count {
   font-size: 0.9rem;
@@ -183,4 +183,21 @@
     grid-template-columns: 2.6rem minmax(0, 1fr) auto;
     gap: 0.5rem;
   }
+}
+
+@media screen and (forced-colors: none) {
+  .hero h1 {
+    background: var(--portal-title);
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+}
+.hero h1 {
+  font-size: clamp(1.8rem, 4vw, 3.8rem);
+}
+.paper {
+  rotate: 6deg;
 }
