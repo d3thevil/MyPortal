@@ -1,5 +1,4 @@
 "use client";
-import { Ambience } from "@/components/Ambience";
 import { useState, type ReactNode } from "react";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
@@ -98,7 +97,6 @@ export default function Discover({ children }: { children: ReactNode }) {
       </section>
       {children}
       <section className={d.story}>
-        <Ambience variant="quiet" />
         <div>
           <small>JavaScript practice</small>
           <h2>
@@ -137,7 +135,6 @@ export default function Discover({ children }: { children: ReactNode }) {
         </div>
       </section>
       <section className={`${d.story} ${d.money}`}>
-        <Ambience />
         <div>
           <small>Sample monthly budget</small>
           <h2>
@@ -170,7 +167,6 @@ export default function Discover({ children }: { children: ReactNode }) {
         </div>
       </section>
       <section className={d.end}>
-        <Ambience variant="feature" />
         <h2>
           Ready for <span>your day?</span>
         </h2>

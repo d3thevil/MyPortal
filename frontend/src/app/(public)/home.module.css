@@ -4,8 +4,42 @@
   position: relative;
   isolation: isolate;
 }
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    url("/home-stars.svg") repeat,
+    radial-gradient(ellipse 78% 15% at 48% 14%, #6441b85e, transparent),
+    radial-gradient(ellipse 62% 15% at 4% 39%, #7840df35, transparent),
+    radial-gradient(ellipse 72% 22% at 92% 57%, #6741c543, transparent),
+    radial-gradient(ellipse 56% 13% at 14% 76%, #24718435, transparent),
+    radial-gradient(ellipse 74% 12% at 54% 89%, #6544c042, transparent),
+    linear-gradient(#14152c, #0c0b1c 30%, #100f24 65%, #0d1020);
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/home-stars.svg") 137px 87px / 693px 491px repeat;
+  opacity: 0.48;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky::before {
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes shimmer {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
 .main {
-  background: #0c0b1c;
   color: #faf9ff;
   overflow: clip;
   --lilac: #c8b5ff;
@@ -25,9 +59,11 @@
 .hero {
   text-align: center;
   padding: clamp(3rem, 8vh, 7rem) 0 2rem;
-  background:
-    radial-gradient(ellipse 55% 37% at 50% 63%, #8650f799, transparent),
-    radial-gradient(ellipse 90% 62% at center, #242043, transparent);
+  background: radial-gradient(
+    ellipse 55% 36% at 50% 62%,
+    #8650f76b,
+    transparent
+  );
 }
 .intro {
   padding: 0 5%;
@@ -216,60 +252,15 @@
   scroll-margin-top: 4rem;
 }
 .galleryTitle {
-  display: grid;
-  grid-template-columns: 1fr fit-content(74%) 1fr;
-  align-items: center;
-  gap: 2%;
-  margin-bottom: 2rem;
-}
-.orbit {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  overflow: clip;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 38%, #cfbfff88 1px, transparent 2px),
-    radial-gradient(circle at 84% 72%, #98ddff88 1px, transparent 2px),
-    radial-gradient(ellipse closest-side, #835eff35, transparent);
-}
-.orbit::before {
-  content: "";
-  width: min(78%, 7rem);
-  aspect-ratio: 1;
-  background: url("/portal-orbit.svg") center/contain no-repeat;
-  opacity: 0.65;
-  transform: scale(0.78);
-}
-.orbit:last-child {
-  rotate: 180deg;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .orbit::before {
-    animation: orbitDrift 12s ease-in-out infinite alternate;
-  }
-  .orbit:last-child::before {
-    animation-duration: 16s;
-    animation-delay: -8s;
-  }
-}
-@keyframes orbitDrift {
-  from {
-    transform: translateY(-5%) rotate(-18deg) scale(0.78);
-  }
-  to {
-    transform: translateY(5%) rotate(24deg) scale(0.78);
-  }
+  text-align: center;
 }
 .main h2 {
   font-size: clamp(2.6rem, 5.6vw, 6rem);
   margin-bottom: 2rem;
 }
 
-.galleryTitle h2 {
-  min-width: 0;
-  margin: 0;
-  text-align: center;
+.discover > section {
+  background: transparent;
 }
 .carousel {
   position: relative;
@@ -677,9 +668,7 @@
   height: 72px;
 }
 .directory {
-  background: #111325;
   color: #c2bfd7;
-  border-top: 1px solid #ffffff1a;
   font-size: clamp(0.875rem, 0.8vw, 1.25rem);
 }
 .directory nav {

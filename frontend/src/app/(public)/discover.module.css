@@ -10,8 +10,6 @@
   align-items: center;
   gap: 6%;
   padding: 3rem 7%;
-  background:
-    radial-gradient(ellipse at 23% 60%, #392566, transparent 48%), #0c0b1c;
 }
 .spotlight {
   text-align: center;
@@ -144,8 +142,6 @@
   gap: 6%;
   align-items: center;
   padding: 4rem 7%;
-  background:
-    radial-gradient(ellipse at 80% 50%, #49337a, transparent 55%), #14112a;
 }
 .story h2,
 .end h2 {
@@ -190,10 +186,6 @@
   min-height: 3em;
   margin-bottom: 0;
 }
-.money {
-  background:
-    radial-gradient(ellipse at 20% 55%, #173846, transparent 50%), #0e1023;
-}
 .money label {
   display: block;
   font-weight: 650;
@@ -235,7 +227,6 @@
 .end {
   text-align: center;
   padding: 4.5rem 5%;
-  background: radial-gradient(ellipse at bottom, #44327b, transparent 65%);
 }
 @media (max-width: 800px) {
   .story {
@@ -256,7 +247,6 @@
     grid-template-columns: 1fr;
     gap: 0.75rem;
     padding: 2rem 6%;
-    background: radial-gradient(ellipse at top, #312058, transparent 55%);
   }
   .spotlight {
     display: flex;

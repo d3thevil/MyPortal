@@ -6,7 +6,6 @@ import Preview from "./Preview";
 import { Art, Showcase } from "./calculators/Widget";
 import FeatureGallery from "./FeatureGallery";
 import Discover from "./Discover";
-import { Ambience } from "@/components/Ambience";
 import s from "./home.module.css";
 
 const directory = {
@@ -112,10 +111,9 @@ const tools = [
 
 export default function HomePage() {
   return (
-    <>
+    <div className={s.sky}>
       <main id="top" className={s.main}>
         <section className={s.hero}>
-          <Ambience variant="feature" />
           <div className={s.intro}>
             <h1>
               Your day. <span>One portal.</span>
@@ -129,13 +127,9 @@ export default function HomePage() {
           <Preview />
         </section>
         <section id="features" className={s.gallery}>
-          <div className={s.galleryTitle}>
-            <span className={s.orbit} aria-hidden="true" />
-            <h2>
-              What’s on <span>your list?</span>
-            </h2>
-            <span className={s.orbit} aria-hidden="true" />
-          </div>
+          <h2 className={s.galleryTitle}>
+            What’s on <span>your list?</span>
+          </h2>
           <FeatureGallery>
             {tools.map(([name, title, description, href, label, art]) => (
               <div key={name} className={s.face}>
@@ -157,7 +151,6 @@ export default function HomePage() {
         </Discover>
       </main>
       <Container component="footer" className={s.directory}>
-        <Ambience variant="quiet" />
         <nav aria-label="Footer">
           {Object.entries(directory).map(([heading, links]) => (
             <div key={heading}>
@@ -181,6 +174,6 @@ export default function HomePage() {
           </a>
         </div>
       </Container>
-    </>
+    </div>
   );
 }
