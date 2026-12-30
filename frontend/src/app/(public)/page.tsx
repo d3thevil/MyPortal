@@ -129,7 +129,6 @@ export default function HomePage() {
           <Preview />
         </section>
         <section id="features" className={s.gallery}>
-          <Ambience />
           <h2>
             What’s on <span>your list?</span>
           </h2>

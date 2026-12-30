@@ -69,9 +69,8 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
         onPointerDown={() => {
           swiped.current = false;
         }}
-        onFocus={() => {
-          setPaused(true);
-        }}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
         onTouchStart={(event) => {
           swiped.current = false;
           start.current = event.touches.length === 1 ? event.touches[0] : null;
@@ -151,11 +150,6 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
         <button type="button" aria-label="Next feature" onClick={() => move(1)}>
           →
         </button>
-        {!reduced && (
-          <button type="button" onClick={() => setPaused(!paused)}>
-            {paused ? "Play" : "Pause"}
-          </button>
-        )}
       </div>
     </div>
   );

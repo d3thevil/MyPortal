@@ -140,12 +140,16 @@ export default function Hub({ slug }: { slug?: string }) {
       </nav>
       {current ? (
         <>
-          <h1>
-            {current.name} {current.units ? "Converter" : "Calculator"}
-          </h1>
-          {star(current)} <Copy share text="" />
-          <div className={s.hero}>
-            <Widget t={current} />
+          <div className={s.heading}>
+            <h1>
+              {current.name} {current.units ? "Converter" : "Calculator"}
+            </h1>
+            <div>
+              {star(current)} <Copy share text="" />
+            </div>
+          </div>
+          <div className={s.workspace}>
+            <Widget t={current} standalone />
             <div>
               <h2>How it works</h2>
               <p>{current.formula}</p>

@@ -62,7 +62,34 @@ export function Copy({
     </button>
   );
 }
+function Result({
+  label,
+  value,
+  copy,
+  error,
+}: {
+  label: string;
+  value: string;
+  copy?: string;
+  error: string;
+}) {
+  return (
+    <div className={s.result} data-error={!!error}>
+      <div>
+        <small>{error ? "Check input" : label}</small>
+        <output aria-live="polite">{error || value}</output>
+      </div>
+      {!error && <Copy text={copy ?? value} />}
+    </div>
+  );
+}
+const groups = [
+  ["Powers", "sqrt( ^ ^2 ^3 ln( log( e ! root( base( , inv("],
+  ["Trig", "sin( cos( tan( π asin( acos( atan( abs( sinh( cosh( tanh( Ans"],
+  ["Memory", "MC MR M+ M-"],
+];
 function Pad({ advanced }: { advanced: boolean }) {
+  const [group, select] = useState(-1);
   const [input, set] = useState(""),
     [deg, D] = useState(true),
     [memory, M] = useState(0),
@@ -109,45 +136,84 @@ function Pad({ advanced }: { advanced: boolean }) {
   const keys = (list: string) => (
     <div className={s.keys}>
       {list.split(" ").map((k) => (
-        <button key={k} onClick={() => press(k)}>
-          {k}
+        <button
+          key={k}
+          data-key={k}
+          aria-label={
+            k === "⌫"
+              ? "Delete last character"
+              : k === "AC"
+                ? "All clear"
+                : undefined
+          }
+          onClick={() => press(k)}
+        >
+          {k === "sqrt("
+            ? "√"
+            : k === "^2"
+              ? "x²"
+              : k === "^3"
+                ? "x³"
+                : k === "^"
+                  ? "xʸ"
+                  : k.replace(/\($/, "") || k}
         </button>
       ))}
     </div>
   );
   return (
     <>
-      <input
-        aria-label="Expression"
-        placeholder="0"
-        value={input}
-        onChange={(e) => {
-          F(false);
-          set(e.target.value);
-        }}
-        onKeyDown={(e) => {
-          if (["Enter", "=", "Escape"].includes(e.key)) {
-            e.preventDefault();
-            press(e.key === "Escape" ? "AC" : "=");
-          }
-        }}
-      />
-      <output>{error || Number(value.toPrecision(13)).toString()}</output>
+      <div className={s.expression}>
+        <input
+          aria-label="Expression"
+          placeholder="0"
+          value={input}
+          onChange={(e) => {
+            F(false);
+            set(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (["Enter", "=", "Escape"].includes(e.key)) {
+              e.preventDefault();
+              press(e.key === "Escape" ? "AC" : "=");
+            }
+          }}
+        />
+      </div>
       {advanced && (
         <>
-          <button onClick={() => D(!deg)}>{deg ? "Degrees" : "Radians"}</button>{" "}
-          M: {memory}
-          <details open>
-            <summary>Functions</summary>
-            {keys(
-              "sin( cos( tan( π sqrt( ^ ^2 ^3 ln( log( e ! asin( acos( atan( inv( sinh( cosh( tanh( Ans root( base( , abs( MC MR M+ M-",
-            )}
-            <small>root(value, degree) · base(value, log base)</small>
-          </details>
+          <div className={s.modes}>
+            <button title="Switch angle unit" onClick={() => D(!deg)}>
+              {deg ? "DEG" : "RAD"}
+            </button>
+            {groups.map(([name], i) => (
+              <button
+                key={name}
+                aria-expanded={group === i}
+                onClick={() => select(group === i ? -1 : i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {group >= 0 && (
+            <div className={s.functions}>
+              {keys(groups[group][1])}
+              {group === 0 && (
+                <small>root(value, degree) · base(value, log base)</small>
+              )}
+              {group === 2 && <small>Memory: {memory}</small>}
+            </div>
+          )}
         </>
       )}
       {keys("AC ( ) ⌫ 7 8 9 ÷ 4 5 6 × 1 2 3 − 0 . = +")}
-      <Copy text={error ? "" : String(value)} />
+      <Result
+        label="Result"
+        value={Number(value.toPrecision(13)).toString()}
+        copy={String(value)}
+        error={error}
+      />
       <details>
         <summary>History · {history.length}</summary>
         {history.map((x, i) => (
@@ -181,17 +247,17 @@ function Converter({ units: u }: { units: Record<string, number> }) {
   return (
     <>
       {pair.map((a, i) => (
-        <div key={i}>
+        <div className={s.conversion} key={i}>
           {i === 1 && (
             <button
               aria-label="Swap units"
               onClick={() => P([...pair].reverse())}
             >
-              ⇅ Swap
+              <span>⇅</span> Swap
             </button>
           )}
           <label>
-            {i ? "To" : "From"}
+            {side === i ? "From" : "To"}
             <select
               value={a}
               onChange={(e) =>
@@ -224,16 +290,25 @@ function Converter({ units: u }: { units: Record<string, number> }) {
           onChange={(e) => D(+e.target.value)}
         />
       </label>
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : (
+      <Result
+        label={`Converted · ${pair[1 - side]}`}
+        value={result}
+        error={error}
+      />
+      {!error && (
         <>
-          <Copy text={result} />
           <details>
             <summary>All equivalents</summary>
             {names.map((n) => (
               <p key={n}>
-                {get(n)} {n}
+                {(() => {
+                  try {
+                    return get(n);
+                  } catch {
+                    return "Out of range";
+                  }
+                })()}{" "}
+                {n}
               </p>
             ))}
           </details>
@@ -266,53 +341,64 @@ function Fields({ t }: { t: Tool }) {
       : x;
   return (
     <>
-      {["Finance", "Business"].includes(t.group) && (
-        <label>
-          Currency for monetary values
-          <select value={currency} onChange={(e) => C(e.target.value)}>
-            {["INR", "USD", "EUR", "GBP", "JPY", "AED"].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {t.fields.map((f, i) => (
-        <label key={f}>
-          {f}
-          <input
-            type="number"
-            step="any"
-            value={v[i]}
-            onChange={(e) => V(v.map((x, j) => (i === j ? e.target.value : x)))}
-          />
-        </label>
-      ))}
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : (
-        <>
-          <output>
-            {Object.entries(out).map(([f, x]) => (
-              <div key={f}>
-                <small>{f} </small>
-                {format(x)}
-              </div>
-            ))}
-          </output>
-          <Copy
-            text={Object.entries(out)
-              .map(([k, x]) => `${k}: ${x}`)
-              .join("\n")}
-          />
-        </>
-      )}
+      <div className={s.fields}>
+        {["Finance", "Business"].includes(t.group) && (
+          <label>
+            Currency
+            <select value={currency} onChange={(e) => C(e.target.value)}>
+              {["INR", "USD", "EUR", "GBP", "JPY", "AED"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {t.fields.map((f, i) => (
+          <label key={f}>
+            {f}
+            <input
+              type="number"
+              step="any"
+              value={v[i]}
+              onChange={(e) =>
+                V(v.map((x, j) => (i === j ? e.target.value : x)))
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <Result
+        label={Object.keys(out)[0] ?? "Result"}
+        value={format(Object.values(out)[0] ?? "")}
+        error={error}
+        copy={Object.entries(out)
+          .map(([k, x]) => `${k}: ${x}`)
+          .join("\n")}
+      />
+      {Object.entries(out)
+        .slice(1)
+        .map(([f, x]) => (
+          <div className={s.row} key={f}>
+            <span>{f}</span>
+            <strong>{format(x)}</strong>
+          </div>
+        ))}
     </>
   );
 }
-export function Widget({ t }: { t: Tool }) {
+export function Widget({
+  t,
+  standalone = false,
+}: {
+  t: Tool;
+  standalone?: boolean;
+}) {
   const [version, R] = useState(0);
   return (
     <div className={s.panel}>
+      <div className={s.toolbar}>
+        <span>{t.name}</span>
+        <button onClick={() => R(version + 1)}>↺ Reset</button>
+      </div>
       <div key={version}>
         {t.units ? (
           <Converter units={t.units} />
@@ -322,12 +408,15 @@ export function Widget({ t }: { t: Tool }) {
           <Pad advanced={t.slug === "scientific"} />
         )}
       </div>
-      <button onClick={() => R(version + 1)}>Reset</button>{" "}
-      <PortalLink
-        href={"/calculators/" + (t.slug === "standard" ? "scientific" : t.slug)}
-      >
-        {t.slug === "standard" ? "Scientific" : t.name} ↗
-      </PortalLink>
+      {(!standalone || t.slug === "standard") && (
+        <PortalLink
+          href={
+            "/calculators/" + (t.slug === "standard" ? "scientific" : t.slug)
+          }
+        >
+          {t.slug === "standard" ? "Scientific" : t.name} ↗
+        </PortalLink>
+      )}
     </div>
   );
 }
