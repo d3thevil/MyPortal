@@ -122,7 +122,22 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
           </article>
         ))}
       </div>
-      <div className={s.controls}>
+      <div
+        className={s.controls}
+        onPointerMove={(event) => {
+          const button = event.target;
+          if (
+            event.pointerType === "mouse" &&
+            button instanceof HTMLButtonElement &&
+            !reduced
+          ) {
+            button.style.setProperty(
+              "--pointer-y",
+              `${event.nativeEvent.offsetY}px`,
+            );
+          }
+        }}
+      >
         <button
           type="button"
           aria-label="Previous feature"

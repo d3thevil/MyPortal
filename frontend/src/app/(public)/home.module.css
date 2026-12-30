@@ -422,13 +422,14 @@
   background: transparent;
 }
 .carousel {
+  --edge: 12%;
   position: relative;
   isolation: isolate;
 }
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  width: 76%;
+  width: calc(100% - 2 * var(--edge));
   margin: auto;
   perspective: 1500px;
   touch-action: pan-y pinch-zoom;
@@ -575,41 +576,68 @@
 .controls button {
   position: absolute;
   z-index: 3;
-  top: 50%;
-  translate: 0 -50%;
-  width: clamp(44px, 4vw, 56px);
-  aspect-ratio: 1;
+  inset-block: 10%;
+  width: var(--edge);
   padding: 0;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   cursor: pointer;
   touch-action: manipulation;
-  background: #17152966;
-  border: 1px solid #ede6ff55;
+  background: none;
+  border: none;
   color: #faf8ff;
-  border-radius: 50%;
-  box-shadow:
-    0 4px 16px #09072040,
-    inset 0 1px #ffffff18;
+  opacity: 0;
 }
 .controls button:first-child {
-  left: max(4px, 6% - 28px);
+  left: 0;
+  border-radius: 2rem 0 0 2rem;
 }
 .controls button:last-child {
-  right: max(4px, 6% - 28px);
+  right: 0;
+  border-radius: 0 2rem 2rem 0;
+}
+.controls button::before,
+.controls svg {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: var(--y, 50%);
+  translate: -50% -50%;
+}
+.controls button::before {
+  content: "";
+  width: 180%;
+  height: 320px;
+  background: radial-gradient(
+    ellipse closest-side,
+    #cdbaff88,
+    #936aff40 48%,
+    transparent
+  );
+}
+.controls svg {
+  filter: drop-shadow(0 2px 5px #130d35);
+  width: 30px;
+  height: 30px;
 }
 .controls button:focus-visible {
+  opacity: 1;
   outline: 3px solid #dfceff;
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 @media (hover: hover) and (pointer: fine) {
   .controls button:hover {
-    background: #8274b566;
-    border-color: #ede6ffad;
+    opacity: 1;
+    --y: clamp(24px, var(--pointer-y, 50%), 100% - 24px);
   }
 }
 .controls button:active {
-  background: #917dcb88;
+  background: #ad95ff30;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .controls button {
+    transition: opacity 0.18s ease;
+  }
 }
 .progress {
   position: absolute;
@@ -662,8 +690,8 @@
   }
 }
 @media (max-width: 900px) {
-  .grid {
-    width: 86%;
+  .carousel {
+    --edge: 7%;
   }
   .face {
     padding: 1.6rem 6%;
@@ -677,8 +705,11 @@
   }
 }
 @media (max-width: 740px) {
-  .grid {
-    width: 89%;
+  .controls button {
+    display: none;
+  }
+  .carousel {
+    --edge: 5.5%;
   }
   .face {
     display: flex;
@@ -738,14 +769,6 @@
         transform 0.25s ease-out,
         opacity 0.18s;
     }
-  }
-}
-@media (max-width: 900px) {
-  .controls button:first-child {
-    left: 4px;
-  }
-  .controls button:last-child {
-    right: 4px;
   }
 }
 .art {
