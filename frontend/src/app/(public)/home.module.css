@@ -221,6 +221,11 @@
   font-size: clamp(2.6rem, 5.6vw, 6rem);
   margin-bottom: 2rem;
 }
+@media (min-width: 741px) {
+  .grid .tile:last-child {
+    grid-column: 1/-1;
+  }
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

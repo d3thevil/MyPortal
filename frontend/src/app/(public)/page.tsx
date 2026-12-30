@@ -3,6 +3,7 @@ import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
+import { Art, Showcase } from "./calculators/Widget";
 import FeatureGallery from "./FeatureGallery";
 import Discover from "./Discover";
 import { Ambience } from "@/components/Ambience";
@@ -10,6 +11,10 @@ import s from "./home.module.css";
 
 const directory = {
   Explore: [
+    ["Calculator Hub", "/calculators"],
+    ["Scientific Calculator", "/calculators/scientific"],
+    ["EMI Calculator", "/calculators/emi"],
+    ["Unit Converter", "/calculators/length"],
     ["Weather", "/weather"],
     ["Developer Tools", "/developer-tools"],
     ["Electronics shop", "/shop"],
@@ -95,6 +100,14 @@ const tools = [
       alt=""
     />,
   ],
+  [
+    "Calculator Hub",
+    "Every calculation. One place.",
+    "Calculate loans, convert units and solve everyday math.",
+    "/calculators",
+    "Explore calculators",
+    <Art key="calc" small />,
+  ],
 ] as const;
 
 export default function HomePage() {
@@ -136,6 +149,7 @@ export default function HomePage() {
             ))}
           </FeatureGallery>
         </section>
+        <Showcase />
         <Discover />
       </main>
       <Container component="footer" className={s.directory}>
@@ -153,8 +167,8 @@ export default function HomePage() {
           ))}
         </nav>
         <p>
-          Weather, PDF tools and Developer Tools are available without an
-          account. Sign in to manage tasks, track expenses and shop.
+          Calculator Hub, Weather, PDF tools and Developer Tools are available
+          without an account. Sign in to manage tasks, track expenses and shop.
         </p>
         <div className={s.footer}>
           <small>© {new Date().getFullYear()} MyPortal</small>

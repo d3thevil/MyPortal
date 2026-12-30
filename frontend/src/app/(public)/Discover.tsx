@@ -9,6 +9,18 @@ import { ShortcutArt } from "./ShortcutArt";
 
 const shortcuts = [
   [
+    "loan",
+    "Calculate monthly EMI",
+    "Compare payments across loan terms.",
+    "/calculators/emi",
+  ],
+  [
+    "measure",
+    "Convert measurements",
+    "Switch between metric and imperial lengths.",
+    "/calculators/length",
+  ],
+  [
     "photos",
     "Make a photo PDF",
     "Arrange your pictures in order, then export a single file.",

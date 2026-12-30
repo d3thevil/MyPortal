@@ -15,6 +15,7 @@ import { authError } from "@/services/auth";
 import PersonAddOutlined from "@mui/icons-material/PersonAddOutlined";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
+import CalculateOutlined from "@mui/icons-material/CalculateOutlined";
 import { usePathname } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
 import { PortalBrand } from "./PortalBrand";
@@ -117,6 +118,7 @@ function NavigationMenu({ path }: { path: string }) {
     { href: "/weather", label: "Weather", Icon: WbSunnyOutlined },
     { href: "/pdf-tools", label: "PDF Tools", Icon: DescriptionOutlined },
     { href: "/developer-tools", label: "Developer Tools", Icon: CodeRounded },
+    { href: "/calculators", label: "Calculator Hub", Icon: CalculateOutlined },
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
@@ -172,7 +174,8 @@ function NavigationMenu({ path }: { path: string }) {
             aria-current={
               path === href
                 ? "page"
-                : href === "/pdf-tools" && path.startsWith("/pdf-tools/")
+                : ["/pdf-tools", "/calculators"].includes(href) &&
+                    path.startsWith(`${href}/`)
                   ? "location"
                   : undefined
             }

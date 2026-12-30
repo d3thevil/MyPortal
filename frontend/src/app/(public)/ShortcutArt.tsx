@@ -1,4 +1,32 @@
 const illustrations = {
+  loan: (
+    <g transform="rotate(12 50 50)">
+      <rect x="18" y="7" width="64" height="86" rx="12" fill="#c2b5ff" />
+      <rect x="26" y="15" width="48" height="20" rx="5" fill="#312854" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle
+          key={i}
+          cx={33 + (i % 3) * 17}
+          cy={47 + Math.floor(i / 3) * 16}
+          r="6"
+          fill={i === 8 ? "#7353cf" : "white"}
+        />
+      ))}
+    </g>
+  ),
+  measure: (
+    <g transform="rotate(-35 50 50)">
+      <rect x="4" y="32" width="92" height="36" rx="6" fill="#ffe39b" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <path
+          key={i}
+          stroke="#322654"
+          strokeWidth="3"
+          d={`M${10 + 10 * i} 32v${i % 2 ? 10 : 20}`}
+        />
+      ))}
+    </g>
+  ),
   photos: (
     <>
       <rect
