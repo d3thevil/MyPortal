@@ -26,6 +26,9 @@ function read(key: string): string[] {
 const popular = [
   "scientific",
   "emi",
+  "fd",
+  "rd",
+  "loan-comparison",
   "sip",
   "gst",
   "percentage",
@@ -165,7 +168,10 @@ export default function Hub({ slug }: { slug?: string }) {
                   <summary>Example</summary>
                   {current.fields.map((f, i) => (
                     <p key={f}>
-                      {f}: {current.defaults[i]}
+                      {f}:{" "}
+                      {Object.entries(current.choices?.[f] ?? {}).find(
+                        ([, value]) => value === current.defaults[i],
+                      )?.[0] ?? current.defaults[i]}
                     </p>
                   ))}
                   {Object.entries(current.run!(...current.defaults)).map(

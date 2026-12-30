@@ -212,11 +212,18 @@
 .gallery {
   width: min(92%, 1240px);
   margin: auto;
-}
-.gallery {
   padding: 2rem 0;
-  background: radial-gradient(ellipse closest-side, #5c42994a, transparent);
   scroll-margin-top: 4rem;
+}
+.galleryBackdrop {
+  position: absolute;
+  inset: 0 -4%;
+  z-index: -1;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, transparent, black 8% 92%, transparent),
+    linear-gradient(transparent, black 12% 88%, transparent);
+  mask-composite: intersect;
 }
 .main h2 {
   font-size: clamp(2.6rem, 5.6vw, 6rem);

@@ -131,6 +131,8 @@ export type Tool = {
   formula: string;
   fields: string[];
   defaults: number[];
+  choices?: Record<string, Record<string, number>>;
+  money?: boolean;
   run?: (...v: number[]) => Output;
   units?: Record<string, number>;
   tags?: string;
@@ -173,22 +175,26 @@ export const mini = [
     [500, 20],
     (a, b) => ({ Result: (a * b) / 100 }),
   ),
-  tool(
-    "Finance",
-    "EMI",
-    "Fixed loan · monthly rate i = annual % ÷ 1200. Payment = Pi / (1 − (1+i)⁻ⁿ), or P/n at zero interest. No fees.",
-    "Principal|Annual rate (%)|Months",
-    [120000, 8, 12],
-    (p, r, n) => {
-      const m = emi(p, r, n);
-      return {
-        "Monthly EMI": m,
-        Interest: r ? m * n - p : 0,
-        Repayment: m * n,
-      };
-    },
-    "loan",
-  ),
+  {
+    ...tool(
+      "Finance",
+      "Loan EMI",
+      "Fixed loan · monthly rate i = annual % ÷ 1200. Payment = Pi / (1 − (1+i)⁻ⁿ), or P/n at zero interest. No fees.",
+      "Principal|Annual rate (%)|Months",
+      [120000, 8, 12],
+      (p, r, n) => {
+        const m = emi(p, r, n);
+        return {
+          "Monthly EMI": m,
+          Interest: r ? m * n - p : 0,
+          Repayment: m * n,
+        };
+      },
+      "loan emi mortgage home loan car loan personal loan education loan installments",
+    ),
+    slug: "emi",
+    money: true,
+  },
 ];
 export function unit(
   name: string,

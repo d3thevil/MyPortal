@@ -335,9 +335,14 @@ function Fields({ t }: { t: Tool }) {
   }
   const format = (x: number | string) =>
     typeof x === "number"
-      ? x.toLocaleString(currency === "INR" ? "en-IN" : "en-US", {
-          maximumSignificantDigits: 12,
-        })
+      ? x.toLocaleString(
+          currency === "INR" ? "en-IN" : "en-US",
+          t.money
+            ? { style: "currency", currency }
+            : {
+                maximumSignificantDigits: 12,
+              },
+        )
       : x;
   return (
     <>
@@ -355,14 +360,29 @@ function Fields({ t }: { t: Tool }) {
         {t.fields.map((f, i) => (
           <label key={f}>
             {f}
-            <input
-              type="number"
-              step="any"
-              value={v[i]}
-              onChange={(e) =>
-                V(v.map((x, j) => (i === j ? e.target.value : x)))
-              }
-            />
+            {t.choices?.[f] ? (
+              <select
+                value={v[i]}
+                onChange={(e) =>
+                  V(v.map((x, j) => (i === j ? e.target.value : x)))
+                }
+              >
+                {Object.entries(t.choices[f]).map(([name, value]) => (
+                  <option key={name} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="number"
+                step="any"
+                value={v[i]}
+                onChange={(e) =>
+                  V(v.map((x, j) => (i === j ? e.target.value : x)))
+                }
+              />
+            )}
           </label>
         ))}
       </div>

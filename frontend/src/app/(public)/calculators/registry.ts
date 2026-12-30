@@ -7,6 +7,7 @@ import {
   factorial,
   type Tool,
 } from "./core";
+import { financeTools } from "./finance";
 const pi = Math.PI;
 const positive = (...xs: number[]) =>
   check(
@@ -36,6 +37,7 @@ const metric = (symbol: string) => ({
 });
 export const tools: Tool[] = [
   ...mini,
+  ...financeTools,
   tool(
     "Basic",
     "Scientific",
