@@ -74,8 +74,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .field::before,
-  .field::after {
+  .field:where(:not(.canvas))::before,
+  .field:where(:not(.canvas))::after {
     animation: glide 12s ease-in-out infinite alternate;
   }
   .field::after {

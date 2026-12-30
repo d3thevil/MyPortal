@@ -37,8 +37,7 @@ export function SiteHeader() {
         borderColor: "divider",
         zIndex: "appBar",
         top: 0,
-        background: "rgba(19, 25, 47, .9)",
-        backdropFilter: "blur(18px)",
+        background: "#13192f",
       }}
     >
       <Container>

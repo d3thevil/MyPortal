@@ -232,8 +232,11 @@
     animation-delay: -5s;
     animation-duration: 11s;
   }
-  .planet i {
-    animation: cloudBands 23s ease-in-out infinite alternate;
+  .preview[data-visible="false"] .planet,
+  .preview[data-visible="false"] .stack,
+  .carousel[data-visible="false"] .art > *,
+  .tile:not([data-position="current"]) .art > * {
+    animation-play-state: paused;
   }
 }
 @keyframes planetFloat {
@@ -244,15 +247,6 @@
   to {
     translate: 0 8%;
     rotate: -29deg;
-  }
-}
-@keyframes cloudBands {
-  to {
-    background-position:
-      0 0,
-      0 0,
-      0 100%,
-      0 0;
   }
 }
 @media print {
@@ -1011,20 +1005,21 @@
       translate: 0 -9px;
     }
   }
-  @supports (animation-timeline: view()) {
-    /* Keep each reveal on one reversible timeline, including the first visible pixel. */
-    .hero,
-    .galleryTitle,
-    .carousel,
-    .discover section,
-    .directory {
-      animation: reveal linear both;
-      animation-timeline: view();
-    }
-    .preview {
-      animation: depart linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
+  @media (min-width: 741px) {
+    @supports (animation-timeline: view()) {
+      .hero,
+      .galleryTitle,
+      .carousel,
+      .discover section,
+      .directory {
+        animation: reveal linear both;
+        animation-timeline: view();
+      }
+      .preview {
+        animation: depart linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
     }
   }
 }

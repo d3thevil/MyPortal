@@ -53,6 +53,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
       aria-label="Featured tools"
       aria-roledescription="carousel"
       className={s.carousel}
+      data-visible={visible}
       data-running={visible && !paused && !touching && !reduced}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

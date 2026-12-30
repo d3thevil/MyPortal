@@ -42,6 +42,7 @@ export default function Preview() {
   return (
     <div
       className={s.preview}
+      data-visible={visible}
       ref={preview}
       role="group"
       aria-roledescription="carousel"
