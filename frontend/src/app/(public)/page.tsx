@@ -105,8 +105,26 @@ const tools = [
     "Calculate loans, convert units and solve everyday math.",
     "/calculators",
     "Explore calculators",
-    <span key="calc" className={s.sigma}>
-      ∑
+    <span key="calc" className={s.mathIcon}>
+      <svg
+        viewBox="0 0 100 100"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+      >
+        <path d="M12 25h26M25 12v26M62 25h26M15 65l20 20M15 85l20-20" />
+        <rect
+          x="53"
+          y="53"
+          width="44"
+          height="44"
+          rx="14"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path d="M65 69h20M65 81h20" stroke="#ede8ff" />
+      </svg>
     </span>,
   ],
 ] as const;

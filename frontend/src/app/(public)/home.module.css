@@ -685,7 +685,7 @@
     display: none;
   }
   .carousel {
-    --edge: 5.5%;
+    --edge: 4%;
   }
   .face {
     display: flex;
@@ -693,29 +693,69 @@
     flex-direction: column;
     text-align: center;
     min-height: 0;
-    padding: 1.5rem 0.8rem 0;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 clamp(1rem, 5vw, 2rem) 2.2rem;
   }
   .tile {
-    border-radius: 1.6rem;
+    border-radius: 1.8rem;
+    border: 1px solid color-mix(in srgb, var(--glow) 34%, #ffffff0a);
     background:
       radial-gradient(
-        ellipse at bottom,
-        color-mix(in srgb, var(--glow) 48%, transparent),
-        transparent 65%
+        ellipse 85% 49% at 50% 12%,
+        color-mix(in srgb, var(--glow) 38%, transparent),
+        transparent
       ),
-      #191730;
+      linear-gradient(160deg, #24213f, #131329 80%);
+  }
+  .tile small {
+    font-size: 0.72rem;
+    color: color-mix(in srgb, var(--glow) 48%, white);
+    letter-spacing: 0.14em;
   }
   .tile h3 {
-    font-size: clamp(1.55rem, 7vw, 2.1rem);
-    margin-top: 0.6rem;
+    font-size: clamp(1.6rem, 7.6vw, 2.1rem);
+    max-width: 17ch;
+    text-wrap: balance;
+    line-height: 1.1;
+    margin-top: 0.55rem;
   }
   .tile p {
-    font-size: 0.95rem;
-    margin: 0.7rem auto 1rem;
+    font-size: clamp(0.9rem, 3.8vw, 1rem);
+    line-height: 1.45;
+    color: #cbc9df;
+    margin: 0.65rem auto 1.2rem;
   }
-  .tile .art {
-    height: 214px;
-    scale: 0.73;
+  .tile a {
+    margin-top: auto;
+    justify-content: center;
+    width: min(100%, 18rem);
+    box-sizing: border-box;
+    padding-inline: 0.65rem;
+    font-size: 0.93rem;
+    background: linear-gradient(
+      115deg,
+      #faf8ff,
+      color-mix(in srgb, var(--glow) 42%, white)
+    );
+  }
+  .tile .art,
+  .tile:not([data-position="current"]) .art {
+    order: -1;
+    width: min(118%, 340px);
+    height: clamp(178px, 49vw, 210px);
+    scale: 0.68;
+  }
+  .tile .art::before {
+    inset: 21% -4%;
+  }
+  .tile .art::after {
+    inset: 19% 0;
+  }
+  .tile .progress {
+    left: 15%;
+    right: 15%;
+    bottom: 15px;
   }
   /* Keep the artwork at its final size even during rapid direction changes. */
   .grid .tile {
@@ -731,7 +771,6 @@
     position: relative;
     inset: auto;
     translate: none;
-    width: auto;
   }
   .tile:is([data-position="previous"], [data-position="next"]) {
     transform: translateX(-6%);
@@ -1110,20 +1149,21 @@
     transform: perspective(1000px) rotateX(-18deg) scale(0.86);
   }
 }
-.sigma {
+.mathIcon {
   display: grid;
   place-items: center;
-  width: min(58%, 155px);
+  width: 150px;
   aspect-ratio: 1;
   border-radius: 28%;
   background: linear-gradient(145deg, #f1eaff, #ae93ff 52%, #7651db);
   color: #271955;
-  font:
-    bold clamp(4rem, 9vw, 7rem)/1 Georgia,
-    serif;
   box-shadow:
     inset 2px 3px 6px #fff9,
     0 10px #523599,
     0 20px 35px #13073966;
   transform: rotate(-12deg);
+}
+.mathIcon svg {
+  width: 78%;
+  height: 78%;
 }
