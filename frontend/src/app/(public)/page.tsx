@@ -3,6 +3,7 @@ import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
+import FeatureGallery from "./FeatureGallery";
 import Discover from "./Discover";
 import { Ambience } from "@/components/Ambience";
 import s from "./home.module.css";
@@ -119,19 +120,21 @@ export default function HomePage() {
           <h2>
             What’s on <span>your list?</span>
           </h2>
-          <div className={s.grid}>
+          <FeatureGallery>
             {tools.map(([name, title, description, href, label, art]) => (
-              <PortalLink key={name} href={href} className={s.tile}>
+              <div key={name} className={s.face}>
                 <small>{name}</small>
                 <h3>{title}</h3>
                 <p>{description}</p>
-                <strong>{label} ↗</strong>
+                <PortalLink href={href}>
+                  {label} <span aria-hidden="true">↗</span>
+                </PortalLink>
                 <div aria-hidden="true" className={s.art}>
                   {art}
                 </div>
-              </PortalLink>
+              </div>
             ))}
-          </div>
+          </FeatureGallery>
         </section>
         <Discover />
       </main>
