@@ -94,6 +94,7 @@ const tools = [
     <Image
       key="shop"
       src="/shop/portal-bag.svg"
+      loading="eager"
       width={230}
       height={210}
       alt=""

@@ -668,8 +668,10 @@
       opacity 0.48s,
       visibility 0.72s;
   }
-  .tile[data-position="current"] .face {
-    animation: arrive 0.55s ease-out both;
+  @media (min-width: 741px) {
+    .tile[data-position="current"] .face {
+      animation: arrive 0.55s ease-out both;
+    }
   }
   .dots i {
     transition: width 0.34s;
@@ -744,17 +746,34 @@
     height: 214px;
     scale: 0.73;
   }
+  /* Keep the artwork at its final size even during rapid direction changes. */
+  .grid .tile {
+    transform: none;
+  }
+  .tile .face {
+    visibility: hidden;
+  }
+  .tile[data-position="current"] .face {
+    visibility: visible;
+  }
   .tile:not([data-position="current"]) .art {
     position: relative;
     inset: auto;
     translate: none;
-    visibility: hidden;
+    width: auto;
   }
   .tile:is([data-position="previous"], [data-position="next"]) {
-    transform: translateX(-16%) rotateY(26deg) scale(0.89);
+    transform: translateX(-6%);
   }
   .tile[data-position="next"] {
-    transform: translateX(16%) rotateY(-26deg) scale(0.89);
+    transform: translateX(6%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .grid .tile {
+      transition:
+        transform 0.25s ease-out,
+        opacity 0.18s;
+    }
   }
 }
 @media (max-width: 560px) {
@@ -1013,9 +1032,11 @@
       scale 0.5s,
       translate 0.5s;
   }
-  .tile a:is(:hover, :focus-visible) + .art > * {
-    scale: 1.08;
-    translate: 0 -9px;
+  @media (hover: hover) and (pointer: fine) and (min-width: 741px) {
+    .tile a:is(:hover, :focus-visible) + .art > * {
+      scale: 1.08;
+      translate: 0 -9px;
+    }
   }
   @supports (animation-timeline: view()) {
     /* Keep each reveal on one reversible timeline, including the first visible pixel. */
