@@ -624,13 +624,14 @@
   border-radius: 6px;
   background: #ffffff26;
 }
-.progress::after {
-  content: "";
+.progress > span {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--glow), #f2eaff);
   transform-origin: left;
   border-radius: inherit;
+  /* The fill is the autoplay clock. Hold its position during touch or focus. */
+  animation: fill 5.5s linear both paused;
 }
 .counter {
   position: absolute;
@@ -651,8 +652,8 @@
       animation: arrive 0.55s ease-out both;
     }
   }
-  .carousel[data-running="true"] .progress::after {
-    animation: fill 5.5s linear;
+  .carousel[data-running="true"] .progress > span {
+    animation-play-state: running;
   }
   .carousel[data-running="false"] .art *,
   .tile[inert] .art * {

@@ -37,11 +37,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (reduced || paused || !visible || touching) return;
-    const id = window.setTimeout(() => setIndex((index + 1) % count), 5500);
-    return () => window.clearTimeout(id);
-  }, [reduced, paused, visible, touching, index, count]);
+  const running = visible && !paused && !touching && !reduced;
 
   function move(step: number) {
     setIndex((current) => (current + step + count) % count);
@@ -54,7 +50,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
       aria-roledescription="carousel"
       className={s.carousel}
       data-visible={visible}
-      data-running={visible && !paused && !touching && !reduced}
+      data-running={running}
       onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
@@ -70,9 +66,10 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
         onPointerDown={() => {
           swiped.current = false;
         }}
-        onFocus={() => setPaused(true)}
+        onFocus={(event) => setPaused(event.target.matches(":focus-visible"))}
         onBlur={() => setPaused(false)}
         onTouchStart={(event) => {
+          setPaused(false);
           swiped.current = false;
           start.current = event.touches.length === 1 ? event.touches[0] : null;
           setTouching(true);
@@ -82,6 +79,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
           setTouching(false);
         }}
         onTouchEnd={(event) => {
+          if (event.touches.length) return;
           setTouching(false);
           if (!start.current) return;
           const end = event.changedTouches[0];
@@ -118,7 +116,11 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
             }
           >
             {slide}
-            {i === index && <span aria-hidden="true" className={s.progress} />}
+            {i === index && !reduced && (
+              <span aria-hidden="true" className={s.progress}>
+                <span onAnimationEnd={() => move(1)} />
+              </span>
+            )}
           </article>
         ))}
       </div>
