@@ -744,17 +744,25 @@
   }
 }
 @media (max-width: 560px) {
-  .dots {
-    display: none;
-  }
-  .counter {
-    position: static;
-    clip-path: none;
-    min-width: 3rem;
-    text-align: center;
-  }
   .controls {
-    gap: 0.35rem;
+    gap: 4px;
+    width: min(96%, 424px);
+    box-sizing: border-box;
+  }
+  .controls > button {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  .dots {
+    flex: 1;
+    min-width: 0;
+  }
+  .dots button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .dots [aria-current] i {
+    width: min(85%, 34px);
   }
 }
 .art {
