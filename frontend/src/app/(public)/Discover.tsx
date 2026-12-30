@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
@@ -57,7 +57,7 @@ const shortcuts = [
   ],
 ] as const;
 
-export default function Discover({ children }: { children: ReactNode }) {
+export default function Discover() {
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState("");
   const [spent, setSpent] = useState(720);
@@ -95,7 +95,32 @@ export default function Discover({ children }: { children: ReactNode }) {
           ))}
         </div>
       </section>
-      {children}
+      <section className={d.story} aria-labelledby="numbers-title">
+        <div>
+          <small>Calculator Hub</small>
+          <h2 id="numbers-title">
+            Numbers, <span>made simple.</span>
+          </h2>
+          <p>
+            Compare monthly payments, convert measurements or solve an equation.
+            Choose from 70 tools.
+          </p>
+          <PortalLink href="/calculators">Explore Calculator Hub →</PortalLink>
+        </div>
+        <div className={d.picks}>
+          {[
+            ["%", "Loan payments", "emi"],
+            ["π", "Scientific math", "scientific"],
+            ["↔", "Length conversion", "length"],
+          ].map(([symbol, name, slug]) => (
+            <PortalLink key={slug} href={`/calculators/${slug}`}>
+              <b aria-hidden="true">{symbol}</b>
+              {name}
+              <span aria-hidden="true">↗</span>
+            </PortalLink>
+          ))}
+        </div>
+      </section>
       <section className={d.story}>
         <div>
           <small>JavaScript practice</small>

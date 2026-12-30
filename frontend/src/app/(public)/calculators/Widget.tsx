@@ -6,8 +6,6 @@ import {
   check,
   evaluate,
   finite,
-  lengthTool,
-  mini,
   type Tool,
   type Output,
 } from "./core";
@@ -66,20 +64,22 @@ function Result({
   label,
   value,
   copy,
+  pending = false,
   error,
 }: {
   label: string;
   value: string;
   copy?: string;
+  pending?: boolean;
   error: string;
 }) {
   return (
-    <div className={s.result} data-error={!!error}>
+    <div className={s.result} data-error={!!error && !pending}>
       <div>
-        <small>{error ? "Check input" : label}</small>
-        <output aria-live="polite">{error || value}</output>
+        <small>{error && !pending ? "Check input" : label}</small>
+        <output aria-live="polite">{pending ? "—" : error || value}</output>
       </div>
-      {!error && <Copy text={copy ?? value} />}
+      {!pending && !error && <Copy text={copy ?? value} />}
     </div>
   );
 }
@@ -89,6 +89,7 @@ const groups = [
   ["Memory", "MC MR M+ M-"],
 ];
 function Pad({ advanced }: { advanced: boolean }) {
+  const [submitted, submit] = useState(false);
   const [group, select] = useState(-1);
   const [input, set] = useState(""),
     [deg, D] = useState(true),
@@ -105,6 +106,7 @@ function Pad({ advanced }: { advanced: boolean }) {
   }
   function press(k: string) {
     if (k === "=") {
+      submit(true);
       if (!error && input && !done) {
         H([`${input} = ${value}`, ...history].slice(0, 25));
         A(value);
@@ -119,6 +121,7 @@ function Pad({ advanced }: { advanced: boolean }) {
       if (!error && Number.isFinite(next)) M(next);
       return;
     }
+    submit(false);
     set(
       k === "AC"
         ? ""
@@ -169,6 +172,7 @@ function Pad({ advanced }: { advanced: boolean }) {
           placeholder="0"
           value={input}
           onChange={(e) => {
+            submit(false);
             F(false);
             set(e.target.value);
           }}
@@ -211,6 +215,7 @@ function Pad({ advanced }: { advanced: boolean }) {
       <Result
         label="Result"
         value={Number(value.toPrecision(13)).toString()}
+        pending={!!error && !submitted}
         copy={String(value)}
         error={error}
       />
@@ -224,7 +229,21 @@ function Pad({ advanced }: { advanced: boolean }) {
     </>
   );
 }
+function useNumericEditing() {
+  const [editing, setEditing] = useState(false);
+  return {
+    editing,
+    events: {
+      onInput: () => setEditing(true),
+      onBlur: () => setEditing(false),
+      onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === "Enter") setEditing(false);
+      },
+    },
+  };
+}
 function Converter({ units: u }: { units: Record<string, number> }) {
+  const { editing, events } = useNumericEditing();
   const names = Object.keys(u),
     [pair, P] = useState(names.slice(0, 2)),
     [x, X] = useState("1"),
@@ -272,6 +291,8 @@ function Converter({ units: u }: { units: Record<string, number> }) {
           <input
             aria-label={`${a} value ${i + 1}`}
             type="number"
+            {...events}
+            step="any"
             value={side === i ? x : result}
             onChange={(e) => {
               X(e.target.value);
@@ -292,6 +313,7 @@ function Converter({ units: u }: { units: Record<string, number> }) {
       </label>
       <Result
         label={`Converted · ${pair[1 - side]}`}
+        pending={!!error && editing}
         value={result}
         error={error}
       />
@@ -318,6 +340,7 @@ function Converter({ units: u }: { units: Record<string, number> }) {
   );
 }
 function Fields({ t }: { t: Tool }) {
+  const { editing, events } = useNumericEditing();
   const [v, V] = useState(t.defaults.map(String)),
     [currency, C] = useState("INR");
   let out: Output = {},
@@ -376,6 +399,7 @@ function Fields({ t }: { t: Tool }) {
             ) : (
               <input
                 type="number"
+                {...events}
                 step="any"
                 value={v[i]}
                 onChange={(e) =>
@@ -387,6 +411,7 @@ function Fields({ t }: { t: Tool }) {
         ))}
       </div>
       <Result
+        pending={!!error && editing}
         label={Object.keys(out)[0] ?? "Result"}
         value={format(Object.values(out)[0] ?? "")}
         error={error}
@@ -438,37 +463,5 @@ export function Widget({
         </PortalLink>
       )}
     </div>
-  );
-}
-export function Showcase() {
-  const [mode, M] = useState(0),
-    tools = [...mini, lengthTool];
-  return (
-    <section className={`${s.wrap} ${s.hero}`}>
-      <div>
-        <small>CALCULATOR HUB</small>
-        <h2>
-          Numbers.
-          <br />
-          Made simple.
-        </h2>
-        <p>Try a quick calculation, compare payments or switch units.</p>
-        <PortalLink href="/calculators">Explore calculators ↗</PortalLink>
-      </div>
-      <div>
-        <select
-          aria-label="Calculator mode"
-          value={mode}
-          onChange={(e) => M(+e.target.value)}
-        >
-          {tools.map((t, i) => (
-            <option key={t.slug} value={i}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-        <Widget key={mode} t={tools[mode]} />
-      </div>
-    </section>
   );
 }

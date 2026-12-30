@@ -2,47 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mui/material";
 import { PortalLink } from "@/components/PortalLink";
-import { evaluate } from "./calculators/core";
 import s from "./home.module.css";
 
-const modes = ["Tasks", "Budget", "JavaScript", "Calculator"];
-function QuickMath({
-  expression,
-  setExpression,
-}: {
-  expression: string;
-  setExpression: (value: string) => void;
-}) {
-  let result = "";
-  try {
-    result = expression.trim()
-      ? Number(evaluate(expression).toPrecision(12)).toString()
-      : "0";
-  } catch {
-    result = "Check expression";
-  }
-  return (
-    <>
-      <b>Quick calculation</b>
-      <input
-        aria-label="Quick calculation"
-        value={expression}
-        maxLength={300}
-        onChange={(event) => setExpression(event.target.value)}
-        onFocus={(event) => event.target.select()}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && Number.isFinite(Number(result)))
-            setExpression(result);
-        }}
-      />
-      <output aria-live="polite">= {result}</output>
-      <PortalLink href="/calculators">Calculator Hub ↗</PortalLink>
-    </>
-  );
-}
+const modes = ["Tasks", "Budget", "JavaScript", "Tools"];
 export default function Preview() {
   const [mode, setMode] = useState(0);
-  const [expression, setExpression] = useState("125 * 8 + 50");
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const preview = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -159,10 +123,14 @@ export default function Preview() {
                   }
                 </pre>
               ) : (
-                <QuickMath
-                  expression={expression}
-                  setExpression={setExpression}
-                />
+                <>
+                  <b>Calculator Hub</b>
+                  <div>Finance &amp; loans</div>
+                  <div>Math &amp; conversions</div>
+                  <PortalLink href="/calculators">
+                    Browse all tools →
+                  </PortalLink>
+                </>
               )}
             </div>
           </div>
@@ -170,7 +138,7 @@ export default function Preview() {
             {["✓", "$", "</>", "±"][mode]}
           </div>
           <div className={s.stat}>
-            {["2 of 3 done", "60% spent", "Output: 2", "Live math"][mode]}
+            {["2 of 3 done", "60% spent", "Output: 2", "70 tools"][mode]}
           </div>
         </div>
       </div>

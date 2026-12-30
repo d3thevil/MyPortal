@@ -3,7 +3,6 @@ import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
 import Preview from "./Preview";
-import { Art, Showcase } from "./calculators/Widget";
 import FeatureGallery from "./FeatureGallery";
 import Discover from "./Discover";
 import s from "./home.module.css";
@@ -106,7 +105,9 @@ const tools = [
     "Calculate loans, convert units and solve everyday math.",
     "/calculators",
     "Explore calculators",
-    <Art key="calc" small />,
+    <span key="calc" className={s.sigma}>
+      ∑
+    </span>,
   ],
 ] as const;
 
@@ -147,9 +148,7 @@ export default function HomePage() {
             ))}
           </FeatureGallery>
         </section>
-        <Discover>
-          <Showcase />
-        </Discover>
+        <Discover />
       </main>
       <Container component="footer" className={s.directory}>
         <nav aria-label="Footer">

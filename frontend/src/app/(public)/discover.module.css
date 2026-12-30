@@ -1,3 +1,60 @@
+.picks {
+  display: grid;
+  gap: 1rem;
+  position: relative;
+  isolation: isolate;
+}
+.picks::before {
+  content: "";
+  position: absolute;
+  inset: -15% 0;
+  background: radial-gradient(ellipse, #8151ed45, transparent 70%);
+  z-index: -1;
+}
+.story .picks a {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.25rem);
+  border: 1px solid #ddd3ff40;
+  background: linear-gradient(115deg, #39315c, #17162fd9);
+  border-radius: 1.4rem;
+  padding: 0.85rem 1.15rem;
+  box-shadow:
+    0 5px #181431,
+    0 15px 28px #08051c42;
+  color: #faf7ff;
+  text-decoration: none;
+}
+.picks a:nth-child(2) {
+  margin-left: 5%;
+}
+.picks b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(2.5rem, 4vw, 3.4rem);
+  aspect-ratio: 1;
+  border-radius: 32%;
+  font-size: 1.5rem;
+  background: linear-gradient(145deg, #efe8ff, #a383ff);
+  color: #271955;
+  box-shadow:
+    inset 1px 2px 3px #fffa,
+    0 3px #6446a9;
+}
+.picks a:nth-child(2) b {
+  background: linear-gradient(145deg, #edffff, #78d9cf);
+}
+.picks a:nth-child(3) b {
+  background: linear-gradient(145deg, #ffebfa, #e9a1ef);
+}
+.picks span {
+  margin-left: auto;
+  color: #cfbcff;
+}
+.story .picks a:is(:hover, :focus-visible) {
+  border-color: #c3aaff;
+}
 .shelf,
 .story,
 .end {
