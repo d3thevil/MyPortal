@@ -215,22 +215,60 @@
   padding: 2rem 0;
   scroll-margin-top: 4rem;
 }
-.galleryBackdrop {
-  position: absolute;
-  inset: 0 -4%;
-  z-index: -1;
+.galleryTitle {
+  display: grid;
+  grid-template-columns: 1fr fit-content(74%) 1fr;
+  align-items: center;
+  gap: 2%;
+  margin-bottom: 2rem;
+}
+.orbit {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: clip;
   pointer-events: none;
-  mask-image:
-    linear-gradient(90deg, transparent, black 8% 92%, transparent),
-    linear-gradient(transparent, black 12% 88%, transparent);
-  mask-composite: intersect;
+  background:
+    radial-gradient(circle at 12% 38%, #cfbfff88 1px, transparent 2px),
+    radial-gradient(circle at 84% 72%, #98ddff88 1px, transparent 2px),
+    radial-gradient(ellipse closest-side, #835eff35, transparent);
+}
+.orbit::before {
+  content: "";
+  width: min(78%, 7rem);
+  aspect-ratio: 1;
+  background: url("/portal-orbit.svg") center/contain no-repeat;
+  opacity: 0.65;
+  transform: scale(0.78);
+}
+.orbit:last-child {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit::before {
+    animation: orbitDrift 12s ease-in-out infinite alternate;
+  }
+  .orbit:last-child::before {
+    animation-duration: 16s;
+    animation-delay: -8s;
+  }
+}
+@keyframes orbitDrift {
+  from {
+    transform: translateY(-5%) rotate(-18deg) scale(0.78);
+  }
+  to {
+    transform: translateY(5%) rotate(24deg) scale(0.78);
+  }
 }
 .main h2 {
   font-size: clamp(2.6rem, 5.6vw, 6rem);
   margin-bottom: 2rem;
 }
 
-.gallery h2 {
+.galleryTitle h2 {
+  min-width: 0;
+  margin: 0;
   text-align: center;
 }
 .carousel {
@@ -792,7 +830,7 @@
   @supports (animation-timeline: view()) {
     /* Keep each reveal on one reversible timeline, including the first visible pixel. */
     .hero,
-    .gallery h2,
+    .galleryTitle,
     .carousel,
     .discover section,
     .directory {

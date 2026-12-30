@@ -129,12 +129,13 @@ export default function HomePage() {
           <Preview />
         </section>
         <section id="features" className={s.gallery}>
-          <div className={s.galleryBackdrop}>
-            <Ambience />
+          <div className={s.galleryTitle}>
+            <span className={s.orbit} aria-hidden="true" />
+            <h2>
+              What’s on <span>your list?</span>
+            </h2>
+            <span className={s.orbit} aria-hidden="true" />
           </div>
-          <h2>
-            What’s on <span>your list?</span>
-          </h2>
           <FeatureGallery>
             {tools.map(([name, title, description, href, label, art]) => (
               <div key={name} className={s.face}>
