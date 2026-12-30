@@ -19,7 +19,8 @@
   gap: 0.6rem;
 }
 .bar {
-  gap: clamp(0.6rem, 1.5vw, 2rem);
+  gap: 0.75rem;
+  padding-bottom: 4px;
 }
 .search,
 .toggle,
@@ -69,30 +70,62 @@
 .toggle {
   cursor: pointer;
   justify-content: center;
+  font-weight: 650;
+  border-radius: 15px;
+  background: linear-gradient(#292c46, #202339);
+  border-color: #454965;
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 4px #0a0e1d;
+  touch-action: manipulation;
 }
-.bar .toggle[aria-expanded="true"] {
-  background: rgba(194, 181, 255, 0.16);
-  color: var(--mui-palette-primary-main);
-  box-shadow: inset 0 0 0 2px currentColor;
-}
-.bar .create[aria-expanded="true"] svg {
-  transform: rotate(45deg);
+.toggle:focus-visible {
+  outline: 3px solid #9af5df;
+  outline-offset: 3px;
 }
 .toggle span {
-  color: var(--mui-palette-primary-main);
+  display: grid;
+  place-items: center;
+  background: #e3d9ff;
+  color: #241944;
+  border-radius: 50%;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.78rem;
+}
+.bar .create {
+  margin-left: auto;
 }
 .bar .create,
 .empty .create {
-  position: relative;
-  background: var(--mui-palette-primary-main);
-  color: var(--mui-palette-primary-contrastText);
-  border: none;
-  font-weight: 600;
-  border-radius: var(--mui-shape-borderRadius);
+  color: #211739;
+  border: 1px solid #ddceff;
+  background: linear-gradient(150deg, #ded4ff, #b49aff);
+  box-shadow:
+    inset 0 1px #ffffff70,
+    0 4px #68539f;
+  border-radius: 15px;
 }
-.bar .create:hover,
-.empty .create:hover {
-  background: var(--mui-palette-primary-dark);
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover,
+  .empty .create:hover {
+    border-color: #d7cbff;
+    filter: brightness(1.1);
+  }
+}
+.bar .toggle[aria-expanded="true"] {
+  background: #473674;
+  color: #fff;
+  border-color: #cfbaff;
+  box-shadow:
+    inset 0 2px 5px #100c2855,
+    0 2px #ab91ef;
+}
+.bar .toggle:active,
+.empty .create:active {
+  box-shadow: inset 0 3px 6px #09062566;
+  filter: brightness(0.9);
+  transition-duration: 0s;
 }
 .controls:not([hidden]) {
   display: grid;
@@ -269,14 +302,15 @@
 @media (max-width: 620px) {
   .bar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1.1fr 1.2fr;
+    gap: 0.4rem;
   }
-  .search {
-    grid-column: 1/-1;
+  .bar .create {
+    margin-left: 0;
   }
   .toggle {
     padding: 0 0.25rem;
-    font-size: 0.9rem;
+    font-size: clamp(0.78rem, 3.6vw, 0.92rem);
     gap: 0.25rem;
   }
   .controls label {
@@ -306,9 +340,22 @@
     padding: 1rem;
   }
 }
+@media (max-width: 400px) {
+  .toggle {
+    flex-direction: column;
+    min-height: 64px;
+    position: relative;
+  }
+  .toggle span {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .create svg {
-    transition: transform 0.24s ease;
+  .bar .toggle:active,
+  .empty .create:active {
+    transform: translateY(3px);
   }
   .toggle,
   .task {
@@ -319,7 +366,6 @@
       transform 0.2s,
       border-color 0.2s;
   }
-  .toggle:hover,
   .task:hover {
     transform: translateY(-2px);
     border-color: var(--mui-palette-primary-main);

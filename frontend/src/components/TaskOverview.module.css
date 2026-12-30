@@ -96,9 +96,26 @@
     0 9px 16px #08032455,
     inset 0 1px 2px #ffffff24;
 }
-.metrics button:is(:hover, [aria-pressed="true"]) {
+.metrics button:hover {
   border-color: var(--mui-palette-primary-main);
   background-color: var(--mui-palette-background-default);
+}
+.metrics button[aria-pressed="true"] {
+  background: #392e65;
+  border-color: #dfd3ff;
+  box-shadow:
+    inset 0 -4px #bea8ff,
+    0 4px 16px #15102a55;
+}
+.metrics button[aria-pressed="true"] span {
+  color: white;
+}
+.metrics button:focus-visible {
+  outline: 3px solid #9af5df;
+  outline-offset: 2px;
+}
+.metrics button:active {
+  background: #58468c;
 }
 .metrics svg {
   font-size: clamp(1.4rem, 2.45vw, 2.8rem);
@@ -181,10 +198,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .metrics button {
-    transition: transform 0.22s;
+    transition:
+      transform 0.12s,
+      background-color 0.15s;
   }
   .metrics button:hover {
-    transform: perspective(400px) rotateX(6deg) translateY(-4px);
+    transform: translateY(-2px);
+  }
+  .metrics button:active {
+    transform: translateY(2px);
   }
   .art {
     animation: float 3s ease-in-out alternate infinite;

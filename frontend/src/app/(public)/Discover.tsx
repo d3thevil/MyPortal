@@ -76,9 +76,8 @@ export default function Discover() {
         </div>
         <div className={d.index}>
           {shortcuts.map(([, title, copy, href], index) => (
-            <PortalLink
+            <div
               key={title}
-              href={href}
               data-active={index === active}
               onPointerEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
@@ -87,11 +86,12 @@ export default function Discover() {
                 {String(index + 1).padStart(2, "0")}
               </small>
               <span>
-                <strong>{title}</strong>
+                <PortalLink href={href}>
+                  <strong>{title}</strong> <i aria-hidden="true">↗</i>
+                </PortalLink>
                 <span>{copy}</span>
               </span>
-              <i aria-hidden="true">↗</i>
-            </PortalLink>
+            </div>
           ))}
         </div>
       </section>
@@ -113,11 +113,12 @@ export default function Discover() {
             ["π", "Scientific math", "scientific"],
             ["↔", "Length conversion", "length"],
           ].map(([symbol, name, slug]) => (
-            <PortalLink key={slug} href={`/calculators/${slug}`}>
+            <div key={slug}>
               <b aria-hidden="true">{symbol}</b>
-              {name}
-              <span aria-hidden="true">↗</span>
-            </PortalLink>
+              <PortalLink href={`/calculators/${slug}`}>
+                {name} <span aria-hidden="true">↗</span>
+              </PortalLink>
+            </div>
           ))}
         </div>
       </section>

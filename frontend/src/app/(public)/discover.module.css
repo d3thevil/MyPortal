@@ -11,7 +11,7 @@
   background: radial-gradient(ellipse, #8151ed45, transparent 70%);
   z-index: -1;
 }
-.story .picks a {
+.picks > div {
   display: flex;
   align-items: center;
   gap: clamp(0.65rem, 2vw, 1.25rem);
@@ -25,7 +25,7 @@
   color: #faf7ff;
   text-decoration: none;
 }
-.picks a:nth-child(2) {
+.picks > div:nth-child(2) {
   margin-left: 5%;
 }
 .picks b {
@@ -42,18 +42,30 @@
     inset 1px 2px 3px #fffa,
     0 3px #6446a9;
 }
-.picks a:nth-child(2) b {
+.picks > div:nth-child(2) b {
   background: linear-gradient(145deg, #edffff, #78d9cf);
 }
-.picks a:nth-child(3) b {
+.picks > div:nth-child(3) b {
   background: linear-gradient(145deg, #ffebfa, #e9a1ef);
 }
 .picks span {
   margin-left: auto;
   color: #cfbcff;
 }
-.story .picks a:is(:hover, :focus-visible) {
-  border-color: #c3aaff;
+.story .picks a,
+.index a,
+.story[aria-labelledby="numbers-title"] a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  width: fit-content;
+  text-decoration: none;
+}
+.story[aria-labelledby="numbers-title"] a:is(:hover, :focus-visible),
+.index a:hover {
+  color: #fff;
+  text-decoration: none;
 }
 .shelf,
 .story,
@@ -137,13 +149,12 @@
     inset 0 2px 3px white,
     inset 0 -4px 7px #fafaff66;
 }
-.index a {
+.index > div {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 1.3rem;
   padding: 1rem 0;
-  border-bottom: 1px solid #ffffff24;
 }
 .index small {
   font-variant-numeric: tabular-nums;
@@ -165,11 +176,8 @@
   font-style: normal;
   color: #aba1c7;
 }
-.index a[data-active="true"] :is(strong, i, small) {
+.index [data-active="true"] :is(strong, i, small) {
   color: #d0baff;
-}
-.index a[data-active="true"] {
-  border-color: #b79aff;
 }
 .editor p {
   font-size: 1rem;
@@ -317,7 +325,7 @@
     width: 32%;
     margin: 0;
   }
-  .index a {
+  .index > div {
     gap: 0.75rem;
   }
   .index span span {
@@ -340,7 +348,7 @@
   .index i {
     transition: transform 0.3s;
   }
-  .index a[data-active="true"] i {
+  .index [data-active="true"] i {
     transform: translate(3px, -3px);
   }
   @keyframes turn {

@@ -57,7 +57,9 @@ export function DashboardPanel({ name }: { name: string }) {
     limit: 10,
   });
   const filters = { ...localFilters, status };
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [composing, setComposing] = useState(route.get("compose") === "1");
   const [changing, setChanging] = useState(false);
   const [failure, setFailure] = useState("");
   async function toggle(item: Task) {
@@ -76,14 +78,14 @@ export function DashboardPanel({ name }: { name: string }) {
       setChanging(false);
     }
   }
-  const composing = route.get("compose") === "1";
   const duration = useMediaQuery("(prefers-reduced-motion: reduce)") ? 0 : 240;
-  function setComposing(open: boolean) {
+  // Consume explicit Add a task shortcuts once, without reopening on reload.
+  useEffect(() => {
     const url = new URL(window.location.href);
-    if (open) url.searchParams.set("compose", "1");
-    else url.searchParams.delete("compose");
+    if (url.searchParams.get("compose") !== "1") return;
+    url.searchParams.delete("compose");
     window.history.replaceState(null, "", url);
-  }
+  }, []);
   const activeCount = [
     status,
     filters.priority,
@@ -185,11 +187,67 @@ export function DashboardPanel({ name }: { name: string }) {
       />
       <section className={ui.finder} aria-label="Task tools">
         <div className={ui.bar}>
+          <button
+            type="button"
+            className={ui.toggle}
+            aria-controls="task-search"
+            aria-expanded={showSearch}
+            onClick={() => {
+              if (showSearch && filters.search) changeFilters({ search: "" });
+              setShowSearch(!showSearch);
+            }}
+          >
+            {showSearch ? (
+              <CloseRounded fontSize="small" />
+            ) : (
+              <SearchRounded fontSize="small" />
+            )}{" "}
+            Search
+          </button>
+          <button
+            type="button"
+            className={ui.toggle}
+            aria-expanded={showFilters}
+            aria-controls="task-filters"
+            onClick={() => setShowFilters(!showFilters)}
+          >
+            {showFilters ? (
+              <CloseRounded fontSize="small" />
+            ) : (
+              <TuneRounded fontSize="small" />
+            )}{" "}
+            Filters
+            {activeCount > 0 && <span>{activeCount}</span>}
+          </button>
+          <button
+            type="button"
+            className={`${ui.toggle} ${ui.create}`}
+            aria-label={composing ? "Close new task" : "New task"}
+            aria-controls="new-task-panel"
+            aria-expanded={composing}
+            onClick={() => setComposing(!composing)}
+          >
+            {composing ? (
+              <CloseRounded fontSize="small" />
+            ) : (
+              <AddRounded fontSize="small" />
+            )}{" "}
+            New Task
+          </button>
+        </div>
+        <Collapse
+          id="task-search"
+          in={showSearch}
+          timeout={duration}
+          unmountOnExit
+          inert={!showSearch}
+        >
           <div className={ui.search}>
             <span className={ui.lens}>
               <SearchRounded />
             </span>
             <input
+              autoFocus
               aria-label="Search tasks"
               placeholder="Search tasks…"
               maxLength={100}
@@ -205,31 +263,7 @@ export function DashboardPanel({ name }: { name: string }) {
               </IconButton>
             )}
           </div>
-          <button
-            type="button"
-            className={ui.toggle}
-            aria-label={
-              activeCount ? `Filters (${activeCount} active)` : "Filters"
-            }
-            aria-expanded={showFilters}
-            aria-controls="task-filters"
-            onClick={() => setShowFilters((open) => !open)}
-          >
-            <TuneRounded fontSize="small" /> <b>Filters</b>
-            {activeCount > 0 && <span>{activeCount}</span>}
-          </button>
-          <button
-            type="button"
-            className={`${ui.toggle} ${ui.create}`}
-            aria-label={composing ? "Close new task" : "New task"}
-            aria-controls="new-task-panel"
-            aria-expanded={composing}
-            onClick={() => setComposing(!composing)}
-          >
-            <AddRounded fontSize="small" />
-            <strong>{composing ? "Close" : "New Task"}</strong>
-          </button>
-        </div>
+        </Collapse>
         <Collapse
           id="new-task-panel"
           in={composing}
