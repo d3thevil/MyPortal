@@ -149,8 +149,9 @@ export default function HomePage() {
             ))}
           </FeatureGallery>
         </section>
-        <Showcase />
-        <Discover />
+        <Discover>
+          <Showcase />
+        </Discover>
       </main>
       <Container component="footer" className={s.directory}>
         <Ambience variant="quiet" />

@@ -1,6 +1,6 @@
 "use client";
 import { Ambience } from "@/components/Ambience";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
@@ -58,7 +58,7 @@ const shortcuts = [
   ],
 ] as const;
 
-export default function Discover() {
+export default function Discover({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState("");
   const [spent, setSpent] = useState(720);
@@ -96,6 +96,7 @@ export default function Discover() {
           ))}
         </div>
       </section>
+      {children}
       <section className={d.story}>
         <Ambience variant="quiet" />
         <div>

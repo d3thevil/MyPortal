@@ -7,7 +7,6 @@ import s from "./home.module.css";
 export default function FeatureGallery({ children }: { children: ReactNode }) {
   const slides = Children.toArray(children);
   const count = slides.length;
-  const mobile = useMediaQuery("(max-width: 740px)");
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -18,7 +17,7 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
   const swiped = useRef(false);
 
   useEffect(() => {
-    if (!mobile || !grid.current) return;
+    if (!grid.current) return;
     let onscreen = false;
     function sync() {
       setVisible(onscreen && !document.hidden);
@@ -36,13 +35,13 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [mobile]);
+  }, []);
 
   useEffect(() => {
-    if (!mobile || reduced || paused || !visible || touching) return;
+    if (reduced || paused || !visible || touching) return;
     const id = window.setTimeout(() => setIndex((index + 1) % count), 5500);
     return () => window.clearTimeout(id);
-  }, [mobile, reduced, paused, visible, touching, index, count]);
+  }, [reduced, paused, visible, touching, index, count]);
 
   function move(step: number) {
     setIndex((current) => (current + step + count) % count);
@@ -52,19 +51,28 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
     <div
       role="group"
       aria-label="Featured tools"
-      aria-roledescription={mobile ? "carousel" : undefined}
+      aria-roledescription="carousel"
+      className={s.carousel}
+      data-running={visible && !paused && !touching && !reduced}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        if (grid.current?.contains(event.target as Node))
+          grid.current.focus({ preventScroll: true });
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }}
     >
       <div
         className={s.grid}
         ref={grid}
+        tabIndex={-1}
         onPointerDown={() => {
           swiped.current = false;
         }}
         onFocus={() => {
-          if (mobile) setPaused(true);
+          setPaused(true);
         }}
         onTouchStart={(event) => {
-          if (!mobile) return;
           swiped.current = false;
           start.current = event.touches.length === 1 ? event.touches[0] : null;
           setTouching(true);
@@ -96,7 +104,9 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
           <article
             key={i}
             className={s.tile}
-            inert={mobile && index !== i}
+            inert={index !== i}
+            aria-label={`${i + 1} of ${count}`}
+            aria-roledescription="slide"
             data-position={
               i === index
                 ? "current"
@@ -119,9 +129,25 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
         >
           ←
         </button>
-        <span aria-live={paused || reduced ? "polite" : "off"}>
+        <span
+          className={s.counter}
+          aria-live={paused || reduced ? "polite" : "off"}
+        >
           {index + 1} / {count}
         </span>
+        <div className={s.dots}>
+          {slides.map((_, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-label={`Show feature ${i + 1}`}
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => setIndex(i)}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
         <button type="button" aria-label="Next feature" onClick={() => move(1)}>
           →
         </button>
