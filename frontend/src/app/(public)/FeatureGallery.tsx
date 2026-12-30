@@ -122,62 +122,23 @@ export default function FeatureGallery({ children }: { children: ReactNode }) {
           </article>
         ))}
       </div>
-      <div
-        className={s.controls}
-        onPointerMove={(event) => {
-          const button = event.target;
-          if (
-            event.pointerType === "mouse" &&
-            button instanceof HTMLButtonElement &&
-            !reduced
-          ) {
-            button.style.setProperty(
-              "--pointer-y",
-              `${event.nativeEvent.offsetY}px`,
-            );
-          }
-        }}
-      >
+      <div className={s.controls}>
         <button
           type="button"
           aria-label="Previous feature"
           onClick={() => move(-1)}
-        >
-          <svg
-            aria-hidden="true"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
+        />
         <span
           className={s.counter}
           aria-live={paused || reduced ? "polite" : "off"}
         >
           {index + 1} / {count}
         </span>
-        <button type="button" aria-label="Next feature" onClick={() => move(1)}>
-          <svg
-            aria-hidden="true"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+        <button
+          type="button"
+          aria-label="Next feature"
+          onClick={() => move(1)}
+        />
       </div>
     </div>
   );
