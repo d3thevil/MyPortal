@@ -116,6 +116,7 @@ export function DashboardPanel({ name }: { name: string }) {
   const query = params.toString();
   const key = `${query}#${revision}`;
   const current = result?.key === key ? result : undefined;
+  const searchDelay = filters.search.trim() ? 250 : 0;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,12 +128,12 @@ export function DashboardPanel({ name }: { name: string }) {
         if (!controller.signal.aborted)
           setResult({ key, tasks: [], total: 0, error: authError(failure) });
       }
-    }, 250);
+    }, searchDelay);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [query, key]);
+  }, [query, key, searchDelay]);
 
   const changeFilters = ({
     status: nextStatus,
