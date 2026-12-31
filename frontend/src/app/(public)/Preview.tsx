@@ -4,7 +4,7 @@ import { useMediaQuery } from "@mui/material";
 import { PortalLink } from "@/components/PortalLink";
 import s from "./home.module.css";
 
-const modes = ["Tasks", "Budget", "JavaScript", "Tools"];
+const modes = ["Tasks", "Budget", "JavaScript", "Tools", "KeyNest"];
 export default function Preview() {
   const [mode, setMode] = useState(0);
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -32,7 +32,7 @@ export default function Preview() {
     };
   }, []);
   useEffect(() => {
-    if (reduced || !visible || (editing && mode === 3)) return;
+    if (reduced || !visible || editing) return;
     const timer = window.setTimeout(
       () => setMode((mode + 1) % modes.length),
       5500,
@@ -53,7 +53,7 @@ export default function Preview() {
       </span>
       <div
         className={s.stage}
-        aria-hidden={mode !== 3}
+        aria-hidden={mode < 3}
         onFocus={() => setEditing(true)}
         onBlur={() => setEditing(false)}
         onTouchStart={(e) => {
@@ -123,6 +123,13 @@ export default function Preview() {
                     "const tasks = [true, true, false];\n\nconst done = tasks.filter(Boolean);\nconsole.log(done.length);\n\n→ 2"
                   }
                 </pre>
+              ) : mode === 4 ? (
+                <>
+                  <b>KeyNest · Passwords</b>
+                  <div>Personal email</div>
+                  <div>••••••••••••</div>
+                  <PortalLink href="/keynest">Open KeyNest →</PortalLink>
+                </>
               ) : (
                 <>
                   <b>Calculator Hub</b>
@@ -136,10 +143,18 @@ export default function Preview() {
             </div>
           </div>
           <div key={mode} className={s.badge}>
-            {["✓", "$", "</>", "±"][mode]}
+            {["✓", "$", "</>", "±", "🔒"][mode]}
           </div>
           <div className={s.stat}>
-            {["2 of 3 done", "60% spent", "Output: 2", "70 tools"][mode]}
+            {
+              [
+                "2 of 3 done",
+                "60% spent",
+                "Output: 2",
+                "70 tools",
+                "PIN protected",
+              ][mode]
+            }
           </div>
         </div>
       </div>

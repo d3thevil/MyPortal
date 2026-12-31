@@ -1,8 +1,13 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { startChannel, seal, open } from "./channel";
 import { isAxiosError } from "axios";
 import { api, authError } from "@/services/auth";
 import Lock from "@mui/icons-material/LockRounded";
+import Copy from "@mui/icons-material/ContentCopyRounded";
+import Eye from "@mui/icons-material/VisibilityOutlined";
+import Hide from "@mui/icons-material/VisibilityOffOutlined";
+import Pencil from "@mui/icons-material/EditOutlined";
 import s from "./vault.module.css";
 
 const blank = {
@@ -14,8 +19,9 @@ const blank = {
   description: "",
 };
 type Login = typeof blank;
-type Access = { entries: Login[]; token: string };
-const headers = (token: string) => ({ "X-Keynest": token });
+type Summary = Omit<Login, "password">;
+type Access = { entries: Summary[]; publicKey: string; key: CryptoKey };
+const headers = (publicKey: string) => ({ "X-Keynest": publicKey });
 
 export default function KeyNest() {
   const [ready, setReady] = useState<boolean>(),
@@ -32,9 +38,9 @@ export default function KeyNest() {
       });
     return () => c.abort();
   }, []);
-  const token = vault?.token;
+  const publicKey = vault?.publicKey;
   useEffect(() => {
-    if (!token) return;
+    if (!publicKey) return;
     const lock = () => setVault(undefined);
     const timer = setTimeout(lock, 300000);
     window.addEventListener("pagehide", lock);
@@ -42,22 +48,38 @@ export default function KeyNest() {
       clearTimeout(timer);
       window.removeEventListener("pagehide", lock);
       void api
-        .post("/keynest/lock", {}, { headers: headers(token) })
+        .post("/keynest/lock", {}, { headers: headers(publicKey) })
         .catch(() => {});
     };
-  }, [token]);
+  }, [publicKey]);
   return (
     <div className={s.page}>
       <header className={s.hero}>
         <div>
-          <small>MYPORTAL / PRIVATE WORKSPACE</small>
+          <small>
+            <span>MYPORTAL / </span>PRIVATE WORKSPACE
+          </small>
           <h1>KeyNest</h1>
           <p>
-            {vault
-              ? "Unlocked · Locks automatically after 5 minutes"
-              : "Your private password vault"}
+            {vault ? (
+              <>
+                Unlocked · <span>Locks automatically after 5 minutes</span>
+                <b className={s.mobile}>5 min auto-lock</b>
+              </>
+            ) : (
+              "Your private password vault"
+            )}
           </p>
         </div>
+        {vault && (
+          <button
+            className={`${s.mobile} ${s.quickLock}`}
+            onClick={() => setVault(undefined)}
+          >
+            <Lock fontSize="small" />
+            Lock now
+          </button>
+        )}
         <div className={s.orb} aria-hidden>
           <Lock sx={{ fontSize: "inherit" }} />
         </div>
@@ -84,12 +106,19 @@ export default function KeyNest() {
             setBusy(true);
             setError("");
             try {
-              const r = await api.post<Access>(
+              const channel = await startChannel();
+              const r = await api.post<{ serverKey: string; listing: string }>(
                 ready ? "/keynest/unlock" : "/keynest/setup",
-                data,
+                { ...data, publicKey: channel.publicKey },
               );
               setReady(true);
-              setVault(r.data);
+              const key = await channel.finish(r.data.serverKey);
+              const entries = await open<Summary[]>(
+                key,
+                "listing",
+                r.data.listing,
+              );
+              setVault({ entries, key, publicKey: channel.publicKey });
             } catch (e) {
               setError(authError(e));
             } finally {
@@ -136,9 +165,54 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
   const [rows, setRows] = useState(initial.entries),
     [query, search] = useState(""),
     [draft, edit] = useState<Login>(),
-    [visible, show] = useState(""),
+    [visible, show] = useState(false),
+    [revealed, reveal] = useState<{ id: string; value: string }>(),
     [notice, message] = useState(""),
     [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  useEffect(() => {
+    if (!revealed) return;
+    const hide = () => reveal(undefined);
+    const timer = setTimeout(hide, 15000);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [revealed]);
+  async function access(id: string, copy = false) {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    message("");
+    reveal(undefined);
+    if (!copy && revealed?.id === id) return;
+    try {
+      const { data } = await api.post<{ box: string }>(
+        `/keynest/entries/${id}`,
+        {},
+        { headers: headers(initial.publicKey), signal },
+      );
+      const value = await open<string>(initial.key, "read:" + id, data.box);
+      if (signal.aborted || document.hidden) return;
+      if (copy) {
+        await navigator.clipboard.writeText(value);
+        message("Password copied to clipboard.");
+      } else reveal({ id, value });
+    } catch (e) {
+      if (signal.aborted) return;
+      if (isAxiosError(e) && [401, 403].includes(e.response?.status ?? 0))
+        lock();
+      else
+        message(
+          isAxiosError(e)
+            ? authError(e)
+            : "Could not access password or clipboard.",
+        );
+    }
+  }
   const filtered = rows.filter((r) =>
     [r.title, r.username, r.url, r.description].some((t) =>
       t.toLowerCase().includes(query.trim().toLowerCase()),
@@ -146,7 +220,9 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
   );
   function select(row?: Login) {
     edit(row);
-    show("");
+    pending.current?.abort();
+    reveal(undefined);
+    show(false);
     message("");
   }
   async function save(row: Login, remove = false) {
@@ -154,17 +230,29 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
     setBusy(true);
     message("");
     try {
-      const config = { headers: headers(initial.token) },
+      const config = { headers: headers(initial.publicKey) },
         path = "/keynest/entries";
       if (remove)
         await api.delete(`${path}/${row.id}`, { ...config, data: {} });
-      else if (row.id) await api.put(`${path}/${row.id}`, row, config);
+      else if (row.id)
+        await api.put(
+          `${path}/${row.id}`,
+          { box: await seal(initial.key, "update:" + row.id, row) },
+          config,
+        );
       else {
-        const r = await api.post(path, row, config);
+        const r = await api.post(
+          path,
+          { box: await seal(initial.key, "create", row) },
+          config,
+        );
         row = { ...row, id: r.data.id };
       }
       const rest = rows.filter((v) => v.id !== row.id);
-      setRows(remove ? rest : [row, ...rest]);
+      const { id, title, username, url, description } = row;
+      setRows(
+        remove ? rest : [{ id, title, username, url, description }, ...rest],
+      );
       select();
       search("");
       message(remove ? "Login deleted." : "Login saved.");
@@ -178,9 +266,13 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
   }
   return (
     <section className={s.library}>
-      <div className={s.row}>
-        <h2>Saved logins · {rows.length}</h2>
-        <button onClick={lock}>Lock now</button>
+      <div className={`${s.row} ${s.toolbar}`}>
+        <h2>
+          Saved logins <span>· {rows.length}</span>
+        </h2>
+        <button className={s.desktopLock} onClick={lock}>
+          Lock now
+        </button>
         {!draft && (
           <button className={s.primary} onClick={() => select(blank)}>
             + Add login
@@ -206,7 +298,9 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
                 [
                   "Name",
                   "Username, email or ID",
-                  "Password",
+                  draft.id
+                    ? "New password (leave blank to keep current)"
+                    : "Password",
                   "Website URL (optional)",
                   "Description (optional)",
                 ][i]
@@ -221,7 +315,7 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
                 />
               ) : (
                 <input
-                  required={i < 3}
+                  required={i < 2 || (i === 2 && !draft.id)}
                   type={
                     field === "password" && !visible
                       ? "password"
@@ -236,10 +330,7 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
                 />
               )}
               {i === 2 && (
-                <button
-                  type="button"
-                  onClick={() => show(visible ? "" : "draft")}
-                >
+                <button type="button" onClick={() => show(!visible)}>
                   {visible ? "Hide" : "Show"} password
                 </button>
               )}
@@ -268,7 +359,7 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
           <input
             type="search"
             aria-label="Search logins"
-            placeholder="Search by name, login ID or website"
+            placeholder="Search saved logins"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -284,32 +375,41 @@ function Library({ initial, lock }: { initial: Access; lock: () => void }) {
               <article key={row.id} className={s.panel}>
                 <div className={s.row}>
                   <h2>{row.title}</h2>
-                  <button onClick={() => select(row)}>Edit</button>
+                  <button
+                    aria-label={`Edit ${row.title}`}
+                    onClick={() => select({ ...row, password: "" })}
+                  >
+                    <Pencil className={s.mobile} fontSize="small" />
+                    <span>Edit</span>
+                  </button>
                 </div>
                 <strong>{row.username}</strong>
                 {row.url && <p>{row.url}</p>}
                 {row.description && <p>{row.description}</p>}
-                <code>
-                  {visible === row.id ? row.password : "••••••••••••"}
-                </code>
-                <div className={s.row}>
-                  <button
-                    onClick={() => show(visible === row.id ? "" : row.id)}
-                  >
-                    {visible === row.id ? "Hide" : "Reveal"}
-                  </button>
-                  <button
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(row.password);
-                        message("Password copied to clipboard.");
-                      } catch {
-                        message("Clipboard unavailable.");
-                      }
-                    }}
-                  >
-                    Copy password
-                  </button>
+                <div className={s.secret}>
+                  <code>
+                    {revealed?.id === row.id ? revealed.value : "••••••••••••"}
+                  </code>
+                  <div className={s.row}>
+                    <button
+                      aria-label={`${revealed?.id === row.id ? "Hide" : "Reveal"} password for ${row.title}`}
+                      onClick={() => void access(row.id)}
+                    >
+                      {revealed?.id === row.id ? (
+                        <Hide className={s.mobile} fontSize="small" />
+                      ) : (
+                        <Eye className={s.mobile} fontSize="small" />
+                      )}
+                      <span>{revealed?.id === row.id ? "Hide" : "Reveal"}</span>
+                    </button>
+                    <button
+                      aria-label={`Copy password for ${row.title}`}
+                      onClick={() => void access(row.id, true)}
+                    >
+                      <Copy className={s.mobile} fontSize="small" />
+                      <span>Copy password</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

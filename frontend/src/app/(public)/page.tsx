@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Lock from "@mui/icons-material/LockRounded";
 import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
@@ -26,6 +27,7 @@ const directory = {
     ["Dashboard", "/dashboard"],
     ["Add a task", "/dashboard?compose=1"],
     ["Expense tracker", "/expenses"],
+    ["KeyNest · Passwords", "/keynest"],
   ],
   Account: [
     ["Sign in", "/login"],
@@ -53,6 +55,16 @@ const tools = [
     "/expenses",
     "Track expenses",
     <div key="budget" className={s.ring} />,
+  ],
+  [
+    "KeyNest",
+    "Keep logins private.",
+    "Save passwords in your encrypted vault. Unlock with your PIN to copy a login.",
+    "/keynest",
+    "Open KeyNest",
+    <div key="vault" className={s.check}>
+      <Lock sx={{ fontSize: "inherit" }} />
+    </div>,
   ],
   [
     "PDF tools",
@@ -183,7 +195,8 @@ export default function HomePage() {
         </nav>
         <p>
           Calculator Hub, Weather, PDF tools and Developer Tools are available
-          without an account. Sign in to manage tasks, track expenses and shop.
+          without an account. Sign in to manage tasks, track expenses, save
+          passwords and shop.
         </p>
         <div className={s.footer}>
           <small>© {new Date().getFullYear()} MyPortal</small>

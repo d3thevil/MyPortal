@@ -154,6 +154,158 @@
   width: 100%;
   padding: 1.4rem;
 }
+.page .mobile {
+  display: none;
+}
+.secret {
+  display: contents;
+}
+@media (max-width: 640px) {
+  .page {
+    margin-top: -1rem;
+    gap: 1.15rem;
+  }
+  .hero,
+  .panel,
+  .grid article {
+    padding: 1rem;
+    border-radius: 20px;
+  }
+  .hero small span,
+  .hero p span,
+  .desktopLock,
+  .quickLock + .orb,
+  .grid button span {
+    display: none;
+  }
+  .hero small {
+    font-size: 0.61rem;
+    letter-spacing: 0.12em;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    margin: 0.22rem 0 0.4rem;
+  }
+  .hero p {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .hero p .mobile {
+    display: inline;
+    font-weight: inherit;
+  }
+  .hero .quickLock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32rem;
+    flex: none;
+    background: #20193c85;
+    padding-inline: 0.65rem;
+  }
+  .orb {
+    font-size: 1.55rem;
+  }
+  .library,
+  .grid,
+  .panel {
+    gap: 0.75rem;
+  }
+  .page h2 {
+    font-size: 1.12rem;
+    letter-spacing: -0.025em;
+  }
+  .toolbar h2 span {
+    color: #cbb9ff;
+  }
+  .row {
+    gap: 0.5rem;
+  }
+  .page button,
+  .page input,
+  .page textarea {
+    min-height: 44px;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+  .page button,
+  .panel label {
+    font-size: 0.875rem;
+  }
+  .page input,
+  .page textarea {
+    font-size: 1rem;
+  }
+  .panel > .row button {
+    flex: 1 0 auto;
+  }
+  .grid article {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 0;
+    align-items: center;
+  }
+  .grid article > * {
+    grid-column: 1/-1;
+  }
+  .grid article > .row:first-child {
+    display: contents;
+  }
+  .grid h2 {
+    grid-area: 1/1;
+    align-self: end;
+  }
+  .grid strong {
+    grid-area: 2/1;
+    font-weight: 500;
+    color: #c9c5df;
+    font-size: 0.9rem;
+  }
+  .grid .row:first-child button {
+    grid-area: 1/2/3/3;
+    justify-self: end;
+    background: #ffffff0a;
+    border-color: #ffffff1f;
+  }
+  .grid article p {
+    font-size: 0.875rem;
+  }
+  .secret {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    background: #11112b;
+    border: 1px solid #b9a7ff42;
+    border-radius: 12px;
+    margin-top: 0.4rem;
+  }
+  .secret code {
+    padding: 0.7rem 0.8rem;
+    background: none;
+    border: none;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .secret .row {
+    gap: 0;
+    padding-right: 3px;
+  }
+  .grid .row button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    color: #d8cdfd;
+  }
+  .grid button .mobile {
+    display: block;
+  }
+  .grid .row button:active {
+    background: #574781;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .orb {
     animation: none;

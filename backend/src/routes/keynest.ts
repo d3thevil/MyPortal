@@ -6,6 +6,7 @@ import {
   createDecipheriv,
   createHmac,
   createHash,
+  createECDH,
 } from "node:crypto";
 import argon2 from "argon2";
 import { requireAuth, protectAuthWrites } from "../middleware/auth.js";
@@ -19,6 +20,7 @@ const Vault = model(
     attempts: { type: Number, default: 0 },
     reset: { type: Number, default: 0 },
     grant: String,
+    wrapped: Buffer,
     expires: Number,
   }),
 );
@@ -61,32 +63,56 @@ function encrypt(owner: string, id: string, body: Record<string, unknown>) {
     (!URL.canParse(fields.url) || !/^https?:\/\//i.test(fields.url))
   )
     fail(400, "Use an http:// or https:// URL.");
+  return seal(
+    derive(owner, "entries"),
+    id,
+    Buffer.from(JSON.stringify(fields)),
+  );
+}
+// Preserve the existing MongoDB layout: IV, authentication tag, ciphertext.
+function seal(key: Buffer, id: string, plain: Buffer) {
   const iv = randomBytes(12),
-    cipher = createCipheriv("aes-256-gcm", derive(owner, "entries"), iv);
+    cipher = createCipheriv("aes-256-gcm", key, iv);
   cipher.setAAD(Buffer.from(id));
-  const data = Buffer.concat([
-    cipher.update(JSON.stringify(fields)),
-    cipher.final(),
-  ]);
+  const data = Buffer.concat([cipher.update(plain), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), data]);
 }
-function decrypt(owner: string, id: string, data: Buffer) {
-  const cipher = createDecipheriv(
-    "aes-256-gcm",
-    derive(owner, "entries"),
-    data.subarray(0, 12),
-  );
+function open(key: Buffer, id: string, data: Buffer) {
+  const cipher = createDecipheriv("aes-256-gcm", key, data.subarray(0, 12));
   cipher.setAAD(Buffer.from(id));
   cipher.setAuthTag(data.subarray(12, 28));
-  return {
-    id,
-    ...JSON.parse(
-      Buffer.concat([
-        cipher.update(data.subarray(28)),
-        cipher.final(),
-      ]).toString(),
-    ),
-  };
+  return Buffer.concat([cipher.update(data.subarray(28)), cipher.final()]);
+}
+function decrypt(
+  owner: string,
+  id: string,
+  data: Buffer,
+): Record<string, string> {
+  return JSON.parse(open(derive(owner, "entries"), id, data).toString());
+}
+function channel(publicKey: unknown) {
+  if (typeof publicKey !== "string" || publicKey.length !== 88)
+    fail(400, "Refresh KeyNest to continue.");
+  const ephemeral = createECDH("prime256v1");
+  const serverKey = ephemeral.generateKeys("base64");
+  try {
+    const secret = ephemeral.computeSecret(Buffer.from(publicKey, "base64"));
+    return { serverKey, key: createHash("sha256").update(secret).digest() };
+  } catch {
+    fail(400, "Invalid browser key.");
+  }
+}
+function readLogin(
+  body: unknown,
+  key: Buffer,
+  label: string,
+): Record<string, unknown> {
+  if (typeof body !== "string") fail(400, "Encrypted login required.");
+  try {
+    return JSON.parse(open(key, label, Buffer.from(body, "base64")).toString());
+  } catch {
+    fail(400, "Invalid encrypted login.");
+  }
 }
 function digest(session: string, token: string) {
   return createHash("sha256")
@@ -99,7 +125,7 @@ export function keynest(sessions: RequestHandler, origin: string) {
     protectAuthWrites(origin),
     sessions,
     requireAuth,
-    json({ limit: "48kb" }),
+    json({ limit: "64kb" }),
   );
   r.get("/", async (req, res) => {
     res.json({
@@ -111,6 +137,9 @@ export function keynest(sessions: RequestHandler, origin: string) {
       pin = req.body?.pin;
     if (typeof pin !== "string" || !/^\d{4}$/.test(pin))
       fail(400, "Enter a four-digit PIN.");
+    const publicKey = req.body.publicKey;
+    const { serverKey, key } = channel(publicKey);
+    const grant = digest(req.sessionID, publicKey);
     const secret = derive(owner, "pin:" + pin);
     if (req.path === "/setup") {
       if (req.body.confirm !== pin) fail(400, "PINs must match.");
@@ -141,22 +170,34 @@ export function keynest(sessions: RequestHandler, origin: string) {
       if (!(await argon2.verify(vault.hash, secret)))
         fail(403, "Incorrect PIN.");
     }
-    const token = randomBytes(32).toString("hex");
-    const entries = (await Entry.find({ owner }).sort({ _id: -1 })).map((e) =>
-      decrypt(owner, e.id, e.payload),
-    );
+    const entries = (await Entry.find({ owner }).sort({ _id: -1 })).map((e) => {
+      const { title, username, url, description } = decrypt(
+        owner,
+        e.id,
+        e.payload,
+      );
+      return { id: e.id, title, username, url, description };
+    });
     await Vault.updateOne(
       { _id: owner },
       {
         $set: {
           attempts: 0,
           reset: 0,
-          grant: digest(req.sessionID, token),
+          grant,
+          wrapped: seal(derive(owner, "channel"), grant, key),
           expires: Date.now() + 300000,
         },
       },
     );
-    res.json({ entries, token });
+    res.json({
+      serverKey,
+      listing: seal(
+        key,
+        "listing",
+        Buffer.from(JSON.stringify(entries)),
+      ).toString("base64"),
+    });
   });
   r.use(async (req, res, next) => {
     const filter = {
@@ -165,12 +206,19 @@ export function keynest(sessions: RequestHandler, origin: string) {
       expires: { $gt: Date.now() },
     };
     if (req.path === "/lock" && req.method === "POST") {
-      await Vault.updateOne(filter, { $unset: { grant: 1, expires: 1 } });
+      await Vault.updateOne(filter, {
+        $unset: { grant: 1, expires: 1, wrapped: 1 },
+      });
       res.sendStatus(204);
       return;
     }
-    if (!(await Vault.exists(filter)))
-      fail(403, "Vault locked. Enter your PIN again.");
+    const vault = await Vault.findOne(filter).select("wrapped");
+    if (!vault?.wrapped) fail(403, "Vault locked. Enter your PIN again.");
+    res.locals.key = open(
+      derive(req.session.userId!, "channel"),
+      filter.grant,
+      vault.wrapped,
+    );
     next();
   });
   r.post("/entries", async (req, res) => {
@@ -179,7 +227,11 @@ export function keynest(sessions: RequestHandler, origin: string) {
     await Entry.create({
       _id: id,
       owner,
-      payload: encrypt(owner, id, req.body),
+      payload: encrypt(
+        owner,
+        id,
+        readLogin(req.body?.box, res.locals.key, "create"),
+      ),
     });
     res.status(201).json({ id });
   });
@@ -188,14 +240,33 @@ export function keynest(sessions: RequestHandler, origin: string) {
       if (!/^[a-f0-9]{24}$/.test(req.params.id)) fail(400, "Invalid login ID.");
       next();
     })
+    .post(async (req, res) => {
+      const owner = req.session.userId!,
+        id = req.params.id;
+      const row = await Entry.findOne({ _id: id, owner });
+      if (!row) fail(404, "Login not found.");
+      const { password } = decrypt(owner, id, row.payload);
+      res.json({
+        box: seal(
+          res.locals.key,
+          "read:" + id,
+          Buffer.from(JSON.stringify(password)),
+        ).toString("base64"),
+      });
+    })
     .put(async (req, res) => {
       const owner = req.session.userId!,
         id = req.params.id;
+      const fields = readLogin(req.body?.box, res.locals.key, "update:" + id);
+      const row = await Entry.findOne({ _id: id, owner });
+      if (!row) fail(404, "Login not found.");
+      if (fields.password === "")
+        fields.password = decrypt(owner, id, row.payload).password;
       if (
         !(
           await Entry.updateOne(
-            { _id: id, owner },
-            { $set: { payload: encrypt(owner, id, req.body) } },
+            { _id: id, owner, payload: row.payload },
+            { $set: { payload: encrypt(owner, id, fields) } },
           )
         ).matchedCount
       )

@@ -391,10 +391,10 @@
   padding: 0.8rem clamp(0.7rem, 2vw, 1.5rem);
   min-height: 44px;
 }
-@container (max-width: 400px) {
+@container (max-width: 530px) {
   .switcher button {
-    padding-inline: 1.9cqw;
-    font-size: clamp(0.75rem, 3.65cqw, 0.9rem);
+    padding-inline: 1.3cqw;
+    font-size: clamp(0.72rem, 3.35cqw, 0.9rem);
   }
 }
 .switcher button:hover {
@@ -456,18 +456,21 @@
   --glow: #55cfff;
 }
 .tile:nth-child(3) {
-  --glow: #fb83b5;
+  --glow: #867bff;
 }
 .tile:nth-child(4) {
-  --glow: #9990ff;
+  --glow: #fb83b5;
 }
 .tile:nth-child(5) {
-  --glow: #569dff;
+  --glow: #9990ff;
 }
 .tile:nth-child(6) {
-  --glow: #cf82ff;
+  --glow: #569dff;
 }
 .tile:nth-child(7) {
+  --glow: #cf82ff;
+}
+.tile:nth-child(8) {
   --glow: #9e87ff;
 }
 .tile[data-position="current"] {
