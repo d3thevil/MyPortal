@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import LockRounded from "@mui/icons-material/LockRounded";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
@@ -61,6 +62,7 @@ export default function Discover() {
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState("");
   const [spent, setSpent] = useState(720);
+  const [showSample, setShowSample] = useState(false);
   return (
     <div className={s.discover}>
       <section className={d.shelf} aria-labelledby="shortcuts-title">
@@ -192,6 +194,33 @@ export default function Discover() {
           </output>
         </div>
       </section>
+      <section className={d.story} aria-labelledby="keynest-title">
+        <div>
+          <small>KeyNest · Password manager</small>
+          <h2 id="keynest-title">
+            Your passwords, <span>one vault.</span>
+          </h2>
+          <p>
+            Sign in and unlock KeyNest with your PIN. Find a saved login by name
+            or website, then reveal or copy just the password you need.
+          </p>
+          <PortalLink href="/keynest">Open KeyNest →</PortalLink>
+        </div>
+        <div className={`${d.editor} ${d.vault}`}>
+          <div>
+            <LockRounded aria-hidden="true" />
+            <small>Sample login</small>
+          </div>
+          <strong>Personal email</strong>
+          <span>alex@example.com</span>
+          <code aria-live="polite">
+            {showSample ? "Sample-Only!" : "••••••••••••"}
+          </code>
+          <button type="button" onClick={() => setShowSample(!showSample)}>
+            {showSample ? "Hide" : "Reveal"} sample password
+          </button>
+        </div>
+      </section>
       <section className={d.end}>
         <span className={`${s.planet} ${s.ocean}`} aria-hidden="true">
           <i />
@@ -199,7 +228,7 @@ export default function Discover() {
         <h2>
           Ready for <span>your day?</span>
         </h2>
-        <p>Keep your tasks and monthly budget together in MyPortal.</p>
+        <p>Manage your tasks, monthly budget and passwords in MyPortal.</p>
         <div className={s.actions}>
           <HomeBannerAction />
         </div>

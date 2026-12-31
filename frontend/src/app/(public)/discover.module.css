@@ -251,6 +251,49 @@
   min-height: 3em;
   margin-bottom: 0;
 }
+.vault {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  background:
+    radial-gradient(circle at top right, #7852cf55, transparent 62%),
+    linear-gradient(135deg, #292444, #11112b);
+}
+.vault > div {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+.vault svg {
+  padding: 0.65rem;
+  box-sizing: content-box;
+  border-radius: 32%;
+  color: white;
+  background: linear-gradient(145deg, #aadfff, #9671ff 55%, #623dde);
+  box-shadow:
+    inset 2px 3px 4px #ffffff80,
+    0 4px #5137ac;
+}
+.vault strong {
+  color: #faf7ff;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+.vault code {
+  margin-block: 0.65rem;
+  padding: 0.9rem;
+  border: 1px solid #b9a7ff42;
+  border-radius: 1rem;
+  background: #101029;
+  color: #9cf4db;
+  font-size: 1.1rem;
+}
+.vault button {
+  margin: 0;
+  padding: 0.65rem;
+  font-weight: 650;
+}
 .money label {
   display: block;
   font-weight: 650;
