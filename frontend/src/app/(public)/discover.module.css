@@ -96,22 +96,11 @@
   place-items: center;
   container-type: inline-size;
 }
-.orbit:before,
-.orbit:after {
+.orbit:before {
   content: "";
   position: absolute;
-  inset: 24% 3%;
-  border-radius: 50%;
-  border: 1px solid #c7b8ff77;
-  rotate: -25deg;
-  box-shadow:
-    0 0 2rem #9e7bff24,
-    inset 0 0 1.5rem #9e7bff22;
-}
-.orbit:after {
-  rotate: 28deg;
-  inset: 28% 9%;
-  border-color: #a9ddff66;
+  inset: 0;
+  background: url("/feature-orbits.svg") center/contain no-repeat;
   z-index: -1;
 }
 .sphere {
@@ -266,15 +255,11 @@
   gap: 0.85rem;
   margin-bottom: 1rem;
 }
-.vault svg {
-  padding: 0.65rem;
+.vault img {
   box-sizing: content-box;
-  border-radius: 32%;
-  color: white;
-  background: linear-gradient(145deg, #aadfff, #9671ff 55%, #623dde);
-  box-shadow:
-    inset 2px 3px 4px #ffffff80,
-    0 4px #5137ac;
+  padding-inline: 12px;
+  background: url("/feature-orbits.svg") center/contain no-repeat;
+  filter: drop-shadow(0 4px 10px #57e3dd40);
 }
 .vault strong {
   color: #faf7ff;
@@ -378,9 +363,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .orbit:before {
     animation: turn 6s ease-in-out infinite alternate;
-  }
-  .orbit:after {
-    animation: turn 7s ease-in-out infinite alternate-reverse;
   }
   .sphere {
     animation: lift 3s ease-in-out infinite alternate;

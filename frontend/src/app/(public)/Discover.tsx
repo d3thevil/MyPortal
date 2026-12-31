@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import LockRounded from "@mui/icons-material/LockRounded";
+import Image from "next/image";
 import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
@@ -202,7 +202,7 @@ export default function Discover() {
         </div>
         <div className={`${d.editor} ${d.vault}`}>
           <div>
-            <LockRounded aria-hidden="true" />
+            <Image src="/keynest.svg" alt="" width={52} height={52} />
             <small>Sample login</small>
           </div>
           <strong>Personal email</strong>

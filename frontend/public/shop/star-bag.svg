@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="body" x2=".65" y2="1">
+      <stop stop-color="#fff1ff"/><stop offset=".28" stop-color="#c09aff"/><stop offset=".68" stop-color="#8954ef"/><stop offset="1" stop-color="#5026b9"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".3" y2="1"><stop stop-color="#b999ff"/><stop offset=".55" stop-color="#6034ce"/><stop offset="1" stop-color="#28136b"/></linearGradient>
+    <linearGradient id="metal"><stop stop-color="#ffaf64"/><stop offset=".32" stop-color="#fff9cf"/><stop offset=".73" stop-color="#ffcb72"/><stop offset="1" stop-color="#f99151"/></linearGradient>
+    <path id="handle" d="M63 77V49a30 30 0 0 1 60 0v28"/>
+    <path id="star" d="M93 91Q98 115 122 120Q98 125 93 149Q88 125 64 120Q88 115 93 91Z"/>
+  </defs>
+  <g transform="rotate(-9 100 100)" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#handle" x="16" y="-4" fill="none" stroke="#65359e" stroke-width="11"/>
+    <path d="M43 55L66 46H154Q165 46 167 59L180 147Q183 166 153 179L117 178Z" fill="url(#side)" stroke="#a582ff"/>
+    <path d="M45 55L65 47H155L140 58Z" fill="#372064"/>
+    <path d="M49 54H137Q151 54 152 70L161 159Q163 180 143 181H41Q20 180 23 159L33 70Q34 54 49 54Z" fill="url(#body)" stroke="#d7bdff" stroke-width="2"/>
+    <path d="M29 152L37 71Q38 59 51 59H133" fill="none" stroke="white" stroke-width="3" opacity=".52"/>
+    <path d="M26 163Q95 159 155 103L160 158Q162 179 141 179H42Q27 179 26 163" fill="#4924ac" opacity=".24"/>
+    <g fill="#48268c" stroke="#efd5ff" stroke-width="2"><circle cx="63" cy="77" r="9"/><circle cx="123" cy="77" r="9"/></g>
+    <g fill="none"><use href="#handle" y="2" stroke="#743059" stroke-width="13"/><use href="#handle" stroke="url(#metal)" stroke-width="11"/></g>
+    <use href="#star" y="4" fill="#5b2cad"/><use href="#star" fill="url(#metal)" stroke="#fff3c0" stroke-width="2"/>
+  </g>
+</svg>

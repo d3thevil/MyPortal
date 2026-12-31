@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Lock from "@mui/icons-material/LockRounded";
 import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
@@ -44,9 +43,14 @@ const tools = [
     "Set priorities, choose due dates and filter your list.",
     "/dashboard?compose=1",
     "Add a task",
-    <div key="tasks" className={s.check}>
-      ✓
-    </div>,
+    <Image
+      key="tasks"
+      src="/task-badge.svg"
+      loading="eager"
+      width={208}
+      height={208}
+      alt=""
+    />,
   ],
   [
     "Expenses",
@@ -62,9 +66,14 @@ const tools = [
     "Save passwords in your encrypted vault. Unlock with your PIN to copy a login.",
     "/keynest",
     "Open KeyNest",
-    <div key="vault" className={s.check}>
-      <Lock sx={{ fontSize: "inherit" }} />
-    </div>,
+    <Image
+      key="vault"
+      src="/keynest.svg"
+      loading="eager"
+      width={208}
+      height={208}
+      alt=""
+    />,
   ],
   [
     "PDF tools",
@@ -104,10 +113,10 @@ const tools = [
     "Browse electronics",
     <Image
       key="shop"
-      src="/shop/portal-bag.svg"
+      src="/shop/star-bag.svg"
       loading="eager"
-      width={230}
-      height={210}
+      width={208}
+      height={208}
       alt=""
     />,
   ],

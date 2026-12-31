@@ -4,6 +4,7 @@ import { startChannel, seal, open } from "./channel";
 import { isAxiosError } from "axios";
 import { api, authError } from "@/services/auth";
 import Lock from "@mui/icons-material/LockRounded";
+import Image from "next/image";
 import Copy from "@mui/icons-material/ContentCopyRounded";
 import Eye from "@mui/icons-material/VisibilityOutlined";
 import Hide from "@mui/icons-material/VisibilityOffOutlined";
@@ -81,7 +82,7 @@ export default function KeyNest() {
           </button>
         )}
         <div className={s.orb} aria-hidden>
-          <Lock sx={{ fontSize: "inherit" }} />
+          <Image src="/keynest.svg" alt="" width={144} height={144} />
         </div>
       </header>
       {error && <p role="alert">{error}</p>}

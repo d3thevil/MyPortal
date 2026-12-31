@@ -5,7 +5,7 @@ import { matchProducts, type ShopContent } from "@/services/shopCatalog";
 import Image from "next/image";
 import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { ShopProductImage } from "./ShopProductImage";
-import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
+import { ShopIcon } from "./FeatureIcons";
 import s from "./Storefront.module.css";
 import { authError } from "@/services/auth";
 import {
@@ -193,9 +193,9 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
         </div>
         <Image
           className={s.shopEmblem}
-          src="/shop/portal-bag.svg"
+          src="/shop/star-bag.svg"
           alt=""
-          width={300}
+          width={200}
           height={200}
           unoptimized
         />
@@ -255,7 +255,7 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                   </span>
                   <Button
                     variant="contained"
-                    startIcon={<ShoppingBagOutlined />}
+                    startIcon={<ShopIcon />}
                     disabled={!ready}
                     onClick={() => navigate("checkout")}
                   >
@@ -347,7 +347,7 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
                         fullWidth
                         variant="contained"
                         type="button"
-                        startIcon={<ShoppingBagOutlined />}
+                        startIcon={<ShopIcon />}
                         aria-label={`Buy now: ${p.name}`}
                         disabled={busy || p.stock < 1 || count > p.stock}
                         onClick={() => {

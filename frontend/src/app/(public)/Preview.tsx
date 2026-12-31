@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mui/material";
 import { PortalLink } from "@/components/PortalLink";
+import Image from "next/image";
 import s from "./home.module.css";
 
 const modes = ["Tasks", "Budget", "JavaScript", "Tools", "KeyNest"];
@@ -143,7 +144,16 @@ export default function Preview() {
             </div>
           </div>
           <div key={mode} className={s.badge}>
-            {["✓", "$", "</>", "±", "🔒"][mode]}
+            {mode === 0 || mode === 4 ? (
+              <Image
+                src={mode === 0 ? "/task-badge.svg" : "/keynest.svg"}
+                alt=""
+                width={64}
+                height={64}
+              />
+            ) : (
+              ["✓", "$", "</>", "±"][mode]
+            )}
           </div>
           <div className={s.stat}>
             {

@@ -1,9 +1,7 @@
 "use client";
 
-import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
-import KeyOutlined from "@mui/icons-material/KeyOutlined";
+import { KeyNestIcon, ShopIcon, TaskIcon } from "./FeatureIcons";
 import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
-import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import LoginOutlined from "@mui/icons-material/LoginOutlined";
@@ -121,10 +119,10 @@ function NavigationMenu({ path }: { path: string }) {
     { href: "/calculators", label: "Calculator Hub", Icon: CalculateOutlined },
     ...(user
       ? [
-          { href: "/dashboard", label: "Dashboard", Icon: DashboardOutlined },
+          { href: "/dashboard", label: "Dashboard", Icon: TaskIcon },
           { href: "/expenses", label: "Expense Tracker", Icon: WalletOutlined },
-          { href: "/keynest", label: "KeyNest · Passwords", Icon: KeyOutlined },
-          { href: "/shop", label: "Shop", Icon: ShoppingBagOutlined },
+          { href: "/keynest", label: "KeyNest · Passwords", Icon: KeyNestIcon },
+          { href: "/shop", label: "Shop", Icon: ShopIcon },
           { href: "/profile", label: "My Profile", Icon: PersonOutlined },
         ]
       : [

@@ -142,7 +142,11 @@
   top: 3%;
   height: 94%;
   width: 17%;
-  background: url("/task-board.svg") center/contain no-repeat;
+  background:
+    url("/task-badge.svg") center/68% 94% no-repeat,
+    url("/feature-orbits.svg") center/contain no-repeat;
+  filter: drop-shadow(0 8px 10px #10072e66);
+  pointer-events: none;
 }
 @media (max-width: 1050px) {
   .overview {
@@ -192,7 +196,18 @@
     font-size: 0.65rem;
   }
   .intro h1 {
-    font-size: 1.85rem;
+    font-size: clamp(1.35rem, 7vw, 1.85rem);
+  }
+  .intro h1::before {
+    content: "";
+    display: inline-block;
+    width: 1.65em;
+    height: 1.28em;
+    margin-right: 0.22em;
+    vertical-align: -0.25em;
+    background:
+      url("/task-badge.svg") center/70% 100% no-repeat,
+      url("/feature-orbits.svg") center/contain no-repeat;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

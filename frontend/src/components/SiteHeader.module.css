@@ -121,6 +121,11 @@
 }
 .panel a svg {
   font-size: 24px;
+  overflow: visible;
+  background: url("/feature-orbits.svg") center/contain no-repeat;
+  padding-inline: 5px;
+  box-sizing: content-box;
+  margin-inline: -5px;
 }
 .panel a:is(:hover, :focus-visible) {
   background: #b09fff25;

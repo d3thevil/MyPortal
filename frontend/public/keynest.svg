@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="rim" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#bcfff7"/><stop offset=".58" stop-color="#49e2d2"/><stop offset="1" stop-color="#4189ff"/></linearGradient>
+    <linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#587fcf"/><stop offset=".45" stop-color="#344589"/><stop offset="1" stop-color="#221551"/></linearGradient>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#6ebfff"/><stop offset=".55" stop-color="#325eb9"/><stop offset="1" stop-color="#5737bf"/></linearGradient>
+    <path id="shield" d="M95 12Q100 10 105 12L168 38Q176 41 176 51V81Q176 149 107 184Q100 188 93 184Q24 149 24 81V51Q24 41 32 38Z"/>
+    <path id="key" d="M89 99A23 23 0 1 1 111 99L118 128Q119 134 113 134H87Q81 134 82 128Z"/>
+  </defs>
+  <g transform="rotate(9 100 100)">
+    <use href="#shield" x="5" y="6" fill="url(#edge)"/>
+    <use href="#shield" fill="url(#rim)" stroke="#d2fffd" stroke-width="2"/>
+    <use href="#shield" transform="translate(14 14) scale(.86)" fill="url(#glass)" stroke="#20779b" stroke-width="3"/>
+    <path d="M100 26L160 51Q163 127 100 171Z" fill="#94a7ff" opacity=".13"/>
+    <path d="M40 53L100 28L151 49Q99 47 42 98Z" fill="#bdfdff" opacity=".17"/>
+    <use href="#key" y="5" fill="#10143d"/><use href="#key" fill="url(#rim)" stroke="white" stroke-width="2"/>
+    <path d="M142 53Q144 66 157 68Q144 70 142 83Q140 70 127 68Q140 66 142 53" fill="white"/>
+  </g>
+</svg>

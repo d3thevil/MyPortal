@@ -47,20 +47,7 @@ const illustrations = {
       </g>
     </>
   ),
-  keynest: (
-    <g transform="rotate(-10 50 50)">
-      <path
-        d="M30 45V31a20 20 0 0 1 40 0v14"
-        fill="none"
-        stroke="url(#ivory)"
-        strokeWidth="10"
-      />
-      <rect x="16" y="41" width="68" height="51" rx="13" fill="#382472" />
-      <rect x="16" y="37" width="68" height="51" rx="13" fill="url(#ink)" />
-      <circle cx="50" cy="58" r="8" fill="white" />
-      <path d="M50 62V73" stroke="white" strokeWidth="7" />
-    </g>
-  ),
+  keynest: <image href="/keynest.svg" width="100" height="100" />,
   json: (
     <>
       <rect
