@@ -1,20 +1,24 @@
 "use client";
 
-import { KeyNestIcon, ShopIcon, TaskIcon } from "./FeatureIcons";
-import WalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
-import WbSunnyOutlined from "@mui/icons-material/WbSunnyOutlined";
-import HomeOutlined from "@mui/icons-material/HomeOutlined";
-import LoginOutlined from "@mui/icons-material/LoginOutlined";
+import {
+  KeyNestIcon,
+  ShopIcon,
+  TaskIcon,
+  WalletIcon,
+  WeatherIcon,
+  HomeIcon,
+  LoginIcon,
+  SignupIcon,
+  PdfIcon,
+  CodeIcon,
+  CalculatorIcon,
+  ProfileIcon,
+} from "./FeatureIcons";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
-import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
-import CodeRounded from "@mui/icons-material/CodeRounded";
-import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import { Alert, Avatar, Snackbar } from "@mui/material";
 import { authError } from "@/services/auth";
-import PersonAddOutlined from "@mui/icons-material/PersonAddOutlined";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
-import CalculateOutlined from "@mui/icons-material/CalculateOutlined";
 import { usePathname } from "next/navigation";
 import AppBar from "@mui/material/AppBar";
 import { PortalBrand } from "./PortalBrand";
@@ -112,22 +116,22 @@ function NavigationMenu({ path }: { path: string }) {
     };
   }, [open]);
   const links = [
-    { href: "/", label: "Home", Icon: HomeOutlined },
-    { href: "/weather", label: "Weather", Icon: WbSunnyOutlined },
-    { href: "/pdf-tools", label: "PDF Tools", Icon: DescriptionOutlined },
-    { href: "/developer-tools", label: "Developer Tools", Icon: CodeRounded },
-    { href: "/calculators", label: "Calculator Hub", Icon: CalculateOutlined },
+    { href: "/", label: "Home", Icon: HomeIcon },
+    { href: "/weather", label: "Weather", Icon: WeatherIcon },
+    { href: "/pdf-tools", label: "PDF Tools", Icon: PdfIcon },
+    { href: "/developer-tools", label: "Developer Tools", Icon: CodeIcon },
+    { href: "/calculators", label: "Calculator Hub", Icon: CalculatorIcon },
     ...(user
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: TaskIcon },
-          { href: "/expenses", label: "Expense Tracker", Icon: WalletOutlined },
+          { href: "/expenses", label: "Expense Tracker", Icon: WalletIcon },
           { href: "/keynest", label: "KeyNest · Passwords", Icon: KeyNestIcon },
           { href: "/shop", label: "Shop", Icon: ShopIcon },
-          { href: "/profile", label: "My Profile", Icon: PersonOutlined },
+          { href: "/profile", label: "My Profile", Icon: ProfileIcon },
         ]
       : [
-          { href: "/login", label: "Sign In", Icon: LoginOutlined },
-          { href: "/signup", label: "Sign Up", Icon: PersonAddOutlined },
+          { href: "/login", label: "Sign In", Icon: LoginIcon },
+          { href: "/signup", label: "Sign Up", Icon: SignupIcon },
         ]),
   ];
   return (
@@ -163,7 +167,18 @@ function NavigationMenu({ path }: { path: string }) {
             >
               {Array.from(user.name)[0]?.toUpperCase()}
             </Avatar>
-            {user.name}
+            <span className={styles.name} title={user.name}>
+              {user.name}
+            </span>
+            <button
+              type="button"
+              className={styles.logout}
+              disabled={signingOut}
+              onClick={() => void logout()}
+            >
+              <LogoutOutlined fontSize="small" />
+              {signingOut ? "Signing out…" : "Sign out"}
+            </button>
           </div>
         )}
         {links.map(({ href, label, Icon }) => (
@@ -184,17 +199,6 @@ function NavigationMenu({ path }: { path: string }) {
             {label}
           </Link>
         ))}
-        {user && (
-          <button
-            type="button"
-            className={styles.logout}
-            disabled={signingOut}
-            onClick={() => void logout()}
-          >
-            <LogoutOutlined fontSize="small" />
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
-        )}
       </div>
       <Snackbar open={!!error} onClose={() => setError("")}>
         <Alert severity="error" onClose={() => setError("")}>

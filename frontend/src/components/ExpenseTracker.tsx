@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, LinearProgress } from "@mui/material";
 import Add from "@mui/icons-material/Add";
-import Wallet from "@mui/icons-material/AccountBalanceWalletOutlined";
+import { WalletIcon as Wallet } from "./FeatureIcons";
 import Edit from "@mui/icons-material/EditOutlined";
 import { authError } from "@/services/auth";
 import { loadYear, exportEntries, type YearLedger } from "@/services/expenses";
