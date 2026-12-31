@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const initialCheck = window.setTimeout(() => void refresh(), 0);
     const onFocus = () => {
-      if (Date.now() - lastCheck.current >= 30_000) void refresh();
+      if (Date.now() - lastCheck.current >= 10 * 60_000) void refresh();
     };
     window.addEventListener("focus", onFocus);
     return () => {

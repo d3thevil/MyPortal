@@ -16,6 +16,7 @@ import {
   type Product,
 } from "@/services/shop";
 
+const productRefreshMs = 5 * 60_000;
 const blank: Address = {
   recipient: "",
   street: "",
@@ -55,15 +56,15 @@ export function DemoShop({ content }: { content: ShopContent[] | null }) {
   const review = step === "checkout" && rows.length > 0;
   useEffect(() => {
     if (review) return;
-    let lastRefresh = 0;
+    let lastRefresh = Date.now();
     function refresh() {
-      if (document.hidden || Date.now() - lastRefresh < 3000) return;
+      if (document.hidden || Date.now() - lastRefresh < productRefreshMs) return;
       lastRefresh = Date.now();
       router.refresh();
     }
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
-    const timer = window.setInterval(refresh, 120_000);
+    const timer = window.setInterval(refresh, productRefreshMs);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("focus", refresh);

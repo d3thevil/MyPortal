@@ -27,16 +27,10 @@ const shortcuts = [
     "/pdf-tools/photos",
   ],
   [
-    "merge",
-    "Merge documents",
-    "Combine a cover letter and résumé in one PDF.",
-    "/pdf-tools/merge",
-  ],
-  [
-    "compress",
-    "Shrink a PDF",
-    "Reduce the size of a large attachment before sending it.",
-    "/pdf-tools/reduce",
+    "keynest",
+    "Manage passwords",
+    "Save and find logins in your PIN-protected KeyNest vault.",
+    "/keynest",
   ],
   [
     "json",

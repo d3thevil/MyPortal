@@ -47,22 +47,19 @@ const illustrations = {
       </g>
     </>
   ),
-  merge: (
-    <>
-      <use href="#sheet" transform="rotate(-20 50 76)" opacity=".78" />
-      <use href="#sheet" transform="rotate(18 50 76)" />
-      <use href="#sheet" y="6" />
-      <circle cx="71" cy="71" r="19" fill="url(#ink)" />
-      <path d="M63 71H79M71 63V79" stroke="white" strokeWidth="5" />
-    </>
-  ),
-  compress: (
-    <>
-      <use href="#sheet" transform="rotate(-8 50 50)" />
-      <g stroke="url(#ink)" strokeWidth="7" fill="none">
-        <path d="M12 12 37 37M17 37H37V17M88 88 63 63M83 63H63V83" />
-      </g>
-    </>
+  keynest: (
+    <g transform="rotate(-10 50 50)">
+      <path
+        d="M30 45V31a20 20 0 0 1 40 0v14"
+        fill="none"
+        stroke="url(#ivory)"
+        strokeWidth="10"
+      />
+      <rect x="16" y="41" width="68" height="51" rx="13" fill="#382472" />
+      <rect x="16" y="37" width="68" height="51" rx="13" fill="url(#ink)" />
+      <circle cx="50" cy="58" r="8" fill="white" />
+      <path d="M50 62V73" stroke="white" strokeWidth="7" />
+    </g>
   ),
   json: (
     <>
@@ -143,20 +140,6 @@ export function ShortcutArt({ kind }: { kind: keyof typeof illustrations }) {
           <stop stopColor="#fffabc" />
           <stop offset="1" stopColor="#ff9746" />
         </radialGradient>
-        <g id="sheet">
-          <path
-            d="M25 18Q25 12 31 12H59L75 28V74Q75 80 69 80H31Q25 80 25 74Z"
-            fill="url(#ivory)"
-            stroke="#9785e4"
-            strokeWidth="2"
-          />
-          <path d="M59 12V28H75" fill="#9d8ce4" />
-          <path
-            d="M36 42H64M36 52H64M36 62H51"
-            stroke="#8777cb"
-            strokeWidth="4"
-          />
-        </g>
       </defs>
       {illustrations[kind]}
     </svg>
