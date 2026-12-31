@@ -1,3 +1,4 @@
+import { keynest } from "./routes/keynest.js";
 import express, { type RequestHandler } from "express";
 import helmet from "helmet";
 import { handleError, notFound } from "./middleware/errors.js";
@@ -28,6 +29,7 @@ export function createApp(sessions: RequestHandler, origin: string) {
   app.use("/api/tasks", createTaskRouter(sessions, origin));
   app.use("/api/shop", createShopRouter(sessions, origin));
   app.use("/api/expenses", createExpenseRouter(sessions, origin));
+  app.use("/api/keynest", keynest(sessions, origin));
   app.use(notFound);
   app.use(handleError);
   return app;
