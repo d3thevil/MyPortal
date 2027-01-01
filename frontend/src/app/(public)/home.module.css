@@ -424,22 +424,25 @@
     transform: scaleX(1);
   }
 }
-.switcher .step {
-  display: none;
-}
 @media (max-width: 740px) {
-  .switcher button[aria-pressed="false"] {
+  .switcher {
+    background: none;
+    border: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  .switcher button {
     display: none;
   }
-  .switcher button[aria-pressed="true"] {
+  .mobileName {
+    position: relative;
+    text-align: center;
+    padding: 0.65rem 0;
+    font-weight: 650;
     width: 9rem;
     font-size: 1rem;
   }
-  .switcher .step {
-    display: block;
-    font-size: 1.55rem;
-    width: 44px;
-    padding: 0;
+  .mobileName .previewTimer {
+    background: linear-gradient(90deg, #b099ff, #92ebe4);
   }
 }
 .switcher button:hover {

@@ -8,6 +8,7 @@ import s from "./home.module.css";
 const modes = ["Tasks", "Budget", "JavaScript", "Tools", "KeyNest"];
 export default function Preview() {
   const [mode, setMode] = useState(0);
+  const mobile = useMediaQuery("(max-width: 740px)");
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const preview = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -43,6 +44,24 @@ export default function Preview() {
       role="group"
       aria-roledescription="carousel"
       aria-label="Workspace previews"
+      onTouchStart={(e) => {
+        touch.current =
+          e.touches.length === 1 && !(e.target instanceof HTMLInputElement)
+            ? e.touches[0]
+            : null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touch.current;
+        touch.current = null;
+        if (!start) return;
+        const end = e.changedTouches[0],
+          dx = end.clientX - start.clientX;
+        if (
+          Math.abs(dx) > 40 &&
+          Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.4
+        )
+          step(dx < 0 ? 1 : -1);
+      }}
     >
       <span className={`${s.planet} ${s.ringed}`} aria-hidden="true">
         <i />
@@ -52,24 +71,6 @@ export default function Preview() {
         aria-hidden={mode < 3}
         onFocus={() => setEditing(true)}
         onBlur={() => setEditing(false)}
-        onTouchStart={(e) => {
-          touch.current =
-            e.touches.length === 1 && !(e.target instanceof HTMLInputElement)
-              ? e.touches[0]
-              : null;
-        }}
-        onTouchEnd={(e) => {
-          const start = touch.current;
-          touch.current = null;
-          if (!start) return;
-          const end = e.changedTouches[0],
-            dx = end.clientX - start.clientX;
-          if (
-            Math.abs(dx) > 40 &&
-            Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.4
-          )
-            setMode((mode + (dx < 0 ? 1 : -1) + modes.length) % modes.length);
-        }}
         onPointerMove={(event) => {
           if (event.pointerType !== "mouse" || editing) return;
           const el = event.currentTarget,
@@ -168,43 +169,41 @@ export default function Preview() {
         role="group"
         aria-label="Sample workspace preview"
       >
-        <button
-          className={s.step}
-          aria-label="Previous preview"
-          onClick={() => step(-1)}
-        >
-          ‹
-        </button>
-        {modes.map((name, i) => (
-          <button
-            key={name}
-            aria-pressed={mode === i}
-            onClick={() => {
-              setEditing(false);
-              setMode(i);
-            }}
-          >
-            {name}
-            {mode === i && !reduced && (
-              <span
-                aria-hidden="true"
-                className={s.previewTimer}
-                style={{
-                  animationPlayState:
-                    visible && !editing ? "running" : "paused",
-                }}
-                onAnimationEnd={() => step(1)}
-              />
-            )}
-          </button>
-        ))}
-        <button
-          className={s.step}
-          aria-label="Next preview"
-          onClick={() => step(1)}
-        >
-          ›
-        </button>
+        {modes.map((name, i) => {
+          if (mobile && mode !== i) return null;
+          const label = (
+            <>
+              {name}
+              {mode === i && !reduced && (
+                <span
+                  aria-hidden="true"
+                  className={s.previewTimer}
+                  style={{
+                    animationPlayState:
+                      visible && !editing ? "running" : "paused",
+                  }}
+                  onAnimationEnd={() => step(1)}
+                />
+              )}
+            </>
+          );
+          return mobile ? (
+            <span className={s.mobileName} key={name}>
+              {label}
+            </span>
+          ) : (
+            <button
+              key={name}
+              aria-pressed={mode === i}
+              onClick={() => {
+                setEditing(false);
+                setMode(i);
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
