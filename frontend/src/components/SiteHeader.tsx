@@ -185,6 +185,13 @@ function NavigationMenu({ path }: { path: string }) {
           <Link
             key={href}
             href={href}
+            prefetch={
+              open &&
+              path !== href &&
+              ["/", "/weather", "/dashboard", "/login"].includes(href)
+                ? null
+                : false
+            }
             aria-current={
               path === href
                 ? "page"

@@ -1,7 +1,7 @@
 import "server-only";
 import { readShopPage } from "./shopCatalog";
 
-export async function shopContent(fresh = false) {
+export async function shopContent() {
   const {
     CONTENTFUL_SPACE_ID: space,
     CONTENTFUL_ENVIRONMENT: environment = "master",
@@ -13,9 +13,7 @@ export async function shopContent(fresh = false) {
       `https://cdn.contentful.com/spaces/${encodeURIComponent(space)}/environments/${encodeURIComponent(environment)}/entries?content_type=shopPage&fields.slug=shop&include=2&limit=1`,
       {
         headers: { Authorization: `Bearer ${token}` },
-        ...(fresh
-          ? { cache: "no-store" as const }
-          : { next: { revalidate: 300 } }),
+        next: { revalidate: 300 },
         signal: AbortSignal.timeout(4000),
       },
     );
