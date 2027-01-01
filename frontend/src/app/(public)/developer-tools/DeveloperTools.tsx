@@ -10,11 +10,11 @@ import {
   compare,
   type Tool,
 } from "./transforms";
-import Markdown from "./Markdown";
 import s from "./tools.module.css";
 import { ToolHero } from "@/components/ToolHero";
 import dynamic from "next/dynamic";
 import PlayArrow from "@mui/icons-material/PlayArrow";
+const Markdown = dynamic(() => import("./Markdown"));
 const Playground = dynamic(() => import("./Playground"), {
   ssr: false,
   loading: () => <span role="status">Loading editor…</span>,

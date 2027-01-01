@@ -5,10 +5,21 @@ import Add from "@mui/icons-material/Add";
 import { WalletIcon as Wallet } from "./FeatureIcons";
 import Edit from "@mui/icons-material/EditOutlined";
 import { authError } from "@/services/auth";
-import { loadYear, exportEntries, type YearLedger } from "@/services/expenses";
-import { ExpenseEditor, type Editor } from "./ExpenseEditor";
+import {
+  clearExpenseCache,
+  loadYear,
+  exportEntries,
+  type YearLedger,
+} from "@/services/expenses";
+import { useAuth } from "@/context/AuthContext";
+import type { Editor } from "./ExpenseEditor";
+import dynamic from "next/dynamic";
 import s from "./Expenses.module.css";
 
+const ExpenseEditor = dynamic(
+  () => import("./ExpenseEditor").then((mod) => mod.ExpenseEditor),
+  { loading: () => <LinearProgress aria-label="Loading editor" /> },
+);
 const colors = [
   "#bda5ff",
   "#61e6cd",
@@ -25,13 +36,9 @@ function today() {
     .toISOString()
     .slice(0, 10);
 }
-const cacheLifetime = 5 * 60_000;
-const cacheLimit = 4;
 export function ExpenseTracker() {
-  // The workspace remounts on account changes. Never persist financial data.
-  const cache = useRef(
-    new Map<string, { ledger: YearLedger; expires: number }>(),
-  );
+  const { state } = useAuth();
+  const userId = state.status === "authenticated" ? state.user.id : undefined;
   const navigating = useRef(false);
   const [month, setMonth] = useState(() => today().slice(0, 7)),
     [currency, setCurrency] = useState("INR"),
@@ -45,34 +52,15 @@ export function ExpenseTracker() {
     [search, setSearch] = useState(""),
     [filter, setFilter] = useState("");
   const year = month.slice(0, 4);
-  const period = `${year}:${currency}`;
-  const key = `${period}:${version}`;
+  const key = `${userId}:${year}:${currency}:${version}`;
   useEffect(() => {
-    const entries = cache.current;
-    const hit = entries.get(period);
-    if (hit && hit.expires > Date.now()) {
-      entries.delete(period);
-      entries.set(period, hit);
-      let active = true;
-      queueMicrotask(() => {
-        if (active) setResult({ key, ledger: hit.ledger });
-      });
-      return () => {
-        active = false;
-      };
-    }
+    if (!userId) return;
     const c = new AbortController();
     const timer = window.setTimeout(
       async () => {
         try {
-          const ledger = await loadYear(year, currency, c.signal);
+          const ledger = await loadYear(userId, year, currency, c.signal);
           if (c.signal.aborted) return;
-          entries.delete(period);
-          if (entries.size >= cacheLimit) {
-            const oldest = entries.keys().next().value;
-            if (oldest) entries.delete(oldest);
-          }
-          entries.set(period, { ledger, expires: Date.now() + cacheLifetime });
           setResult({ key, ledger });
         } catch (e) {
           if (!c.signal.aborted) setResult({ key, error: authError(e) });
@@ -84,10 +72,10 @@ export function ExpenseTracker() {
       window.clearTimeout(timer);
       c.abort();
     };
-  }, [key, currency, year, period]);
+  }, [key, currency, year, userId]);
   function refresh() {
     navigating.current = false;
-    cache.current.delete(period);
+    clearExpenseCache();
     reload((v) => v + 1);
   }
   const current = result?.key === key ? result : undefined,
@@ -420,7 +408,6 @@ export function ExpenseTracker() {
                 edit(null);
                 setMonth(next);
                 reset();
-                cache.current.delete(`${next.slice(0, 4)}:${currency}`);
                 refresh();
               }}
             />

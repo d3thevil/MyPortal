@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Stack } from "@mui/material";
-import { photoPdf, type PhotoPage } from "@/services/photoPdf";
+import type { PhotoPage } from "@/services/photoPdf";
 import s from "./PhotoConverter.module.css";
 
 type Photo = PhotoPage & { url: string; name: string };
@@ -140,6 +140,8 @@ export function PhotoConverter() {
     setError("");
     setOutput(null);
     try {
+      const { photoPdf } = await import("@/services/photoPdf");
+      if (!mounted.current) return;
       let pdf = photoPdf(photos);
       for (const [edge, q] of [
         [2000, 0.76],

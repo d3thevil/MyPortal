@@ -1,4 +1,5 @@
 import { api } from "./auth";
+import { cached, type CacheEntry } from "./readCache";
 export type Kind = "income" | "expense";
 export type Entry = {
   _id: string;
@@ -18,11 +19,26 @@ type YearResponse = Omit<Ledger, "plan"> & {
   plans: (Ledger["plan"] & { month: string })[];
 };
 export type YearLedger = Map<string, Ledger>;
-export async function loadYear(
+const years = new Map<string, CacheEntry<YearLedger>>();
+export function clearExpenseCache() {
+  years.clear();
+}
+export function loadYear(
+  userId: string,
   year: string,
   currency: string,
   signal: AbortSignal,
 ) {
+  return cached(
+    years,
+    `${userId}:${year}:${currency}`,
+    signal,
+    (shared) => fetchYear(year, currency, shared),
+    120_000,
+    4,
+  );
+}
+async function fetchYear(year: string, currency: string, signal: AbortSignal) {
   const { entries, plans, categories } = (
     await api.get<{ data: YearResponse }>("/expenses", {
       params: { year, currency },

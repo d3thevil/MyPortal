@@ -1,3 +1,4 @@
+import { cached, type CacheEntry } from "./readCache";
 export type Place = { label: string; latitude: number; longitude: number };
 type City = Omit<Place, "label"> & {
   name: string;
@@ -42,7 +43,18 @@ async function request<T>(url: string, signal: AbortSignal): Promise<T> {
   if (!response.ok) throw new Error("Weather service unavailable");
   return response.json();
 }
-export async function findCities(name: string, signal: AbortSignal) {
+const cities = new Map<string, CacheEntry<Place[]>>();
+export function findCities(name: string, signal: AbortSignal) {
+  return cached(
+    cities,
+    name.trim().toLowerCase(),
+    signal,
+    (shared) => searchCities(name.trim(), shared),
+    300_000,
+    12,
+  );
+}
+async function searchCities(name: string, signal: AbortSignal) {
   const { results } = await request<{ results?: City[] }>(
     `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, count: "6", language: "en" })}`,
     signal,

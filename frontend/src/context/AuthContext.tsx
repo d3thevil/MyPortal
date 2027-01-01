@@ -17,7 +17,13 @@ import {
   type PortalUser,
 } from "@/services/auth";
 import { clearTaskCache } from "@/services/tasks";
+import { clearExpenseCache } from "@/services/expenses";
 import { useRouter } from "next/navigation";
+
+function clearPrivateCaches() {
+  clearTaskCache();
+  clearExpenseCache();
+}
 
 type AuthState =
   | { status: "loading" | "guest" | "error" }
@@ -39,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const publish = useCallback((next: AuthState) => {
     const id = next.status === "authenticated" ? next.user.id : undefined;
-    if (owner.current !== id) clearTaskCache();
+    if (owner.current !== id) clearPrivateCaches();
     owner.current = id;
     setState(next);
   }, []);
@@ -67,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       window.clearTimeout(initialCheck);
       window.removeEventListener("focus", onFocus);
-      clearTaskCache();
+      clearPrivateCaches();
       request.current?.abort();
     };
   }, [refresh]);
@@ -76,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const user = await login(email, password);
     if (!user) throw new Error("Sign-in session was not established.");
     request.current?.abort();
-    clearTaskCache();
+    clearPrivateCaches();
     lastCheck.current = Date.now();
     publish({ status: "authenticated", user });
   }
@@ -84,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     await logout();
     request.current?.abort();
-    clearTaskCache();
+    clearPrivateCaches();
     lastCheck.current = Date.now();
     // Leave the protected route in the same transition as clearing the session.
     startTransition(() => {

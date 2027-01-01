@@ -53,6 +53,7 @@ export function SiteHeader() {
         background: "#13192f",
       }}
     >
+      <span id="portal-navigation-progress" className={styles.progress} />
       <Container>
         <Stack
           direction="row"
@@ -96,8 +97,6 @@ function NavigationMenu({
   path: string;
   onNavigate: (href: string) => void;
 }) {
-  const [intent, setIntent] = useState("");
-  const [canPrefetch, setCanPrefetch] = useState(false);
   const { state, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const user = state.status === "authenticated" ? state.user : null;
@@ -167,18 +166,7 @@ function NavigationMenu({
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="portal-links"
-        onClick={() => {
-          const network = (
-            navigator as Navigator & {
-              connection?: { saveData?: boolean; effectiveType?: string };
-            }
-          ).connection;
-          setCanPrefetch(
-            !network?.saveData && !network?.effectiveType?.includes("2g"),
-          );
-          setIntent("");
-          setOpen((v) => !v);
-        }}
+        onClick={() => setOpen((v) => !v)}
       >
         <span className={styles.icon} aria-hidden="true">
           <span />
@@ -220,20 +208,13 @@ function NavigationMenu({
           <Link
             key={href}
             href={href}
-            onNavigate={() => onNavigate(href)}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") setIntent(href);
+            onNavigate={(event) => {
+              if (path === href && !location.search && !location.hash) {
+                event.preventDefault();
+                return;
+              }
+              onNavigate(href);
             }}
-            onFocus={() => setIntent(href)}
-            prefetch={
-              open &&
-              canPrefetch &&
-              path !== href &&
-              (intent === href ||
-                ["/", "/weather", "/dashboard", "/login"].includes(href))
-                ? null
-                : false
-            }
             aria-current={
               path === href
                 ? "page"
