@@ -18,7 +18,7 @@ import {
   TablePagination,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { authError } from "@/services/auth";
 import {
@@ -40,10 +40,14 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import TuneRounded from "@mui/icons-material/FilterAltOutlined";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
-import { TaskComposer } from "./TaskComposer";
+import dynamic from "next/dynamic";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+const TaskComposer = dynamic(
+  () => import("./TaskComposer").then((mod) => mod.TaskComposer),
+  { loading: () => <Skeleton height={96} /> },
+);
 type Editor = { kind: "edit" | "delete"; task: Task };
 export function DashboardPanel({ name }: { name: string }) {
   const route = useSearchParams();
@@ -122,7 +126,7 @@ export function DashboardPanel({ name }: { name: string }) {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const data = await listTasks(query);
+        const data = await listTasks(query, controller.signal);
         if (!controller.signal.aborted) setResult({ key, ...data });
       } catch (failure) {
         if (!controller.signal.aborted)
@@ -135,18 +139,18 @@ export function DashboardPanel({ name }: { name: string }) {
     };
   }, [query, key, searchDelay]);
 
-  const changeFilters = ({
-    status: nextStatus,
-    ...update
-  }: Partial<typeof filters>) => {
-    if (nextStatus !== undefined) {
-      const url = new URL(window.location.href);
-      if (nextStatus) url.searchParams.set("status", nextStatus);
-      else url.searchParams.delete("status");
-      window.history.replaceState(null, "", url);
-    }
-    setFilters((previous) => ({ ...previous, page: 0, ...update }));
-  };
+  const changeFilters = useCallback(
+    ({ status: nextStatus, ...update }: Partial<typeof filters>) => {
+      if (nextStatus !== undefined) {
+        const url = new URL(window.location.href);
+        if (nextStatus) url.searchParams.set("status", nextStatus);
+        else url.searchParams.delete("status");
+        window.history.replaceState(null, "", url);
+      }
+      setFilters((previous) => ({ ...previous, page: 0, ...update }));
+    },
+    [],
+  );
   const open = (next: Editor) => {
     setError("");
     setEditor(next);
@@ -182,9 +186,7 @@ export function DashboardPanel({ name }: { name: string }) {
         name={name}
         revision={revision}
         status={status}
-        onSelect={(next) =>
-          changeFilters({ status: next, priority: "", search: "" })
-        }
+        onSelect={changeFilters}
       />
       <section className={ui.finder} aria-label="Task tools">
         <div className={ui.bar}>

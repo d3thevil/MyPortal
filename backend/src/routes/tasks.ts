@@ -76,7 +76,16 @@ export function createTaskRouter(sessions: RequestHandler, origin: string) {
       },
       { $skip: (query.page - 1) * query.limit },
       { $limit: query.limit },
-      { $unset: ["sortRank", "undated"] },
+      {
+        $project: {
+          title: 1,
+          description: 1,
+          status: 1,
+          priority: 1,
+          dueDate: 1,
+          createdAt: 1,
+        },
+      },
     ]);
     const [items, total] = await Promise.all([
       tasks.exec(),
@@ -95,7 +104,12 @@ export function createTaskRouter(sessions: RequestHandler, origin: string) {
         { $match: { userId } },
         { $group: { _id: "$status", count: { $sum: 1 } } },
       ]),
-      Task.find({ userId }).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
+      req.query.summary === "1"
+        ? undefined
+        : Task.find({ userId })
+            .sort({ createdAt: -1, _id: -1 })
+            .limit(5)
+            .lean(),
     ]);
     const count = (status: string) =>
       counts.find((entry) => entry._id === status)?.count ?? 0;

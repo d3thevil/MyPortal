@@ -7,7 +7,12 @@ export const api = axios.create({
 });
 
 export async function login(email: string, password: string) {
-  await api.post("/auth/login", { email, password });
+  const { data } = await api.post<{
+    data: { authenticated: boolean; user?: PortalUser };
+  }>("/auth/login", { email, password });
+  if (!data.data.authenticated) throw new Error("Sign-in failed");
+  // Older API deployments only return the authenticated flag.
+  return data.data.user ?? getCurrentUser();
 }
 
 export async function logout() {

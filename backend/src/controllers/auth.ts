@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { verify } from "argon2";
-import { User } from "../models/User.js";
+import { User, type UserFields } from "../models/User.js";
+import type { Types } from "mongoose";
 import { cookieName, cookieOptions } from "../config/session.js";
 import { ApiError } from "../middleware/errors.js";
 import { register } from "../services/register.js";
@@ -52,7 +53,10 @@ export async function loginAccount(req: Request, res: Response) {
     );
   }
   await establishSession(req, user._id.toString(), user.sessionVersion ?? 0);
-  res.json({ success: true, data: { authenticated: true } });
+  res.json({
+    success: true,
+    data: { authenticated: true, user: publicAccount(user) },
+  });
 }
 
 export async function establishSession(
@@ -70,20 +74,26 @@ export async function establishSession(
   );
 }
 
-export async function currentAccount(req: Request, res: Response) {
-  const user = await User.findById(req.session.userId);
+function publicAccount(
+  user: Pick<UserFields, "name" | "email" | "createdAt" | "role"> & {
+    _id: Types.ObjectId;
+  },
+) {
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    createdAt: user.createdAt.toISOString(),
+    role: user.role ?? "user",
+  };
+}
+
+export function currentAccount(_req: Request, res: Response) {
+  const user = res.locals.account;
   if (!user) throw new ApiError(401, "UNAUTHENTICATED", "Sign in to continue.");
   res.json({
     success: true,
-    data: {
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        createdAt: user.createdAt.toISOString(),
-        role: user.role ?? "user",
-      },
-    },
+    data: { user: publicAccount(user) },
   });
 }
 

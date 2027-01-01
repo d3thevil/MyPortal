@@ -43,14 +43,7 @@ const tools = [
     "Set priorities, choose due dates and filter your list.",
     "/dashboard?compose=1",
     "Add a task",
-    <Image
-      key="tasks"
-      src="/task-badge.svg"
-      loading="eager"
-      width={208}
-      height={208}
-      alt=""
-    />,
+    <Image key="tasks" src="/task-badge.svg" width={208} height={208} alt="" />,
   ],
   [
     "Expenses",
@@ -66,14 +59,7 @@ const tools = [
     "Save passwords in your encrypted vault. Unlock with your PIN to copy a login.",
     "/keynest",
     "Open KeyNest",
-    <Image
-      key="vault"
-      src="/keynest.svg"
-      loading="eager"
-      width={208}
-      height={208}
-      alt=""
-    />,
+    <Image key="vault" src="/keynest.svg" width={208} height={208} alt="" />,
   ],
   [
     "PDF tools",
@@ -114,7 +100,6 @@ const tools = [
     <Image
       key="shop"
       src="/shop/star-bag.svg"
-      loading="eager"
       width={208}
       height={208}
       alt=""

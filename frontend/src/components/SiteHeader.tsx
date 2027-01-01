@@ -29,6 +29,16 @@ import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
   const path = usePathname();
+  const pending = useRef<{ href: string; start: number } | null>(null);
+  useEffect(() => {
+    const navigation = pending.current;
+    pending.current = null;
+    if (!navigation || navigation.href !== path) return;
+    // Browser-local route commit timing, not a measurement of API completion.
+    const metric = `myportal:menu:${path}`;
+    performance.clearMeasures(metric);
+    performance.measure(metric, { start: navigation.start });
+  }, [path]);
   return (
     <AppBar
       component="header"
@@ -65,7 +75,13 @@ export function SiteHeader() {
               "& > span > button": { minWidth: 44, minHeight: 44 },
             }}
           >
-            <NavigationMenu key={path} path={path} />
+            <NavigationMenu
+              key={path}
+              path={path}
+              onNavigate={(href) => {
+                pending.current = { href, start: performance.now() };
+              }}
+            />
           </Stack>
         </Stack>
       </Container>
@@ -73,7 +89,15 @@ export function SiteHeader() {
   );
 }
 
-function NavigationMenu({ path }: { path: string }) {
+function NavigationMenu({
+  path,
+  onNavigate,
+}: {
+  path: string;
+  onNavigate: (href: string) => void;
+}) {
+  const [intent, setIntent] = useState("");
+  const [canPrefetch, setCanPrefetch] = useState(false);
   const { state, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const user = state.status === "authenticated" ? state.user : null;
@@ -143,7 +167,18 @@ function NavigationMenu({ path }: { path: string }) {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="portal-links"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          const network = (
+            navigator as Navigator & {
+              connection?: { saveData?: boolean; effectiveType?: string };
+            }
+          ).connection;
+          setCanPrefetch(
+            !network?.saveData && !network?.effectiveType?.includes("2g"),
+          );
+          setIntent("");
+          setOpen((v) => !v);
+        }}
       >
         <span className={styles.icon} aria-hidden="true">
           <span />
@@ -185,10 +220,17 @@ function NavigationMenu({ path }: { path: string }) {
           <Link
             key={href}
             href={href}
+            onNavigate={() => onNavigate(href)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setIntent(href);
+            }}
+            onFocus={() => setIntent(href)}
             prefetch={
               open &&
+              canPrefetch &&
               path !== href &&
-              ["/", "/weather", "/dashboard", "/login"].includes(href)
+              (intent === href ||
+                ["/", "/weather", "/dashboard", "/login"].includes(href))
                 ? null
                 : false
             }

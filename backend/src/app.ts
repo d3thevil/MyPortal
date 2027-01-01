@@ -23,6 +23,18 @@ export function createApp(sessions: RequestHandler, origin: string) {
     }),
   );
 
+  app.use("/api", (_req, res, next) => {
+    const start = performance.now();
+    const json = res.json;
+    res.json = function (body) {
+      this.set(
+        "Server-Timing",
+        `app;dur=${(performance.now() - start).toFixed(1)}`,
+      );
+      return json.call(this, body);
+    };
+    next();
+  });
   app.use("/api", healthRouter);
   app.use("/api/auth", createAuthRouter(sessions, origin));
   app.use("/api/users/me", createProfileRouter(sessions, origin));

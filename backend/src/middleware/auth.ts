@@ -2,13 +2,16 @@ import type { RequestHandler } from "express";
 import { ApiError } from "./errors.js";
 import { User } from "../models/User.js";
 
-export const requireAuth: RequestHandler = async (req, _res, next) => {
+export const requireAuth: RequestHandler = async (req, res, next) => {
   const user =
     req.session.userId &&
-    (await User.findById(req.session.userId).select("+sessionVersion"));
+    (await User.findById(req.session.userId)
+      .select("name email createdAt role sessionVersion")
+      .lean());
   if (!user || (user.sessionVersion ?? 0) !== (req.session.version ?? 0)) {
     throw new ApiError(401, "UNAUTHENTICATED", "Sign in to continue.");
   }
+  res.locals.account = user;
   next();
 };
 

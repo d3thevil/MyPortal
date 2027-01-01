@@ -1,6 +1,6 @@
 "use client";
 import { Alert, Button, CircularProgress } from "@mui/material";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { authError } from "@/services/auth";
 import { getTaskStats, type TaskStats } from "@/services/tasks";
 import { PortalLink } from "./PortalLink";
@@ -11,7 +11,7 @@ import Flag from "@mui/icons-material/FlagRounded";
 import { ProgressOrbit } from "./WorkspaceBanner";
 import s from "./TaskOverview.module.css";
 type Result = { data: TaskStats } | { error: string };
-export function TaskOverview({
+export const TaskOverview = memo(function TaskOverview({
   name,
   revision,
   status,
@@ -20,14 +20,18 @@ export function TaskOverview({
   name: string;
   revision: number;
   status: string;
-  onSelect: (status: string) => void;
+  onSelect: (filters: {
+    status: string;
+    priority: string;
+    search: string;
+  }) => void;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
 
   useEffect(() => {
     const controller = new AbortController();
-    void getTaskStats().then(
+    void getTaskStats(controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setResult({ data });
       },
@@ -78,7 +82,9 @@ export function TaskOverview({
               key={label}
               type="button"
               aria-pressed={status === value}
-              onClick={() => onSelect(value)}
+              onClick={() =>
+                onSelect({ status: value, priority: "", search: "" })
+              }
             >
               {
                 [
@@ -97,4 +103,4 @@ export function TaskOverview({
       <div aria-hidden="true" className={s.art} />
     </section>
   );
-}
+});

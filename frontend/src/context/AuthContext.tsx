@@ -73,8 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   async function signIn(email: string, password: string) {
-    await login(email, password);
-    const user = await getCurrentUser();
+    const user = await login(email, password);
     if (!user) throw new Error("Sign-in session was not established.");
     request.current?.abort();
     clearTaskCache();
