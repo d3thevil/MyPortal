@@ -1,4 +1,5 @@
 "use client";
+import { ToolHero } from "@/components/ToolHero";
 import { PortalLink } from "@/components/PortalLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -136,11 +137,13 @@ export default function Hub({ slug }: { slug?: string }) {
     : filtered(group);
   return (
     <main className={s.wrap}>
-      <nav>
-        <PortalLink href="/">Home</PortalLink> /{" "}
-        <PortalLink href="/calculators">Calculator Hub</PortalLink>
-        {current && ` / ${current.group}`}
-      </nav>
+      {current && (
+        <nav>
+          <PortalLink href="/">Home</PortalLink> /{" "}
+          <PortalLink href="/calculators">Calculator Hub</PortalLink>
+          {current && ` / ${current.group}`}
+        </nav>
+      )}
       {current ? (
         <>
           <div className={s.heading}>
@@ -194,42 +197,33 @@ export default function Hub({ slug }: { slug?: string }) {
         </>
       ) : (
         <>
-          <section className={s.hero}>
-            <div>
-              <small>
-                {tools.length} TOOLS · {groups.length} CATEGORIES
-              </small>
-              <h1>
-                Every calculation.
-                <br />
-                One place.
-              </h1>
-              <p>
-                Plan payments, convert measurements and solve everyday math in
-                your browser.
-              </p>
-              <input
-                ref={ref}
-                type="search"
-                aria-label="Search calculators"
-                placeholder="Search calculators   ⌘ / Ctrl K"
-                value={q}
-                onChange={(e) => Q(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && results.length)
-                    router.push("/calculators/" + results[0].slug);
-                  if (e.key === "ArrowDown")
-                    document
-                      .querySelector<HTMLAnchorElement>("#browse a")
-                      ?.focus();
-                }}
-              />
-              <PortalLink href="#browse">Explore calculators ↓</PortalLink>
-            </div>
-            <Art />
-          </section>
-          <section id="browse">
-            <h2>{query ? "Search results" : "Browse calculators"}</h2>
+          <ToolHero
+            kind="calculator"
+            label={`${tools.length} tools · ${groups.length} categories`}
+            illustration={
+              <div className={s.illustration}>
+                <Art />
+              </div>
+            }
+          />
+          <section id="browse" className={s.browse}>
+            <h2>Browse calculators</h2>
+            <input
+              ref={ref}
+              type="search"
+              aria-label="Search calculators"
+              placeholder="Search calculators   ⌘ / Ctrl K"
+              value={q}
+              onChange={(e) => Q(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && results.length)
+                  router.push("/calculators/" + results[0].slug);
+                if (e.key === "ArrowDown")
+                  document
+                    .querySelector<HTMLAnchorElement>("#browse a")
+                    ?.focus();
+              }}
+            />
             {["Popular", "Favorites", "Recent", ...groups].map((g) => (
               <button
                 key={g}

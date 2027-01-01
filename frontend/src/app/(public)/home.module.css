@@ -393,20 +393,53 @@
   gap: 0;
 }
 .switcher button {
+  position: relative;
   background: none;
   border: none;
   color: #ddd8ef;
   font: inherit;
-  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  font-size: clamp(0.94rem, 1.5vw, 1.04rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   cursor: pointer;
   border-radius: 3rem;
   padding: 0.8rem clamp(0.7rem, 2vw, 1.5rem);
   min-height: 44px;
 }
-@container (max-width: 530px) {
-  .switcher button {
-    padding-inline: 1.3cqw;
-    font-size: clamp(0.72rem, 3.35cqw, 0.9rem);
+.previewTimer {
+  position: absolute;
+  inset: auto 18% 5px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #5633ac, #9362ea);
+  transform-origin: left;
+  animation: previewTime 5.5s linear both;
+}
+@keyframes previewTime {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.switcher .step {
+  display: none;
+}
+@media (max-width: 740px) {
+  .switcher button[aria-pressed="false"] {
+    display: none;
+  }
+  .switcher button[aria-pressed="true"] {
+    width: 9rem;
+    font-size: 1rem;
+  }
+  .switcher .step {
+    display: block;
+    font-size: 1.55rem;
+    width: 44px;
+    padding: 0;
   }
 }
 .switcher button:hover {

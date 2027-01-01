@@ -4,6 +4,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 import s from "./ToolHero.module.css";
 
 const themes = {
+  calculator: [
+    "Calculator",
+    "Hub",
+    "Plan payments, convert measurements and solve everyday math in your browser.",
+  ],
   weather: [
     "Weather",
     "",
@@ -24,10 +29,12 @@ const themes = {
 export function ToolHero({
   kind,
   label,
+  illustration,
   children,
 }: {
   kind: keyof typeof themes;
   label: string;
+  illustration?: ReactNode;
   children?: ReactNode;
 }) {
   const art = useRef<HTMLDivElement>(null);
@@ -51,39 +58,41 @@ export function ToolHero({
         <p>{copy}</p>
         {children}
       </div>
-      <div ref={art} aria-hidden="true" className={s.art}>
-        <div className={s.orbit} />
-        <div className={s.model}>
-          {kind === "weather" ? (
-            <>
-              <div className={s.sun} />
-              <div className={s.cloud} />
-              <div className={s.rain} />
-            </>
-          ) : kind === "pdf" ? (
-            <>
-              <div className={s.sheet} />
-              <div className={s.sheet} />
-              <div className={s.sheet}>
-                <i />
-                <strong>PDF</strong>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={s.terminal}>
-                <i />
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-              <strong className={s.key}>&lt;/&gt;</strong>
-            </>
-          )}
+      {illustration ?? (
+        <div ref={art} aria-hidden="true" className={s.art}>
+          <div className={s.orbit} />
+          <div className={s.model}>
+            {kind === "weather" ? (
+              <>
+                <div className={s.sun} />
+                <div className={s.cloud} />
+                <div className={s.rain} />
+              </>
+            ) : kind === "pdf" ? (
+              <>
+                <div className={s.sheet} />
+                <div className={s.sheet} />
+                <div className={s.sheet}>
+                  <i />
+                  <strong>PDF</strong>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={s.terminal}>
+                  <i />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <strong className={s.key}>&lt;/&gt;</strong>
+              </>
+            )}
+          </div>
+          <i className={s.moon} />
         </div>
-        <i className={s.moon} />
-      </div>
+      )}
     </div>
   );
 }

@@ -32,14 +32,9 @@ export default function Preview() {
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
-  useEffect(() => {
-    if (reduced || !visible || editing) return;
-    const timer = window.setTimeout(
-      () => setMode((mode + 1) % modes.length),
-      5500,
-    );
-    return () => window.clearTimeout(timer);
-  }, [mode, visible, reduced, editing]);
+  function step(direction: number) {
+    setMode((index) => (index + direction + modes.length) % modes.length);
+  }
   return (
     <div
       className={s.preview}
@@ -173,6 +168,13 @@ export default function Preview() {
         role="group"
         aria-label="Sample workspace preview"
       >
+        <button
+          className={s.step}
+          aria-label="Previous preview"
+          onClick={() => step(-1)}
+        >
+          ‹
+        </button>
         {modes.map((name, i) => (
           <button
             key={name}
@@ -183,8 +185,26 @@ export default function Preview() {
             }}
           >
             {name}
+            {mode === i && !reduced && (
+              <span
+                aria-hidden="true"
+                className={s.previewTimer}
+                style={{
+                  animationPlayState:
+                    visible && !editing ? "running" : "paused",
+                }}
+                onAnimationEnd={() => step(1)}
+              />
+            )}
           </button>
         ))}
+        <button
+          className={s.step}
+          aria-label="Next preview"
+          onClick={() => step(1)}
+        >
+          ›
+        </button>
       </div>
     </div>
   );
