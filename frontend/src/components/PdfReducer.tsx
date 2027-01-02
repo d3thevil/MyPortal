@@ -7,7 +7,7 @@ export function PdfReducer() {
   const picker = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<File | null>(null);
   const [percent, setPercent] = useState(30);
-  const [compressImages, setCompressImages] = useState(false);
+  const [compressImages, setCompressImages] = useState(true);
   function clearResult() {
     setResult(null);
     setMessage("");
@@ -31,11 +31,11 @@ export function PdfReducer() {
           name: file.name.replace(/\.pdf$/i, "") + "-reduced.pdf",
         });
         setMessage(
-          `${file.name}: ${file.size.toLocaleString()} → ${blob.size.toLocaleString()} bytes (${((100 * (file.size - blob.size)) / file.size).toFixed(1)}% smaller). ${blob.size <= Math.floor((file.size * (100 - percent)) / 100) ? "Target reached." : `The ${percent}% target wasn’t reached. You can still download this smaller copy.`}`,
+          `${file.name}: ${file.size.toLocaleString()} → ${blob.size.toLocaleString()} bytes (${((100 * (file.size - blob.size)) / file.size).toFixed(1)}% smaller). ${!compressImages ? "Image quality preserved." : blob.size <= Math.floor((file.size * (100 - percent)) / 100) ? "Target reached." : `The ${percent}% target wasn’t reached. You can still download this smaller copy.`}`,
         );
       } else
         setMessage(
-          `${file.name}: no smaller copy was produced. Keep your original.`,
+          `${file.name}: no smaller copy was produced. ${compressImages ? "This PDF may already be optimized or contain no supported images." : "Try target-based compression to reduce image size."}`,
         );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reduce this PDF.");
@@ -86,37 +86,41 @@ export function PdfReducer() {
             clearResult();
           }}
         >
-          <option value="lossless">Keep image quality</option>
-          <option value="scan">Stronger compression for JPEG scans</option>
+          <option value="scan">Target-based compression</option>
+          <option value="lossless">Lossless · keep image quality</option>
         </select>
       </label>
       <p>
         {compressImages
-          ? "Supported JPEG images may lose fine detail. Check names, marks and small print before using the copy. Other image formats stay unchanged."
-          : "Images are left unchanged. If a scan barely shrinks, try stronger compression."}
+          ? "If needed, supported JPEG and RGB images are resized or re-encoded. Check fine print before using the copy."
+          : "Optimizes the PDF without reducing image quality. The size depends on the file."}
       </p>
-      <label>
-        Aim to reduce by {percent}%
-        <input
-          aria-label="Target size reduction"
-          aria-valuetext={`${percent} percent smaller`}
-          type="range"
-          min="1"
-          max="99"
-          value={percent}
-          disabled={busy}
-          onChange={(e) => {
-            setPercent(Number(e.target.value));
-            clearResult();
-          }}
-        />
-      </label>
-      <p>
-        {selected
-          ? `Target: ${Math.floor((selected.size * (100 - percent)) / 100).toLocaleString()} bytes or less. `
-          : ""}
-        This is a goal, not a guaranteed file size.
-      </p>
+      {compressImages && (
+        <>
+          <label>
+            Aim to reduce by {percent}%
+            <input
+              aria-label="Target size reduction"
+              aria-valuetext={`${percent} percent smaller`}
+              type="range"
+              min="1"
+              max="99"
+              value={percent}
+              disabled={busy}
+              onChange={(e) => {
+                setPercent(Number(e.target.value));
+                clearResult();
+              }}
+            />
+          </label>
+          <p>
+            {selected
+              ? `Target: ${Math.floor((selected.size * (100 - percent)) / 100).toLocaleString()} bytes or less. `
+              : ""}
+            Text, fonts and some image formats limit how small the PDF can get.
+          </p>
+        </>
+      )}
       <Button
         variant="contained"
         disabled={!selected || busy}
