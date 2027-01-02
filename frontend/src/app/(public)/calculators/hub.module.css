@@ -531,25 +531,249 @@
     background: white !important;
   }
 }
-.browse input[type="search"] {
-  max-width: 42rem;
-  border-radius: 2rem;
-  padding: 0.95rem 1.35rem;
-  background: #1a1934;
-  border: 1px solid #bdabff66;
+.browse {
+  max-width: 90rem;
+  margin: 2rem auto 3rem;
+  scroll-margin-top: 6rem;
+  padding: clamp(0.8rem, 2.2vw, 2.25rem);
+  background:
+    radial-gradient(ellipse at top left, #6241ac38, transparent 60%), #13152bea;
+  border: 1px solid #c2b4ff30;
+  border-radius: 1.6rem;
   box-shadow: var(--portal-depth);
 }
-.browse input::placeholder {
-  color: #bbb6d1;
+.directoryTitle,
+.find,
+.filters,
+.filters > div,
+.browse button,
+.card,
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
-.browse > button {
-  border-radius: 2rem;
-  padding-inline: 1rem;
+.directoryTitle,
+.filters {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.directoryTitle {
+  margin-bottom: 1.25rem;
+  color: #c1badc;
+  font-size: 0.9rem;
+}
+.browse .directoryTitle h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.35rem);
+  color: #faf9ff;
+  letter-spacing: -0.035em;
+}
+.find {
+  background: #0c1024;
+  border: 1px solid #9684cd99;
+  padding: 0.3rem 0.65rem 0.3rem 1rem;
+  border-radius: 1rem;
+  color: #c4afff;
+}
+.find:focus-within {
+  border-color: #bb9cff;
+  box-shadow: 0 0 0 4px #ac84ff24;
+}
+.find input[type="search"] {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: white;
+  outline: none;
+  border: 0;
+  margin: 0;
+  padding: 0.55rem 0.25rem;
+  font-size: 1.05rem;
+  scroll-margin-block: 8rem;
+}
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+.find input::placeholder {
+  color: #acaac5;
+  text-overflow: ellipsis;
+}
+.find kbd {
+  font: 500 0.78rem system-ui;
+  color: #cec6eb;
+  border: 1px solid #ffffff25;
+  border-radius: 0.5rem;
+  background: #ffffff08;
+  padding: 0.4rem 0.65rem;
+}
+.browse button {
+  margin: 0;
+  min-height: 44px;
+  justify-content: center;
   font-weight: 600;
+  color: #c7c5df;
+  font-size: 0.92rem;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 0.75rem;
 }
-.browse > button[aria-pressed="true"] {
-  background: #ded3ff;
-  color: #211538;
+.browse button:hover,
+.empty button {
+  background: #ffffff10;
+  color: white;
+}
+.filters {
+  margin-top: 1rem;
+  border-bottom: 1px solid #ffffff18;
+  padding-bottom: 1rem;
+}
+.filters > div {
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+.filters button span {
+  font-size: 0.78rem;
+  background: #ffffff10;
+  padding: 0.08rem 0.42rem;
+  border-radius: 0.45rem;
+}
+.filters button[aria-pressed="true"] {
+  background: #d4c5ff;
+  color: #241945;
+}
+.filters button[aria-pressed="true"] span {
+  background: #33165c18;
+}
+.filters select {
+  margin: 0;
+  width: auto;
+  min-width: 12rem;
+  background: #22243e;
+  font-size: 0.94rem;
+}
+.cards {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+.card {
+  --accent: #c8aeff;
+  border: 1px solid #ffffff17;
+  background: linear-gradient(110deg, #ffffff0d, #ffffff06);
+  border-radius: 1rem;
+  gap: 0;
+  padding-right: 0.4rem;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.card[data-group="Finance"] {
+  --accent: #80e2c9;
+}
+.card[data-group="Units"] {
+  --accent: #86caff;
+}
+.card[data-group="Business"],
+.card[data-group="Everyday"] {
+  --accent: #ffc790;
+}
+.card[data-group="Math"],
+.card[data-group="Digital"] {
+  --accent: #efabed;
+}
+.card:is(:hover, :focus-within) {
+  background: #ffffff0f;
+  border-color: var(--accent);
+}
+.card a,
+.card a:hover {
+  flex: 1;
+  align-self: stretch;
+  padding: 1rem 0.2rem 1rem 1rem;
+  gap: 0.85rem;
+  color: #fcfbff;
+  text-decoration: none;
+  line-height: 1.3;
+  border-radius: inherit;
+  scroll-margin-block: 6rem;
+}
+.badge {
+  flex: none;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.85rem;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.browse .card small {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  font-weight: 450;
+  color: #b5b5d1;
+  margin-top: 0.22rem;
+}
+.card button {
+  padding: 0;
+  color: #aaa8c5;
+}
+.card button[aria-pressed="true"],
+.card button:hover {
+  color: #ffda80;
+  background: #ffd26212;
+}
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 1.6rem 0.5rem;
+}
+.empty p {
+  margin: 0.4rem auto 1rem;
+}
+.empty button {
+  margin: auto;
+}
+@media (max-width: 850px) {
+  .filters select {
+    flex: 1;
+  }
+  .filters > div {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filters button {
+    gap: 0.25rem;
+    padding: 0.35rem;
+  }
+}
+@media (max-width: 640px) {
+  .find kbd,
+  .filters button span {
+    display: none;
+  }
+  .filters > div button {
+    flex-direction: column;
+    font-size: 0.8rem;
+  }
+  .find input[type="search"] {
+    font-size: 1rem;
+    text-overflow: ellipsis;
+  }
+  .card a {
+    padding: 0.75rem 0.1rem 0.75rem 0.75rem;
+    gap: 0.65rem;
+  }
+  .cards {
+    gap: 0.5rem;
+  }
+  .browse {
+    border-radius: 1.1rem;
+  }
 }
 .list > div:is(:hover, :focus-within) {
   border-color: #baa5ff;

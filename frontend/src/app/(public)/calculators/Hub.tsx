@@ -7,6 +7,69 @@ import { Art, Copy, Widget } from "./Widget";
 import { groups, tools } from "./registry";
 import type { Tool } from "./core";
 import s from "./hub.module.css";
+import Search from "@mui/icons-material/SearchRounded";
+import Close from "@mui/icons-material/CloseRounded";
+import Star from "@mui/icons-material/StarRounded";
+import Outline from "@mui/icons-material/StarBorderRounded";
+import History from "@mui/icons-material/HistoryRounded";
+import Trending from "@mui/icons-material/TrendingUpRounded";
+import Grid from "@mui/icons-material/GridViewRounded";
+import Calculate from "@mui/icons-material/CalculateOutlined";
+import Bank from "@mui/icons-material/AccountBalanceOutlined";
+import Ruler from "@mui/icons-material/StraightenRounded";
+import Work from "@mui/icons-material/WorkOutlineRounded";
+import Functions from "@mui/icons-material/FunctionsRounded";
+import Calendar from "@mui/icons-material/CalendarTodayOutlined";
+import Gear from "@mui/icons-material/SettingsOutlined";
+import Memory from "@mui/icons-material/MemoryRounded";
+
+const icons: Record<string, typeof Calculate> = {
+  Basic: Calculate,
+  Finance: Bank,
+  Units: Ruler,
+  Business: Work,
+  Math: Functions,
+  Everyday: Calendar,
+  Engineering: Gear,
+  Digital: Memory,
+};
+const views = {
+  Popular: Trending,
+  All: Grid,
+  Favorites: Outline,
+  Recent: History,
+};
+
+function searchTools(query: string) {
+  const terms = query.split(/\s+/);
+  return tools
+    .flatMap((tool) => {
+      const name = tool.name.toLowerCase();
+      const text = [
+        name,
+        tool.slug,
+        tool.group,
+        tool.tags,
+        ...tool.fields,
+        ...Object.keys(tool.units ?? {}),
+        tool.units ? "converter" : "calculator",
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!terms.every((term) => text.includes(term))) return [];
+      const rank =
+        name === query || tool.slug === query
+          ? 0
+          : name.startsWith(query)
+            ? 1
+            : terms.every((term) => name.includes(term))
+              ? 2
+              : 3;
+      return [{ tool, rank }];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map((match) => match.tool);
+}
 function save(key: string, list: string[]) {
   try {
     localStorage.setItem("mp.calc.v1." + key, JSON.stringify(list));
@@ -92,7 +155,7 @@ export default function Hub({ slug }: { slug?: string }) {
           F(ids);
         }}
       >
-        {on ? "★" : "☆"}
+        {on ? <Star /> : <Outline />}
       </button>
     );
   }
@@ -115,6 +178,7 @@ export default function Hub({ slug }: { slug?: string }) {
     );
   }
   function filtered(g: string) {
+    if (g === "All") return tools;
     const ids =
       g === "Favorites"
         ? stars
@@ -127,14 +191,11 @@ export default function Hub({ slug }: { slug?: string }) {
       ? ids.map((id) => tools.find((t) => t.slug === id)!)
       : tools.filter((t) => t.group === g);
   }
-  const results = query
-    ? tools.filter((t) =>
-        [t.name, t.group, t.tags, ...t.fields, ...Object.keys(t.units ?? {})]
-          .join(" ")
-          .toLowerCase()
-          .includes(query),
-      )
-    : filtered(group);
+  const results = query ? searchTools(query) : filtered(group);
+  function clearSearch() {
+    Q("");
+    ref.current?.focus();
+  }
   return (
     <main className={s.wrap}>
       {current && (
@@ -206,47 +267,144 @@ export default function Hub({ slug }: { slug?: string }) {
               </div>
             }
           />
-          <section id="browse" className={s.browse}>
-            <h2>Browse calculators</h2>
-            <input
-              ref={ref}
-              type="search"
-              aria-label="Search calculators"
-              placeholder="Search calculators   ⌘ / Ctrl K"
-              value={q}
-              onChange={(e) => Q(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && results.length)
-                  router.push("/calculators/" + results[0].slug);
-                if (e.key === "ArrowDown")
-                  document
-                    .querySelector<HTMLAnchorElement>("#browse a")
-                    ?.focus();
-              }}
-            />
-            {["Popular", "Favorites", "Recent", ...groups].map((g) => (
-              <button
-                key={g}
-                aria-pressed={!query && g === group}
-                onClick={() => {
-                  G(g);
-                  Q("");
+          <section
+            id="browse"
+            className={s.browse}
+            aria-labelledby="browse-title"
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && q) {
+                e.preventDefault();
+                clearSearch();
+              }
+              if (
+                !["ArrowDown", "ArrowUp"].includes(e.key) ||
+                e.target instanceof HTMLSelectElement ||
+                e.nativeEvent.isComposing
+              )
+                return;
+              const links = Array.from(e.currentTarget.querySelectorAll("a"));
+              const index = links.findIndex((link) => link === e.target);
+              if (index < 0 && e.target !== ref.current) return;
+              e.preventDefault();
+              if (e.key === "ArrowDown") links[index + 1]?.focus();
+              else (links[index - 1] ?? ref.current)?.focus();
+            }}
+          >
+            <div className={s.directoryTitle}>
+              <h2 id="browse-title">Browse calculators</h2>
+              <span role="status">
+                {query
+                  ? `${results.length} ${results.length === 1 ? "match" : "matches"}`
+                  : `${tools.length} tools · ${groups.length} categories`}
+              </span>
+            </div>
+            <div className={s.find}>
+              <Search />
+              <input
+                ref={ref}
+                type="search"
+                aria-label="Search calculators"
+                placeholder="Search calculators, e.g. EMI, GST, length"
+                aria-controls="calculator-results"
+                aria-keyshortcuts="Control+k Meta+k"
+                autoComplete="off"
+                value={q}
+                onChange={(e) => Q(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    results.length &&
+                    !e.nativeEvent.isComposing
+                  )
+                    router.push("/calculators/" + results[0].slug);
                 }}
-              >
-                {g} · {filtered(g).length}
-              </button>
-            ))}
-            {group === "Recent" && !query && (
-              <button
-                onClick={() => {
-                  save("recent", []);
-                  R([]);
-                }}
-              >
-                Clear recent
-              </button>
+              />
+              {q ? (
+                <button aria-label="Clear search" onClick={clearSearch}>
+                  <Close />
+                </button>
+              ) : (
+                <kbd>Ctrl / ⌘ K</kbd>
+              )}
+            </div>
+            {!query && (
+              <div className={s.filters}>
+                <div role="group" aria-label="Quick views">
+                  {Object.entries(views).map(([g, Icon]) => (
+                    <button
+                      key={g}
+                      aria-pressed={g === group}
+                      onClick={() => G(g)}
+                    >
+                      <Icon fontSize="small" />
+                      {g} <span>{filtered(g).length}</span>
+                    </button>
+                  ))}
+                </div>
+                <select
+                  aria-label="Browse by category"
+                  value={groups.some((g) => g === group) ? group : ""}
+                  onChange={(e) => G(e.target.value || "All")}
+                >
+                  <option value="">All categories</option>
+                  {groups.map((g) => (
+                    <option value={g} key={g}>
+                      {g} ({filtered(g).length})
+                    </option>
+                  ))}
+                </select>
+                {group === "Recent" && recent.length > 0 && (
+                  <button
+                    onClick={() => {
+                      save("recent", []);
+                      R([]);
+                    }}
+                  >
+                    Clear recent
+                  </button>
+                )}
+              </div>
             )}
-            {list(results)}
+            <div id="calculator-results" className={s.cards}>
+              {results.map((t) => {
+                const Icon = icons[t.group] ?? Calculate;
+                return (
+                  <div key={t.slug} className={s.card} data-group={t.group}>
+                    <PortalLink href={"/calculators/" + t.slug}>
+                      <span className={s.badge}>
+                        <Icon />
+                      </span>
+                      <span>
+                        {t.name}
+                        <small>{t.group}</small>
+                      </span>
+                    </PortalLink>
+                    {star(t)}
+                  </div>
+                );
+              })}
+              {!results.length && (
+                <div className={s.empty}>
+                  <strong>
+                    {query
+                      ? "No calculators found"
+                      : group === "Favorites"
+                        ? "No favorites yet"
+                        : "No recent calculators"}
+                  </strong>
+                  <p>
+                    {query
+                      ? "Try a name or unit like EMI, percentage or kg."
+                      : group === "Favorites"
+                        ? "Select the star beside a calculator to save it here."
+                        : "Calculators you open will appear here."}
+                  </p>
+                  <button onClick={query ? clearSearch : () => G("Popular")}>
+                    {query ? "Clear search" : "Browse popular"}
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
           <section className={s.hero}>
             <div>
