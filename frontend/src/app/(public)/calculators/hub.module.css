@@ -10,19 +10,6 @@
   line-height: 1.5;
   color-scheme: dark;
 }
-/* Match the homepage's wide-screen scaling across the whole calculator layout. */
-@media screen and (min-width: 1500px) {
-  .wrap {
-    zoom: clamp(1, calc(100vw / 1500px), 3);
-  }
-}
-@supports not (zoom: calc(100vw / 1500px)) {
-  @media screen and (min-width: 1500px) {
-    .wrap {
-      max-width: min(92%, 115rem);
-    }
-  }
-}
 .wrap .heading h1,
 .wrap h2 {
   letter-spacing: -0.05em;

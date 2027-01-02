@@ -41,6 +41,7 @@ export function SiteHeader() {
   }, [path]);
   return (
     <AppBar
+      className={styles.header}
       component="header"
       position="sticky"
       color="inherit"

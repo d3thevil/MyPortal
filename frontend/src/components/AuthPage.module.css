@@ -8,7 +8,7 @@
   align-items: center;
   gap: clamp(2rem, 6vw, 7rem);
   padding: clamp(2rem, 5vh, 5rem) var(--page-gutter);
-  min-height: calc(100svh - 65px);
+  min-height: calc(100svh - 65px * var(--portal-scale));
   overflow: clip;
   color: #faf9ff;
 }

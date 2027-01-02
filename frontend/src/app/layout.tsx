@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Ambience } from "@/components/Ambience";
 import { PortalThemeProvider } from "@/theme/ThemeProvider";
+import "./viewport.css";
 
 export const metadata: Metadata = {
   title: "MyPortal",

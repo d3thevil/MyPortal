@@ -1117,8 +1117,9 @@
 @media (min-width: 1500px) {
   .hero,
   .gallery,
-  .discover {
-    zoom: clamp(1, calc(100vw / 1500px), 3);
+  .discover,
+  .directory {
+    zoom: var(--portal-scale);
   }
   .gallery {
     width: 92%;
@@ -1132,29 +1133,6 @@
   }
   .main h2 {
     font-size: 5rem;
-  }
-}
-@supports not (zoom: calc(100vw / 1500px)) {
-  @media (min-width: 1900px) {
-    .hero,
-    .gallery,
-    .discover {
-      zoom: 1.25;
-    }
-  }
-  @media (min-width: 2500px) {
-    .hero,
-    .gallery,
-    .discover {
-      zoom: 1.65;
-    }
-  }
-  @media (min-width: 3200px) {
-    .hero,
-    .gallery,
-    .discover {
-      zoom: 2.1;
-    }
   }
 }
 @keyframes depart {

@@ -151,7 +151,7 @@ export default function WeatherPanel() {
   }
   return (
     <Container component="main" sx={{ py: { xs: 3, sm: 4 } }}>
-      <Stack spacing={2}>
+      <Stack spacing={2} className={report ? undefined : s.landing}>
         <Stack
           direction="row"
           sx={{
@@ -288,7 +288,10 @@ export default function WeatherPanel() {
           fahrenheit={unit === "F"}
         />
       )}
-      <details style={{ marginTop: 16, fontSize: "0.85rem" }}>
+      <details
+        className={report ? undefined : s.sources}
+        style={{ marginTop: 16, fontSize: "0.85rem" }}
+      >
         <summary style={{ cursor: "pointer" }}>
           Data sources &amp; licensing
         </summary>

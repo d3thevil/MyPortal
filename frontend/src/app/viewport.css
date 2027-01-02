@@ -1,0 +1,32 @@
+/* Scale individual surfaces once, not the document or its viewport units. */
+:root {
+  --portal-scale: 1;
+}
+@media screen and (min-width: 1500px) {
+  @supports (zoom: calc(100vw / 1500px)) {
+    :root {
+      --portal-scale: clamp(1, calc(100vw / 1500px), 3);
+    }
+  }
+  @supports not (zoom: calc(100vw / 1500px)) {
+    @media (min-width: 1900px) {
+      :root {
+        --portal-scale: 1.25;
+      }
+    }
+    @media (min-width: 2500px) {
+      :root {
+        --portal-scale: 1.65;
+      }
+    }
+    @media (min-width: 3200px) {
+      :root {
+        --portal-scale: 2.1;
+      }
+    }
+  }
+  /* Dialogs are portaled outside the page content. */
+  body > .MuiDialog-root {
+    zoom: var(--portal-scale);
+  }
+}
