@@ -36,7 +36,8 @@ function codeDigest(email: string, code: string) {
 }
 
 export async function sendSignupCode(email: string) {
-  const key = process.env.RESEND_API_KEY?.trim();
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const key = brevoKey || process.env.RESEND_API_KEY?.trim();
   const from = process.env.SIGNUP_EMAIL_FROM?.trim();
   if (!key || !from) throw unavailable();
   if (await User.exists({ email }))
@@ -76,21 +77,40 @@ export async function sendSignupCode(email: string) {
     throw error;
   }
   try {
-    const response = await fetch("https://api.resend.com/emails", {
+    const subject = "Verify your MyPortal email";
+    const text = `Your MyPortal signup code is ${code}. It expires in 5 minutes. Do not share it. If you did not request this code, ignore this email.`;
+    const url = brevoKey
+      ? "https://api.brevo.com/v3/smtp/email"
+      : "https://api.resend.com/emails";
+    const response = await fetch(url, {
       method: "POST",
+      redirect: "error",
       signal: AbortSignal.timeout(10000),
       headers: {
-        Authorization: `Bearer ${key}`,
+        ...(brevoKey
+          ? { "api-key": brevoKey }
+          : { Authorization: `Bearer ${key}` }),
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: "Verify your MyPortal email",
-        text: `Your MyPortal signup code is ${code}. It expires in 5 minutes. Do not share it. If you did not request this code, ignore this email.`,
-      }),
+      body: JSON.stringify(
+        brevoKey
+          ? {
+              sender: { name: "MyPortal", email: from },
+              to: [{ email }],
+              subject,
+              textContent: text,
+            }
+          : { from, to: [email], subject, text },
+      ),
     });
-    if (!response.ok) throw unavailable();
+    if (!response.ok) {
+      console.warn(
+        "Signup email rejected",
+        brevoKey ? "Brevo" : "Resend",
+        response.status,
+      );
+      throw unavailable();
+    }
   } catch {
     await SignupCode.deleteOne({ _id: email, digest });
     throw unavailable();

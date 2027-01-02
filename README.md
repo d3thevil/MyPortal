@@ -8,7 +8,12 @@ protected profile dashboard.
 
 ## Signup email verification
 
-Set `RESEND_API_KEY` and `SIGNUP_EMAIL_FROM` (a sender address on a verified Resend domain) in `backend/.env`, alongside `SESSION_SECRET` (at least 32 random characters). Restart the API. Keep these values server-side. Missing delivery settings block new registrations, not existing logins.
+Configure the backend environment (Render for production, `backend/.env` locally). Keep `SESSION_SECRET` (at least 32 random characters) and choose one delivery provider:
+
+- **Brevo, no custom domain:** Verify your sender address (e.g. Gmail) in Brevo and enable transactional sending. Set `BREVO_API_KEY` to an API key, not an SMTP key. Replace `SIGNUP_EMAIL_FROM` with that verified email address, without a display name. Brevo may rewrite the displayed sender.
+- **Resend:** Set `RESEND_API_KEY` and `SIGNUP_EMAIL_FROM` to a key and a sender on your verified Resend domain.
+
+If both keys are set, Brevo takes priority. Failed sends are not retried through another provider. Restart the API after changes. Never commit keys. Missing delivery settings block new registrations, not existing logins.
 
 Signup requests a code via `POST /api/auth/register/code` with `{email}`. Send the six-digit `code` with the registration fields to `POST /api/auth/register`. Codes expire after five minutes or five attempts. Requesting a replacement after 60 seconds invalidates the previous code. Test with a mailbox you control before deployment.
 
