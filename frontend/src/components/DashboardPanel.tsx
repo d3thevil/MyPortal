@@ -243,7 +243,6 @@ export function DashboardPanel({ name }: { name: string }) {
           {composing && (
             <div id="new-task-panel">
               <TaskComposer
-                initiallyOpen
                 onCancel={() => setComposing(false)}
                 onSaved={(again) => {
                   if (!again) setComposing(false);

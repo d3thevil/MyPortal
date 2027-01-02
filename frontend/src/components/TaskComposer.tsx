@@ -113,7 +113,7 @@ export function TaskComposer({
             name="title"
             aria-label="Task title"
             placeholder="Enter task title…"
-            autoFocus={revision === 0 ? initiallyOpen : again}
+            autoFocus={initiallyOpen && revision === 0}
             value={title}
             maxLength={150}
             onChange={(e) => setTitle(e.target.value)}
