@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mui/material";
+import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import { PortalLink } from "@/components/PortalLink";
 import Image from "next/image";
 import s from "./home.module.css";
@@ -36,6 +38,14 @@ export default function Preview() {
   function step(direction: number) {
     setMode((index) => (index + direction + modes.length) % modes.length);
   }
+  const timer = !reduced && (
+    <span
+      aria-hidden="true"
+      className={s.previewTimer}
+      style={{ animationPlayState: visible && !editing ? "running" : "paused" }}
+      onAnimationEnd={() => step(1)}
+    />
+  );
   return (
     <div
       className={s.preview}
@@ -169,29 +179,36 @@ export default function Preview() {
         role="group"
         aria-label="Sample workspace preview"
       >
-        {modes.map((name, i) => {
-          if (mobile && mode !== i) return null;
-          const label = (
-            <>
-              {name}
-              {mode === i && !reduced && (
-                <span
-                  aria-hidden="true"
-                  className={s.previewTimer}
-                  style={{
-                    animationPlayState:
-                      visible && !editing ? "running" : "paused",
-                  }}
-                  onAnimationEnd={() => step(1)}
-                />
-              )}
-            </>
-          );
-          return mobile ? (
-            <span className={s.mobileName} key={name}>
-              {label}
+        {mobile && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous preview"
+              onClick={() => step(-1)}
+            >
+              <ChevronLeftRounded />
+            </button>
+            <span className={s.mobileName}>
+              {modes[mode]}
+              <span className={s.markers} aria-hidden="true">
+                {modes.map((name, i) => (
+                  <span key={name} data-active={mode === i}>
+                    {mode === i && timer}
+                  </span>
+                ))}
+              </span>
             </span>
-          ) : (
+            <button
+              type="button"
+              aria-label="Next preview"
+              onClick={() => step(1)}
+            >
+              <ChevronRightRounded />
+            </button>
+          </>
+        )}
+        {!mobile &&
+          modes.map((name, i) => (
             <button
               key={name}
               aria-pressed={mode === i}
@@ -200,10 +217,10 @@ export default function Preview() {
                 setMode(i);
               }}
             >
-              {label}
+              {name}
+              {mode === i && timer}
             </button>
-          );
-        })}
+          ))}
       </div>
     </div>
   );
