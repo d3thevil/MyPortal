@@ -19,6 +19,10 @@ import { authError, changePassword, updateProfile } from "@/services/auth";
 import { WorkspaceBanner } from "./WorkspaceBanner";
 import { MyOrders } from "./MyOrders";
 import s from "./Workspace.module.css";
+import ui from "./ProfileSettings.module.css";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
+import EventOutlined from "@mui/icons-material/EventOutlined";
+import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 export function ProfileSettings({ names }: { names: Record<string, string> }) {
@@ -78,33 +82,50 @@ export function ProfileSettings({ names }: { names: Record<string, string> }) {
           </span>
         }
       >
-        <p>{user.name}</p>
+        <p className={ui.identity}>
+          {user.name}
+          <span>{user.role === "admin" ? "Administrator" : "User"}</span>
+        </p>
+        <Button
+          className={s.action}
+          href="#my-orders"
+          startIcon={<ReceiptLongOutlined />}
+        >
+          My orders
+        </Button>
       </WorkspaceBanner>
-      <MyOrders key={user.id} names={names} />
       {!dialog && error && <Alert severity="error">{error}</Alert>}
-      <div className={s.grid}>
+      <div className={ui.settings}>
         <section className={s.panel}>
           <Stack spacing={2}>
             <Typography component="h2" variant="h6">
               <PersonOutlined />
               Account information
             </Typography>
-            <Typography
-              color="text.secondary"
-              sx={{ overflowWrap: "anywhere" }}
-            >
-              {user.email} · {user.role === "admin" ? "Administrator" : "User"}
-            </Typography>
-            <Typography color="text.secondary">
-              Joined{" "}
-              {new Date(user.createdAt).toLocaleDateString(undefined, {
-                dateStyle: "long",
-              })}
-            </Typography>
+            <dl className={ui.details}>
+              <div>
+                <dt>
+                  <EmailOutlined fontSize="small" />
+                  Email address
+                </dt>
+                <dd>{user.email}</dd>
+              </div>
+              <div>
+                <dt>
+                  <EventOutlined fontSize="small" />
+                  Member since
+                </dt>
+                <dd>
+                  {new Date(user.createdAt).toLocaleDateString(undefined, {
+                    dateStyle: "long",
+                  })}
+                </dd>
+              </div>
+            </dl>
             <Stack
               key={user.name}
               component="form"
-              spacing={2}
+              className={ui.nameForm}
               onSubmit={(event) => {
                 event.preventDefault();
                 const name = String(
@@ -125,32 +146,31 @@ export function ProfileSettings({ names }: { names: Record<string, string> }) {
                 autoComplete="name"
                 slotProps={{ htmlInput: { maxLength: 100 } }}
               />
-              <Button
-                type="submit"
-                variant="contained"
-                loading={pending}
-                sx={{ alignSelf: "flex-start" }}
-              >
+              <Button type="submit" variant="contained" loading={pending}>
                 Save name
               </Button>
             </Stack>
           </Stack>
         </section>
-        <section className={s.panel}>
-          <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+        <section className={`${s.panel} ${ui.security}`}>
+          <Stack spacing={2}>
             <Typography component="h2" variant="h6">
               <LockOutlined />
               Security
             </Typography>
-            <Typography color="text.secondary">
-              Changing your password signs you out on other devices.
-            </Typography>
-            <Button variant="outlined" disabled={pending} onClick={openDialog}>
-              Change password
-            </Button>
+            <div className={ui.password}>
+              <strong>Password</strong>
+              <Typography color="text.secondary">
+                Changing your password signs you out on other devices.
+              </Typography>
+            </div>
           </Stack>
+          <Button variant="outlined" disabled={pending} onClick={openDialog}>
+            Change password
+          </Button>
         </section>
       </div>
+      <MyOrders key={user.id} names={names} />
       <Dialog
         slotProps={{ paper: { className: s.dialog } }}
         open={dialog}

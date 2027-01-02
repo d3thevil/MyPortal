@@ -1,0 +1,76 @@
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.identity span {
+  border: 1px solid #ffffff45;
+  background: #ffffff18;
+  border-radius: 2rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+}
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+  gap: 1.5rem;
+}
+.settings .details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(9rem, 1fr);
+  gap: 1rem;
+}
+.details,
+.password {
+  background: var(--mui-palette-action-hover);
+  border-radius: 16px;
+}
+.settings .details > div,
+.password {
+  padding: 1rem;
+  border: 0;
+}
+.details dt {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.details svg {
+  color: var(--mui-palette-primary-main);
+}
+.password strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.security {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.settings .nameForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+.settings button {
+  min-height: 48px;
+  border-radius: 14px;
+}
+@media (max-width: 900px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .settings .details,
+  .settings .nameForm {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .settings .details > div:first-child {
+    padding-bottom: 0;
+  }
+}

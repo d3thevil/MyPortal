@@ -6,6 +6,7 @@ import { authError } from "@/services/auth";
 import { money, recentOrders, type OrderSummary } from "@/services/shop";
 import { PortalLink } from "./PortalLink";
 import s from "./MyOrders.module.css";
+import workspace from "./Workspace.module.css";
 
 export function MyOrders({ names }: { names: Record<string, string> }) {
   const [orders, setOrders] = useState<OrderSummary[] | null>(null);
@@ -26,14 +27,12 @@ export function MyOrders({ names }: { names: Record<string, string> }) {
     <section
       id="my-orders"
       aria-labelledby="my-orders-title"
-      className={s.panel}
+      className={`${workspace.panel} ${s.panel}`}
     >
       <header className={s.heading}>
-        <span className={s.badge} aria-hidden="true">
-          <ReceiptLongOutlined />
-        </span>
         <div>
-          <Typography component="h2" variant="h5" id="my-orders-title">
+          <Typography component="h2" variant="h6" id="my-orders-title">
+            <ReceiptLongOutlined />
             My orders
           </Typography>
           <p>Your five most recent shop receipts.</p>

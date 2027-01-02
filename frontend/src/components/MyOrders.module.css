@@ -1,9 +1,4 @@
 .panel {
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--mui-palette-divider);
-  border-radius: 1.25rem;
-  background: var(--portal-panel);
-  box-shadow: var(--portal-depth);
   scroll-margin-top: 5rem;
 }
 .heading,
@@ -23,31 +18,6 @@
 .panel p {
   margin: 0.35rem 0 0.6rem;
   overflow-wrap: anywhere;
-}
-.badge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.65rem;
-  height: 2.35rem;
-  border-radius: 0.65rem;
-  background: var(--mui-palette-primary-main);
-  color: var(--mui-palette-primary-contrastText);
-  box-shadow:
-    2px 3px #8771ad,
-    4px 5px #705b95;
-  transform: perspective(260px) rotateY(-17deg) rotateZ(-6deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .badge {
-    animation: tilt 3s ease-in-out infinite alternate;
-  }
-  @keyframes tilt {
-    to {
-      transform: perspective(260px) translateY(-3px) rotateY(22deg)
-        rotateZ(5deg);
-    }
-  }
 }
 .list {
   list-style: none;
