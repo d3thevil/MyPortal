@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Typography, Link } from "@mui/material";
+import { Typography } from "@mui/material";
 import s from "./WeatherReport.module.css";
 import { airQuality, type AirQuality, type Place } from "@/services/weather";
 
@@ -54,15 +54,11 @@ export function AirQualityCard({ place }: { place: Place }) {
           "Loading air quality…"
         )}
       </div>
-      <Typography variant="caption" color="text.secondary">
-        {air && `Estimated at ${air.time.slice(11, 16)} local time · `}
-        <Link href="https://atmosphere.copernicus.eu/">
-          CAMS ENSEMBLE
-        </Link> via{" "}
-        <Link href="https://open-meteo.com/en/docs/air-quality-api">
-          Open-Meteo
-        </Link>
-      </Typography>
+      {air && (
+        <Typography variant="caption" color="text.secondary">
+          Estimated at {air.time.slice(11, 16)} local time
+        </Typography>
+      )}
     </section>
   );
 }

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
-  Chip,
   Container,
   Link,
   Stack,
@@ -21,6 +20,9 @@ import {
 } from "@/services/weather";
 import { WeatherReport } from "@/components/WeatherReport";
 import Search from "@mui/icons-material/Search";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
+import ArrowForward from "@mui/icons-material/ArrowForward";
+import History from "@mui/icons-material/History";
 import { ToolHero } from "@/components/ToolHero";
 import s from "./WeatherPanel.module.css";
 
@@ -34,6 +36,13 @@ export default function WeatherPanel() {
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<Place[]>([]);
   const [matches, setMatches] = useState<Place[]>([]);
+  const historyVisible = !matches.length && recent.length > 0;
+  const cities = matches.length
+    ? matches
+    : historyVisible
+      ? recent
+      : suggestions;
+  const CityIcon = historyVisible ? History : PlaceOutlined;
   const [report, setReport] = useState<{ place: Place; data: Forecast }>();
   const debounce = useRef<number | undefined>(undefined);
   const [unit, setUnit] = useState("C");
@@ -151,7 +160,7 @@ export default function WeatherPanel() {
   }
   return (
     <Container component="main" sx={{ py: { xs: 3, sm: 4 } }}>
-      <Stack spacing={2} className={report ? undefined : s.landing}>
+      <Stack spacing={2}>
         <Stack
           direction="row"
           sx={{
@@ -184,8 +193,8 @@ export default function WeatherPanel() {
             ))}
           </ToggleButtonGroup>
         </Stack>
-        <div className={report ? s.compact : s.intro}>
-          {!report && <ToolHero kind="weather" label="Local forecast" />}
+        {!report && <ToolHero kind="weather" label="Local forecast" />}
+        <section className={s.panel} aria-label="Find a forecast">
           <form
             className={s.tools}
             onSubmit={(e) => {
@@ -196,7 +205,7 @@ export default function WeatherPanel() {
             <div className={s.search}>
               <InputBase
                 fullWidth
-                placeholder="Search city or town"
+                placeholder="Search for a city or town"
                 value={query}
                 onChange={(e) => {
                   active.current?.abort();
@@ -222,6 +231,7 @@ export default function WeatherPanel() {
                 disabled={!!busy || query.trim().length < 2}
               >
                 <Search />
+                <span>Search</span>
               </button>
             </div>
             <button
@@ -234,53 +244,43 @@ export default function WeatherPanel() {
               Use my location
             </button>
           </form>
-        </div>
-        {busy && <Typography role="status">{busy}</Typography>}
-        {error && <Alert severity="warning">{error}</Alert>}
-        {matches.length > 0 ? (
-          <Stack className={s.matches}>
-            <Typography role="status">
-              Choose a location ({matches.length})
+          {busy && <Typography role="status">{busy}</Typography>}
+          {error && <Alert severity="warning">{error}</Alert>}
+          <div className={s.heading}>
+            <Typography variant="subtitle2" role="status">
+              {matches.length
+                ? `Choose a location (${matches.length})`
+                : historyVisible
+                  ? "Recent cities"
+                  : "Popular cities"}
             </Typography>
-            {matches.map((p) => (
-              <Button
-                key={`${p.latitude}:${p.longitude}`}
-                sx={{ justifyContent: "flex-start", textAlign: "left" }}
-                onClick={() => void show(p)}
-              >
-                {p.label}
-              </Button>
-            ))}
-          </Stack>
-        ) : (
-          <Stack
-            direction="row"
-            sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
-          >
-            <Typography variant="body2">
-              {recent.length ? "Recent cities" : "Try a city"}
-            </Typography>
-            {(recent.length ? recent : suggestions).map((p) => (
-              <Chip
-                key={`${p.latitude}:${p.longitude}`}
-                label={p.label}
-                onClick={() => void show(p)}
-                disabled={!!busy}
-                sx={{ maxWidth: "100%" }}
-              />
-            ))}
-            {!!recent.length && (
+            {historyVisible && (
               <Button disabled={!!busy} onClick={() => remember([])}>
                 Clear history
               </Button>
             )}
-          </Stack>
-        )}
-        <Typography variant="caption" color="text.secondary">
-          <Link href="https://open-meteo.com/">Open-Meteo</Link> receives your
-          search as you type and approximate coordinates for forecasts. Device
-          location is optional. Recent cities stay in this browser.
-        </Typography>
+          </div>
+          <div className={s.cities}>
+            {cities.map((p) => {
+              const [name, ...region] = p.label.split(", ");
+              return (
+                <button
+                  type="button"
+                  key={`${p.latitude}:${p.longitude}`}
+                  disabled={!!busy}
+                  onClick={() => void show(p)}
+                >
+                  <CityIcon />
+                  <span>
+                    <strong>{name}</strong>
+                    {region.length > 0 && <small>{region.join(", ")}</small>}
+                  </span>
+                  <ArrowForward fontSize="small" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </Stack>
       {report && (
         <WeatherReport
@@ -290,21 +290,27 @@ export default function WeatherPanel() {
           fahrenheit={unit === "F"}
         />
       )}
-      <details
-        className={report ? undefined : s.sources}
-        style={{ marginTop: 16, fontSize: "0.85rem" }}
-      >
-        <summary style={{ cursor: "pointer" }}>
-          Data sources &amp; licensing
-        </summary>
-        Forecasts from <Link href="https://open-meteo.com/">Open-Meteo</Link>,
-        locations from <Link href="https://www.geonames.org/">GeoNames</Link>.
-        Data adapted and rounded under{" "}
-        <Link href="https://creativecommons.org/licenses/by/4.0/">
-          CC BY 4.0
-        </Link>
-        .
-      </details>
+      {(report || matches.length > 0) && (
+        <Typography
+          component="footer"
+          variant="caption"
+          sx={{ mt: 2, color: "#b5b2cc", "& a": { color: "inherit" } }}
+        >
+          <Link href="https://open-meteo.com/">Open-Meteo</Link> ·{" "}
+          <Link href="https://www.geonames.org/">GeoNames</Link> ·{" "}
+          <Link
+            href="https://atmosphere.copernicus.eu/"
+            aria-label="CAMS ENSEMBLE"
+          >
+            CAMS
+          </Link>{" "}
+          ·{" "}
+          <Link href="https://creativecommons.org/licenses/by/4.0/">
+            CC BY 4.0
+          </Link>{" "}
+          · Adapted data
+        </Typography>
+      )}
     </Container>
   );
 }

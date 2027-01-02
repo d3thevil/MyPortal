@@ -1,6 +1,19 @@
+.panel {
+  padding: clamp(14px, 2vw, 28px);
+  background: linear-gradient(115deg, #262746ee, #201e3bee 65%, #29234bee);
+  border: 1px solid #bfb8ff38;
+  border-radius: 26px;
+  box-shadow: var(--portal-depth);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
 .tools,
 .search,
 .locate,
+.cities,
+.cities button,
+.heading,
 .search button {
   display: flex;
   align-items: center;
@@ -10,92 +23,122 @@
   padding: 6px 6px 6px 18px;
   flex: 1;
   min-width: 0;
-  background: linear-gradient(125deg, #242444, #17182e);
-  border: 1px solid var(--mui-palette-divider);
-  border-radius: 32px;
+  background: #101127bf;
+  border: 1px solid #aaa1ee66;
+  border-radius: 18px;
   box-shadow: 0 8px 22px #11204814;
 }
 .search:focus-within {
   outline: 3px solid var(--mui-palette-primary-main);
   outline-offset: 2px;
 }
-.tools button {
+.search > div {
+  min-width: 0;
+}
+.search input::placeholder {
+  color: #c6c5de;
+  opacity: 1;
+}
+.tools button,
+.cities button {
   cursor: pointer;
-  border: 0;
+  border: 1px solid #c9bfff38;
+  color: inherit;
   font: inherit;
+  border-radius: 16px;
+}
+.tools button {
+  padding: 0 20px;
   font-weight: 600;
   justify-content: center;
   min-height: 44px;
-  border-radius: 25px;
 }
-.tools button:disabled {
+.panel button:disabled {
   cursor: default;
   opacity: 0.68;
 }
 .search button {
   min-width: 44px;
-  background: var(--mui-palette-primary-main);
+  background: linear-gradient(115deg, #dfd4ff, #b39aff);
+  border-radius: 12px;
   color: var(--mui-palette-primary-contrastText);
 }
 .locate {
-  background: var(--mui-palette-action-hover);
-  color: var(--mui-palette-primary-main);
-  padding: 0 16px;
-}
-.intro .tools,
-.landing > .intro ~ *,
-.sources {
-  width: min(100%, 780px);
+  background: #bca9ff18;
+  align-self: stretch;
 }
 .tools button:hover:not(:disabled) {
   filter: brightness(1.15);
 }
-.matches {
-  background: linear-gradient(125deg, #242444, #17182e);
-  border: 1px solid var(--mui-palette-divider);
-  padding: 16px;
-  border-radius: 20px;
+.heading {
+  justify-content: space-between;
+  color: #dbd7f6;
+  margin-top: 6px;
 }
-@media (max-width: 650px) {
-  .compact .tools {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.cities {
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .matches {
-    animation: arrive 0.5s ease-out both;
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
+.cities button {
+  flex: 1 1 max(15rem, 30%);
+  min-width: 0;
+  padding: 15px 18px;
+  text-align: left;
+  background: linear-gradient(105deg, #ffffff0e, #ffffff04);
 }
-.intro .tools {
-  gap: 16px;
+.cities:has(> :nth-child(4):last-child) button {
+  flex-basis: max(14rem, 22%);
 }
-.intro .search {
-  border-color: #aba1f566;
-  box-shadow: 0 10px 32px #17133580;
+.cities button:enabled:hover {
+  background: #b39aff1c;
+  border-color: #b39aff99;
 }
-.intro .search button {
-  background: linear-gradient(135deg, #f0e7ff, #aa93ff);
+.cities svg {
+  color: #c1b2ff;
 }
-.intro .locate {
-  min-height: 58px;
-  color: white;
-  border: 1px solid #ffffff55;
-  background: #272542;
+.cities svg:first-child {
+  background: #a591ff20;
+  border-radius: 12px;
+  padding: 9px;
+  box-sizing: content-box;
+}
+.cities button:nth-child(3n + 2) svg:first-child {
+  color: #90deff;
+  background: #74d9ff18;
+}
+.cities button:nth-child(3n) svg:first-child {
+  color: #ffd49c;
+  background: #ffc67e18;
+}
+.cities span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.cities small {
+  display: block;
+  color: #c3bfdc;
+  margin-top: 3px;
 }
 @media (max-width: 700px) {
-  .intro .tools {
+  .tools {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  .intro .locate {
-    min-height: 44px;
+  .search button span {
+    display: none;
+  }
+  .search button {
+    padding: 0 10px;
+  }
+  .cities {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cities button,
+  .cities:has(> :nth-child(4):last-child) button {
+    flex-basis: auto;
+    padding: 10px 12px;
   }
 }
