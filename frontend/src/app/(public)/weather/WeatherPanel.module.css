@@ -42,19 +42,10 @@
   color: var(--mui-palette-primary-main);
   padding: 0 16px;
 }
+.intro .tools,
 .landing > .intro ~ *,
 .sources {
   width: min(100%, 780px);
-  align-self: center;
-  margin-inline: auto;
-}
-.intro .search {
-  width: 100%;
-}
-.intro .locate {
-  background: #101b47aa;
-  color: white;
-  border: 1px solid #ffffff55;
 }
 .tools button:hover:not(:disabled) {
   filter: brightness(1.15);
@@ -83,10 +74,6 @@
   }
 }
 .intro .tools {
-  max-width: 780px;
-  margin: auto;
-  flex-direction: row;
-  align-items: center;
   gap: 16px;
 }
 .intro .search {
@@ -97,11 +84,10 @@
   background: linear-gradient(135deg, #f0e7ff, #aa93ff);
 }
 .intro .locate {
-  min-height: 56px;
+  min-height: 58px;
+  color: white;
+  border: 1px solid #ffffff55;
   background: #272542;
-}
-.intro {
-  margin-bottom: 16px;
 }
 @media (max-width: 700px) {
   .intro .tools {

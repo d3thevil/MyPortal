@@ -155,7 +155,7 @@ export default function WeatherPanel() {
         <Stack
           direction="row"
           sx={{
-            justifyContent: "space-between",
+            justifyContent: report ? "space-between" : "flex-end",
             alignItems: "center",
             flexWrap: "wrap",
             gap: 1,
@@ -164,7 +164,9 @@ export default function WeatherPanel() {
           {report ? (
             <Typography variant="h1">Weather</Typography>
           ) : (
-            <Typography variant="body2">Temperature unit</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Temperature unit
+            </Typography>
           )}
           <ToggleButtonGroup
             exclusive

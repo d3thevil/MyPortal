@@ -41,6 +41,12 @@
 }
 .weather {
   --tone: #91defd;
+  padding: 0 0 1.5rem;
+  text-align: left;
+}
+.weather .copy p {
+  margin-inline: 0;
+  text-wrap: balance;
 }
 .calculator {
   --tone: #94ede0;
@@ -298,10 +304,12 @@
     0 4cqw 8cqw #11093377;
 }
 @media (max-width: 700px) {
+  .hero:not(.weather) {
+    text-align: center;
+  }
   .hero {
     grid-template-columns: 100%;
     gap: 1rem;
-    text-align: center;
     padding: 0 0 1.25rem;
   }
   .art {
