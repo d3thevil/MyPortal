@@ -180,7 +180,7 @@ export default function Preview() {
         {mobile && (
           <span className={s.mobileName} key={mode}>
             {modes[mode]}
-            {timer && <span className={s.progressTrack}>{timer}</span>}
+            {timer}
           </span>
         )}
         {!mobile &&

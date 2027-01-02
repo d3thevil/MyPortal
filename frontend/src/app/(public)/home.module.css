@@ -392,7 +392,8 @@
   width: fit-content;
   gap: 0;
 }
-.switcher button {
+.switcher button,
+.mobileName {
   position: relative;
   background: none;
   border: none;
@@ -402,10 +403,12 @@
   font-weight: 650;
   letter-spacing: -0.015em;
   line-height: 1.25;
-  cursor: pointer;
   border-radius: 3rem;
   padding: 0.8rem clamp(0.7rem, 2vw, 1.5rem);
   min-height: 44px;
+}
+.switcher button {
+  cursor: pointer;
 }
 .previewTimer {
   position: absolute;
@@ -426,48 +429,23 @@
 }
 @media (max-width: 740px) {
   .switcher {
-    box-sizing: border-box;
-    width: min(100%, 12rem);
-    padding: 0.75rem 1.4rem;
-    border: 1px solid transparent;
-    border-radius: 1.25rem;
-    background:
-      linear-gradient(135deg, #392c62, #241b46) padding-box,
-      linear-gradient(115deg, #bea7ff, #7964b0 55%, #83dcd7) border-box;
-    box-shadow:
-      inset 0 1px #ffffff14,
-      0 8px 20px #10092b40;
     touch-action: pan-y pinch-zoom;
   }
   .switcher button {
     display: none;
   }
   .mobileName {
-    width: 100%;
+    box-sizing: border-box;
+    width: 8rem;
     display: grid;
-    text-align: center;
-    gap: 9px;
-    color: white;
-    font-weight: 650;
-    font-size: 1rem;
-  }
-  .progressTrack {
-    position: relative;
-    height: 5px;
-    border-radius: 5px;
-    background: #cdbfff38;
-    overflow: hidden;
-  }
-  .mobileName .previewTimer {
-    inset: 0;
-    height: 100%;
-    background: linear-gradient(90deg, #b39aff, #92ebe4);
+    place-items: center;
   }
 }
 .switcher button:hover {
   background: #ffffff10;
 }
-.switcher button[aria-pressed="true"] {
+.switcher button[aria-pressed="true"],
+.mobileName {
   background: #ded3ff;
   color: #211538;
 }
