@@ -6,7 +6,7 @@ export async function reducePdf(
   file: Blob,
   percent = 30,
   compressImages = true,
-): Promise<Blob | null> {
+) {
   if (!Number.isInteger(percent) || percent < 1 || percent > 99)
     throw new Error("Choose a reduction between 1% and 99%.");
   if (file.size > 30_000_000) throw new Error("Choose a PDF under 30 MB.");
@@ -26,7 +26,8 @@ export async function reducePdf(
     );
   let best = await save();
   let packedAny = false;
-  if (compressImages && best.size <= target) return best;
+  let reason = "";
+  if (compressImages && best.size <= target) return { blob: best, reason };
   for (const [ref, stream] of doc.context.enumerateIndirectObjects()) {
     if (!(stream instanceof PDFRawStream) || stream.contents.length < 128)
       continue;
@@ -56,6 +57,15 @@ export async function reducePdf(
         return scan ? [{ ref, scan, size: scan.stream.contents.length }] : [];
       });
     const imageBytes = scans.reduce((sum, item) => sum + item.size, 0);
+    if (!scans.length)
+      reason =
+        "No supported images were found. Changing the percentage won’t shrink text or fonts further.";
+    else if (best.size - imageBytes >= target)
+      reason =
+        "Even without the supported images, the remaining PDF content exceeds the target. Higher settings can give the same size.";
+    else
+      reason =
+        "The supported images couldn’t shrink enough within the quality limits. Higher settings may give the same size.";
     // Reserve space for fonts, text, unsupported streams and the PDF structure.
     let budget = target - (best.size - imageBytes) - 64;
     for (let pass = 0; pass < 2 && scans.length; pass++) {
@@ -88,5 +98,8 @@ export async function reducePdf(
       budget = budget - available - (candidate.size - target) - 64;
     }
   }
-  return best.size < file.size ? best : null;
+  return {
+    blob: best.size < file.size ? best : null,
+    reason: best.size <= target ? "" : reason,
+  };
 }

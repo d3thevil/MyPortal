@@ -24,18 +24,23 @@ export function PdfReducer() {
     setResult(null);
     try {
       const { reducePdf } = await import("@/services/reducePdf");
-      const blob = await reducePdf(file, percent, compressImages);
+      const { blob, reason } = await reducePdf(file, percent, compressImages);
       if (blob) {
         setResult({
           blob,
           name: file.name.replace(/\.pdf$/i, "") + "-reduced.pdf",
         });
+        const status = !compressImages
+          ? "Image quality preserved."
+          : reason
+            ? `${percent}% target not reached. ${reason}`
+            : "Target reached.";
         setMessage(
-          `${file.name}: ${file.size.toLocaleString()} → ${blob.size.toLocaleString()} bytes (${((100 * (file.size - blob.size)) / file.size).toFixed(1)}% smaller). ${!compressImages ? "Image quality preserved." : blob.size <= Math.floor((file.size * (100 - percent)) / 100) ? "Target reached." : `The ${percent}% target wasn’t reached. You can still download this smaller copy.`}`,
+          `${file.name}: ${file.size.toLocaleString()} → ${blob.size.toLocaleString()} bytes (${((100 * (file.size - blob.size)) / file.size).toFixed(1)}% smaller). ${status}`,
         );
       } else
         setMessage(
-          `${file.name}: no smaller copy was produced. ${compressImages ? "This PDF may already be optimized or contain no supported images." : "Try target-based compression to reduce image size."}`,
+          `${file.name}: no smaller copy was produced. ${reason || "Try target-based compression to reduce image size."}`,
         );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reduce this PDF.");
@@ -92,7 +97,7 @@ export function PdfReducer() {
       </label>
       <p>
         {compressImages
-          ? "If needed, supported JPEG and RGB images are resized or re-encoded. Check fine print before using the copy."
+          ? "The percentage adjusts supported color and grayscale images, not text or fonts. Check fine print before using the copy."
           : "Optimizes the PDF without reducing image quality. The size depends on the file."}
       </p>
       {compressImages && (

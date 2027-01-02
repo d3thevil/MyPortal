@@ -4,6 +4,7 @@ import { PDFArray, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 export function scanInfo(stream: PDFRawStream) {
   const { dict } = stream;
   const value = (key: string) => dict.lookup(PDFName.of(key))?.toString();
+  const gray = value("ColorSpace") === "/DeviceGray";
   const filters = dict.lookup(PDFName.of("Filter"));
   const filter =
     filters instanceof PDFArray && filters.size() === 1
@@ -12,7 +13,7 @@ export function scanInfo(stream: PDFRawStream) {
   if (
     value("Subtype") !== "/Image" ||
     (filter !== "/DCTDecode" && filter !== "/FlateDecode") ||
-    value("ColorSpace") !== "/DeviceRGB" ||
+    (!gray && value("ColorSpace") !== "/DeviceRGB") ||
     value("BitsPerComponent") !== "8" ||
     [
       "Decode",
@@ -36,17 +37,18 @@ export function scanInfo(stream: PDFRawStream) {
     stream.contents.length < 4096
   )
     return null;
-  return { stream, w, h, jpeg: filter === "/DCTDecode" };
+  return { stream, w, h, gray, jpeg: filter === "/DCTDecode" };
 }
 
 type Scan = NonNullable<ReturnType<typeof scanInfo>>;
 
-async function decodeScan({ stream, w, h, jpeg }: Scan) {
+async function decodeScan({ stream, w, h, jpeg, gray }: Scan) {
   const source = new Blob([new Uint8Array(stream.contents)], {
     type: jpeg ? "image/jpeg" : "application/octet-stream",
   });
   if (jpeg) return createImageBitmap(source, { imageOrientation: "none" });
-  // Opaque PNGs embedded as Flate streams contain raw RGB samples, not PNG files.
+  // Plain Flate images contain raw grayscale or RGB samples.
+  const expected = w * h * (gray ? 1 : 3);
   // Limit decompression to the expected pixel count, even for malformed inputs.
   const pixels = new ImageData(w, h);
   const reader = source
@@ -58,8 +60,17 @@ async function decodeScan({ stream, w, h, jpeg }: Scan) {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (offset + value.length > w * h * 3) return null;
+      if (offset + value.length > expected) return null;
       for (const byte of value) {
+        if (gray) {
+          const index = offset++ * 4;
+          pixels.data[index] =
+            pixels.data[index + 1] =
+            pixels.data[index + 2] =
+              byte;
+          pixels.data[index + 3] = 255;
+          continue;
+        }
         pixels.data[offset + Math.floor(offset / 3)] = byte;
         if (++offset % 3 === 0) pixels.data[(offset / 3) * 4 - 1] = 255;
       }
@@ -67,7 +78,7 @@ async function decodeScan({ stream, w, h, jpeg }: Scan) {
   } finally {
     await reader.cancel();
   }
-  return offset === w * h * 3 ? createImageBitmap(pixels) : null;
+  return offset === expected ? createImageBitmap(pixels) : null;
 }
 
 export async function reduceScan(scan: Scan, budget: number) {
@@ -113,6 +124,8 @@ export async function reduceScan(scan: Scan, budget: number) {
     }
     if (!best || best.blob.size >= stream.contents.length) return null;
     const copy = stream.dict.clone();
+    // Canvas exports three-channel JPEGs even for grayscale input.
+    copy.set(PDFName.of("ColorSpace"), PDFName.of("DeviceRGB"));
     copy.set(PDFName.of("Filter"), PDFName.of("DCTDecode"));
     copy.set(PDFName.of("Width"), PDFNumber.of(best.width));
     copy.set(PDFName.of("Height"), PDFNumber.of(best.height));
