@@ -5,7 +5,6 @@
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
-  padding-top: 0.5rem;
 }
 .bar,
 .search,
@@ -20,16 +19,21 @@
 }
 .bar {
   gap: 0.75rem;
-  padding-bottom: 4px;
+}
+.bar h2 {
+  margin-right: auto;
+}
+.bar h2 span {
+  font-size: 0.85rem;
+  background: var(--mui-palette-action-selected);
+  color: var(--mui-palette-primary-main);
+  padding: 0.25rem 0.6rem;
+  border-radius: 1rem;
 }
 .search,
 .toggle,
-.controls label,
-.task,
-.empty,
-.end {
-  background: var(--portal-panel);
-  box-shadow: var(--portal-depth);
+.controls label {
+  background: var(--mui-palette-background-default);
   border: 1px solid var(--mui-palette-divider);
   border-radius: 1rem;
   box-shadow: inset 0 1px #ffffff09;
@@ -37,8 +41,8 @@
 .search,
 .toggle,
 .empty .create {
-  border-radius: 2rem;
-  min-height: clamp(48px, 3.7vw, 68px);
+  border-radius: 14px;
+  min-height: 46px;
   padding: 0 clamp(0.8rem, 1.6vw, 2rem);
   font: inherit;
   color: var(--mui-palette-text-primary);
@@ -73,11 +77,7 @@
   justify-content: center;
   font-weight: 650;
   border-radius: 15px;
-  background: linear-gradient(#292c46, #202339);
-  border-color: #454965;
-  box-shadow:
-    inset 0 1px #ffffff18,
-    0 4px #0a0e1d;
+  background: var(--mui-palette-action-hover);
   touch-action: manipulation;
 }
 .toggle:focus-visible {
@@ -94,17 +94,11 @@
   height: 1.35rem;
   font-size: 0.78rem;
 }
-.bar .create {
-  margin-left: auto;
-}
 .bar .create,
 .empty .create {
-  color: #211739;
-  border: 1px solid #ddceff;
-  background: linear-gradient(150deg, #ded4ff, #b49aff);
-  box-shadow:
-    inset 0 1px #ffffff70,
-    0 4px #68539f;
+  color: var(--mui-palette-primary-contrastText);
+  background: var(--mui-palette-primary-main);
+  border: none;
   border-radius: 15px;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -115,12 +109,9 @@
   }
 }
 .bar .toggle[aria-expanded="true"] {
-  background: #473674;
-  color: #fff;
-  border-color: #cfbaff;
-  box-shadow:
-    inset 0 2px 5px #100c2855,
-    0 2px #ab91ef;
+  background: var(--mui-palette-action-selected);
+  color: var(--mui-palette-primary-main);
+  border: 1px solid currentColor;
 }
 .bar .toggle:active,
 .empty .create:active {
@@ -165,9 +156,7 @@
 .controls button:disabled {
   color: var(--mui-palette-text-secondary);
 }
-.empty,
-.end {
-  background: var(--mui-palette-background-paper);
+.empty {
   padding: 1.3rem;
   text-align: center;
 }
@@ -178,7 +167,7 @@
     url("/feature-orbits.svg") center/contain no-repeat;
   filter: drop-shadow(0 12px 16px #0004);
 }
-.empty h2 {
+.empty h3 {
   margin: 0.65rem 0 0;
   font-size: 1.35rem;
 }
@@ -189,27 +178,19 @@
 .empty .create {
   min-height: 46px;
 }
-.end {
-  text-align: left;
-
-  margin-top: 0.75rem;
-}
 .list {
   list-style: none;
-  display: grid;
-  gap: 0.65rem;
+  border-top: 1px solid var(--mui-palette-divider);
   padding: 0;
   margin: 0;
 }
 .task {
+  border-bottom: 1px solid var(--mui-palette-divider);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 8rem 11rem 9rem auto;
   align-items: center;
   gap: 1rem;
   padding: 0.8rem 1.2rem 0.8rem 0.5rem;
-}
-.task[data-status="completed"] {
-  box-shadow: inset 4px 0 #39ecb0;
 }
 .task[data-status="completed"] h3 {
   text-decoration: line-through;
@@ -280,7 +261,7 @@
   border-radius: 1.4rem;
   background: var(--mui-palette-background-paper);
 }
-@media (max-width: 1000px) {
+@media (max-width: 1080px) {
   .task {
     display: flex;
     flex-wrap: wrap;
@@ -302,14 +283,15 @@
     gap: 0.55rem;
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 740px) {
+  .bar h2 {
+    grid-column: 1/-1;
+    margin-bottom: 0.5rem;
+  }
   .bar {
     display: grid;
     grid-template-columns: 1fr 1.1fr 1.2fr;
     gap: 0.4rem;
-  }
-  .bar .create {
-    margin-left: 0;
   }
   .toggle {
     padding: 0 0.25rem;
@@ -370,8 +352,7 @@
       border-color 0.2s;
   }
   .task:hover {
-    transform: translateY(-2px);
-    border-color: var(--mui-palette-primary-main);
+    background: var(--mui-palette-action-hover);
   }
   .controls:not([hidden]),
   .task {
