@@ -8,11 +8,13 @@ import Discover from "./Discover";
 import s from "./home.module.css";
 
 const directory = {
-  Explore: [
+  Calculators: [
     ["Calculator Hub", "/calculators"],
     ["Scientific Calculator", "/calculators/scientific"],
     ["EMI Calculator", "/calculators/emi"],
     ["Unit Converter", "/calculators/length"],
+  ],
+  Explore: [
     ["Weather", "/weather"],
     ["Developer Tools", "/developer-tools"],
     ["Electronics shop", "/shop"],
@@ -176,22 +178,26 @@ export default function HomePage() {
       </main>
       <Container component="footer" className={s.directory}>
         <nav aria-label="Footer">
-          {Object.entries(directory).map(([heading, links]) => (
-            <div key={heading}>
-              <h2>{heading}</h2>
-              {links.map(([label, href]) => (
-                <PortalLink key={label} href={href}>
-                  {label}
-                </PortalLink>
-              ))}
-            </div>
-          ))}
+          {Object.entries(directory).map(([heading, links]) => {
+            const items = links.map(([label, href]) => (
+              <PortalLink key={href} href={href}>
+                {label}
+              </PortalLink>
+            ));
+            return (
+              <div key={heading}>
+                <div className={s.column}>
+                  <h2>{heading}</h2>
+                  {items}
+                </div>
+                <details name="footer-links">
+                  <summary>{heading}</summary>
+                  <div className={s.mobileLinks}>{items}</div>
+                </details>
+              </div>
+            );
+          })}
         </nav>
-        <p>
-          Calculator Hub, Weather, PDF tools and Developer Tools are available
-          without an account. Sign in to manage tasks, track expenses, save
-          passwords and shop.
-        </p>
         <div className={s.footer}>
           <small>© {new Date().getFullYear()} MyPortal</small>
           <a className={s.back} href="#top">
