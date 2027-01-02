@@ -105,10 +105,24 @@ const illustrations = {
 export function ShortcutArt({ kind }: { kind: keyof typeof illustrations }) {
   return (
     <svg
+      aria-hidden="true"
       viewBox="0 0 100 100"
       data-art={kind}
       strokeLinecap="round"
       strokeLinejoin="round"
+    >
+      {illustrations[kind]}
+    </svg>
+  );
+}
+
+export function ShortcutGradients() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style={{ position: "absolute" }}
     >
       <defs>
         <linearGradient id="ivory" x2=".3" y2="1">
@@ -128,7 +142,6 @@ export function ShortcutArt({ kind }: { kind: keyof typeof illustrations }) {
           <stop offset="1" stopColor="#ff9746" />
         </radialGradient>
       </defs>
-      {illustrations[kind]}
     </svg>
   );
 }

@@ -5,92 +5,39 @@ import { PortalLink } from "@/components/PortalLink";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import s from "./home.module.css";
 import d from "./discover.module.css";
-import { ShortcutArt } from "./ShortcutArt";
+import { ShortcutArt, ShortcutGradients } from "./ShortcutArt";
 
 const shortcuts = [
-  [
-    "loan",
-    "Calculate monthly EMI",
-    "Compare payments across loan terms.",
-    "/calculators/emi",
-  ],
-  [
-    "measure",
-    "Convert measurements",
-    "Switch between metric and imperial lengths.",
-    "/calculators/length",
-  ],
-  [
-    "photos",
-    "Make a photo PDF",
-    "Arrange your pictures in order, then export a single file.",
-    "/pdf-tools/photos",
-  ],
-  [
-    "keynest",
-    "Manage passwords",
-    "Save and find logins in your PIN-protected KeyNest vault.",
-    "/keynest",
-  ],
-  [
-    "json",
-    "Tidy up JSON",
-    "Format a compact response so you can read each field.",
-    "/developer-tools",
-  ],
-  [
-    "calendar",
-    "Set a deadline",
-    "Give your next task a due date and priority.",
-    "/dashboard?compose=1",
-  ],
-  [
-    "weather",
-    "Plan a weekend",
-    "Compare the forecast for Saturday and Sunday.",
-    "/weather",
-  ],
+  {
+    heading: "Planning",
+    links: [
+      ["calendar", "Set a deadline", "/dashboard?compose=1"],
+      ["weather", "Check the forecast", "/weather"],
+    ],
+  },
+  {
+    heading: "Calculators",
+    links: [
+      ["loan", "Calculate monthly EMI", "/calculators/emi"],
+      ["measure", "Convert lengths", "/calculators/length"],
+    ],
+  },
+  {
+    heading: "Files & tools",
+    links: [
+      ["photos", "Make a photo PDF", "/pdf-tools/photos"],
+      ["json", "Format JSON", "/developer-tools"],
+      ["keynest", "Manage passwords", "/keynest"],
+    ],
+  },
 ] as const;
 
 export default function Discover() {
-  const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState("");
   const [spent, setSpent] = useState(720);
   const [showSample, setShowSample] = useState(false);
   return (
     <div className={s.discover}>
-      <section className={d.shelf} aria-labelledby="shortcuts-title">
-        <div className={d.spotlight}>
-          <h2 id="shortcuts-title">
-            Shortcuts<span>.</span>
-          </h2>
-          <div className={d.orbit} aria-hidden="true">
-            <div className={d.sphere}>
-              <ShortcutArt key={active} kind={shortcuts[active][0]} />
-            </div>
-          </div>
-        </div>
-        <div className={d.index}>
-          {shortcuts.map(([, title, copy, href], index) => (
-            <div
-              key={title}
-              data-active={index === active}
-              onPointerEnter={() => setActive(index)}
-              onFocus={() => setActive(index)}
-            >
-              <small aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </small>
-              <span>
-                <PortalLink href={href}>
-                  <strong>{title}</strong> <i aria-hidden="true">↗</i>
-                </PortalLink>
-                <span>{copy}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
       <section className={d.story} aria-labelledby="numbers-title">
         <div>
           <small>Calculator Hub</small>
@@ -215,6 +162,25 @@ export default function Discover() {
           </button>
         </div>
       </section>
+      <nav className={d.shortcuts} aria-labelledby="shortcuts-title">
+        <ShortcutGradients />
+        <h2 id="shortcuts-title">
+          <span>Shortcuts</span>
+        </h2>
+        <div className={d.groups}>
+          {shortcuts.map(({ heading, links }) => (
+            <div key={heading}>
+              <h3>{heading}</h3>
+              {links.map(([kind, label, href]) => (
+                <PortalLink key={kind} href={href}>
+                  <ShortcutArt kind={kind} />
+                  <span>{label}</span>
+                </PortalLink>
+              ))}
+            </div>
+          ))}
+        </div>
+      </nav>
       <section className={d.end}>
         <span className={`${s.planet} ${s.ocean}`} aria-hidden="true">
           <i />
