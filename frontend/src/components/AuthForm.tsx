@@ -12,9 +12,9 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { authError, registerAccount } from "@/services/auth";
+import { authError, registerAccount, requestSignupCode } from "@/services/auth";
 import { useAuth } from "@/context/AuthContext";
 
 function PasswordField({
@@ -80,10 +80,37 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [failure, setFailure] = useState("");
   const router = useRouter();
   const { signIn } = useAuth();
+  const [destination, setDestination] = useState("");
+  const [editing, setEditing] = useState(false);
+  const verifying = Boolean(destination) && !editing;
+  const [code, setCode] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+
+  async function sendCode(email: string) {
+    setSending(true);
+    setFailure("");
+    try {
+      await requestSignupCode(email);
+      setDestination(email);
+      setEditing(false);
+      setCode("");
+      setSeconds(60);
+    } catch (error) {
+      setFailure(authError(error));
+    } finally {
+      setSending(false);
+    }
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || sending) return;
     setFailure("");
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -112,18 +139,31 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       if (input instanceof HTMLInputElement) input.focus();
       return;
     }
+    if (signup && !verifying) {
+      if (destination.toLowerCase() === email.toLowerCase()) {
+        setEditing(false);
+        return;
+      }
+      return sendCode(email);
+    }
+    if (signup && code.length !== 6) {
+      setFailure("Enter the six-digit verification code.");
+      return;
+    }
+    const accountEmail = destination || email;
     setPending(true);
     try {
       if (signup) {
         await registerAccount({
           name,
-          email,
+          email: accountEmail,
+          code,
           password,
           confirmPassword: confirmation,
         });
       }
       try {
-        await signIn(email, password);
+        await signIn(accountEmail, password);
       } catch (error) {
         if (!signup) throw error;
         form.reset();
@@ -147,72 +187,135 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       onChange={() => {
         setFailure("");
       }}
-      aria-busy={pending}
+      aria-busy={pending || sending}
       spacing={2.5}
     >
-      {signup && (
+      <Stack
+        spacing={2.5}
+        sx={{ display: verifying ? "none" : "flex" }}
+        inert={sending || undefined}
+      >
+        {signup && (
+          <TextField
+            id="name"
+            name="name"
+            label="Full name"
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PersonOutlined fontSize="small" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            autoComplete="name"
+            required
+            error={Boolean(errors.name)}
+            helperText={errors.name}
+          />
+        )}
         <TextField
-          id="name"
-          name="name"
-          label="Full name"
+          id="email"
+          name="email"
+          label="Email address"
           slotProps={{
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <PersonOutlined fontSize="small" />
+                  <EmailOutlined fontSize="small" />
                 </InputAdornment>
               ),
             },
           }}
-          autoComplete="name"
+          type="email"
+          autoComplete="email"
           required
-          error={Boolean(errors.name)}
-          helperText={errors.name}
+          error={Boolean(errors.email)}
+          helperText={errors.email}
         />
-      )}
-      <TextField
-        id="email"
-        name="email"
-        label="Email address"
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <EmailOutlined fontSize="small" />
-              </InputAdornment>
-            ),
-          },
-        }}
-        type="email"
-        autoComplete="email"
-        required
-        error={Boolean(errors.email)}
-        helperText={errors.email}
-      />
-      <PasswordField
-        name="password"
-        label="Password"
-        isNew={signup}
-        error={errors.password}
-      />
-      {signup && (
         <PasswordField
-          name="confirmPassword"
-          label="Confirm password"
-          isNew
-          error={errors.confirmPassword}
+          name="password"
+          label="Password"
+          isNew={signup}
+          error={errors.password}
         />
+        {signup && (
+          <PasswordField
+            name="confirmPassword"
+            label="Confirm password"
+            isNew
+            error={errors.confirmPassword}
+          />
+        )}
+      </Stack>
+      {verifying && (
+        <>
+          <Alert
+            severity="info"
+            role="status"
+            sx={{ overflowWrap: "anywhere" }}
+          >
+            Enter the code sent to <strong>{destination}</strong>. It expires in
+            5 minutes. You have 5 attempts.
+          </Alert>
+          <TextField
+            autoFocus
+            required
+            label="6-digit verification code"
+            autoComplete="one-time-code"
+            value={code}
+            disabled={pending || sending}
+            onChange={(e) =>
+              setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 6 } }}
+          />
+        </>
       )}
       {failure && <Alert severity="error">{failure}</Alert>}
       <Button
         type="submit"
         variant="contained"
         size="large"
-        loading={pending}
+        loading={pending || (sending && !verifying)}
+        disabled={sending || (verifying && code.length !== 6)}
         endIcon={<ArrowForwardRounded />}
       >
-        {signup ? "Sign Up" : "Sign In"}
+        {verifying
+          ? "Verify & create account"
+          : editing
+            ? "Continue"
+            : signup
+              ? "Send verification code"
+              : "Sign In"}
       </Button>
+      {verifying && (
+        <Stack
+          direction="row"
+          sx={{ justifyContent: "space-between", flexWrap: "wrap" }}
+        >
+          <Button
+            type="button"
+            disabled={pending || sending}
+            onClick={() => {
+              setEditing(true);
+              setCode("");
+              setFailure("");
+            }}
+          >
+            Edit details
+          </Button>
+          <Button
+            type="button"
+            loading={sending}
+            disabled={pending || seconds > 0}
+            onClick={() => void sendCode(destination)}
+          >
+            {seconds ? `Resend in ${seconds}s` : "Resend code"}
+          </Button>
+        </Stack>
+      )}
     </Stack>
   );
 }

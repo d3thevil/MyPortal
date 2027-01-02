@@ -6,6 +6,12 @@ protected profile dashboard.
 - `frontend/`: Next.js, React, and Material UI
 - `backend/`: Express, MongoDB, Argon2id password hashing, and server-side sessions
 
+## Signup email verification
+
+Set `RESEND_API_KEY` and `SIGNUP_EMAIL_FROM` (a sender address on a verified Resend domain) in `backend/.env`, alongside `SESSION_SECRET` (at least 32 random characters). Restart the API. Keep these values server-side. Missing delivery settings block new registrations, not existing logins.
+
+Signup requests a code via `POST /api/auth/register/code` with `{email}`. Send the six-digit `code` with the registration fields to `POST /api/auth/register`. Codes expire after five minutes or five attempts. Requesting a replacement after 60 seconds invalidates the previous code. Test with a mailbox you control before deployment.
+
 ## Run locally
 
 Use Node.js 22.13+ (within Node 22), npm, and a MongoDB database.

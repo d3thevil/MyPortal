@@ -5,6 +5,7 @@ import {
   loginAccount,
   logoutAccount,
   registerAccount,
+  requestSignupCode,
 } from "../controllers/auth.js";
 import { ApiError } from "../middleware/errors.js";
 import { protectAuthWrites, requireAuth } from "../middleware/auth.js";
@@ -28,6 +29,7 @@ export function createAuthRouter(sessions: RequestHandler, origin: string) {
     });
   const parseJson = json({ limit: "16kb", inflate: false });
   router.use(protectAuthWrites(origin));
+  router.post("/register/code", limit(6), parseJson, requestSignupCode);
   router.post("/register", limit(10), parseJson, registerAccount);
   router.post("/login", limit(20), parseJson, sessions, loginAccount);
   router.post("/logout", parseJson, sessions, logoutAccount);

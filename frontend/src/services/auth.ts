@@ -33,6 +33,7 @@ export async function getCurrentUser(signal?: AbortSignal) {
 }
 
 interface RegistrationRequest {
+  code: string;
   name: string;
   email: string;
   password: string;
@@ -52,6 +53,13 @@ interface RegistrationResponse {
   data: {
     user: PortalUser;
   };
+}
+
+export async function requestSignupCode(email: string) {
+  const { data } = await api.post<{ success: boolean }>("/auth/register/code", {
+    email,
+  });
+  if (!data?.success) throw new Error("Unable to send code");
 }
 
 export async function registerAccount(input: RegistrationRequest) {

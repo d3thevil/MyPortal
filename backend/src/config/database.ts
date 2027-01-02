@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { LedgerEntry, MonthlyPlan } from "../models/Expense.js";
 import { User } from "../models/User.js";
+import { SignupCode } from "../models/SignupCode.js";
 import { Order, Product } from "../models/Shop.js";
 
 export async function connectDatabase(uri: string): Promise<void> {
@@ -10,6 +11,7 @@ export async function connectDatabase(uri: string): Promise<void> {
   });
   await Promise.all([
     User.init(),
+    SignupCode.init(),
     Product.init(),
     Order.init(),
     LedgerEntry.init(),

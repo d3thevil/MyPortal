@@ -5,6 +5,7 @@ import type { Types } from "mongoose";
 import { cookieName, cookieOptions } from "../config/session.js";
 import { ApiError } from "../middleware/errors.js";
 import { register } from "../services/register.js";
+import { sendSignupCode, signupEmail } from "../services/signupCode.js";
 
 export function readBody(body: unknown, allowed: readonly string[]) {
   if (
@@ -106,13 +107,17 @@ export async function logoutAccount(req: Request, res: Response) {
     .json({ success: true, data: { authenticated: false } });
 }
 
+export async function requestSignupCode(req: Request, res: Response) {
+  const { email } = readBody(req.body, ["email"]);
+  await sendSignupCode(signupEmail(email));
+  res.set("Cache-Control", "no-store").json({ success: true });
+}
+
 export async function registerAccount(request: Request, response: Response) {
-  const { name, email, password, confirmPassword } = readBody(request.body, [
-    "name",
-    "email",
-    "password",
-    "confirmPassword",
-  ]);
+  const { name, email, password, confirmPassword, code } = readBody(
+    request.body,
+    ["code", "name", "email", "password", "confirmPassword"],
+  );
   if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
     throw new ApiError(
       400,
@@ -120,12 +125,12 @@ export async function registerAccount(request: Request, response: Response) {
       "Enter a name of 1–100 characters.",
     );
   }
-  if (
-    typeof email !== "string" ||
-    email.trim().length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-  ) {
-    throw new ApiError(400, "VALIDATION_ERROR", "Enter a valid email address.");
+  if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+    throw new ApiError(
+      400,
+      "VALIDATION_ERROR",
+      "Enter the six-digit verification code.",
+    );
   }
   if (
     typeof password !== "string" ||
@@ -144,7 +149,8 @@ export async function registerAccount(request: Request, response: Response) {
 
   const user = await register({
     name: name.trim(),
-    email: email.trim().toLowerCase(),
+    email: signupEmail(email),
+    code,
     password,
   });
   response
