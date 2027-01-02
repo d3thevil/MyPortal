@@ -13,6 +13,7 @@ const shortcuts = [
     links: [
       ["calendar", "Set a deadline", "/dashboard?compose=1"],
       ["weather", "Check the forecast", "/weather"],
+      ["wallet", "Track expenses", "/expenses"],
     ],
   },
   {
@@ -20,6 +21,7 @@ const shortcuts = [
     links: [
       ["loan", "Calculate monthly EMI", "/calculators/emi"],
       ["measure", "Convert lengths", "/calculators/length"],
+      ["scientific", "Scientific calculator", "/calculators/scientific"],
     ],
   },
   {

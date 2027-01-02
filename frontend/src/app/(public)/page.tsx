@@ -2,7 +2,6 @@ import Image from "next/image";
 import Container from "@mui/material/Container";
 import { HomeBannerAction } from "@/components/HomeBannerAction";
 import { PortalLink } from "@/components/PortalLink";
-import Preview from "./Preview";
 import FeatureGallery from "./FeatureGallery";
 import Discover from "./Discover";
 import s from "./home.module.css";
@@ -150,7 +149,6 @@ export default function HomePage() {
               <a href="#features">Explore tools ↓</a>
             </div>
           </div>
-          <Preview />
         </section>
         <section id="features" className={s.gallery}>
           <h2 className={s.galleryTitle}>

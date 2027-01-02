@@ -1,4 +1,24 @@
 const illustrations = {
+  wallet: (
+    <g transform="rotate(-8 50 50)">
+      <rect x="8" y="21" width="79" height="63" rx="12" fill="#468c99" />
+      <path d="M17 34 73 10V34Z" fill="#b2ffe0" />
+      <rect x="8" y="31" width="80" height="54" rx="10" fill="#75e4df" />
+      <rect x="57" y="45" width="38" height="26" rx="9" fill="#343060" />
+      <circle cx="69" cy="58" r="5" fill="#ffe39b" />
+    </g>
+  ),
+  scientific: (
+    <g transform="rotate(8 50 50)">
+      <circle cx="50" cy="50" r="42" fill="url(#sun)" />
+      <path
+        d="M24 34H76M40 35Q40 65 32 72M61 35V63Q61 75 74 68"
+        stroke="#46295b"
+        strokeWidth="9"
+        fill="none"
+      />
+    </g>
+  ),
   loan: (
     <g transform="rotate(12 50 50)">
       <rect x="18" y="7" width="64" height="86" rx="12" fill="#c2b5ff" />
