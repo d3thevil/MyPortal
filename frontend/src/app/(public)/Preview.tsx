@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mui/material";
-import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
-import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import { PortalLink } from "@/components/PortalLink";
 import Image from "next/image";
 import s from "./home.module.css";
@@ -180,32 +178,10 @@ export default function Preview() {
         aria-label="Sample workspace preview"
       >
         {mobile && (
-          <>
-            <button
-              type="button"
-              aria-label="Previous preview"
-              onClick={() => step(-1)}
-            >
-              <ChevronLeftRounded />
-            </button>
-            <span className={s.mobileName}>
-              {modes[mode]}
-              <span className={s.markers} aria-hidden="true">
-                {modes.map((name, i) => (
-                  <span key={name} data-active={mode === i}>
-                    {mode === i && timer}
-                  </span>
-                ))}
-              </span>
-            </span>
-            <button
-              type="button"
-              aria-label="Next preview"
-              onClick={() => step(1)}
-            >
-              <ChevronRightRounded />
-            </button>
-          </>
+          <span className={s.mobileName} key={mode}>
+            {modes[mode]}
+            {timer && <span className={s.progressTrack}>{timer}</span>}
+          </span>
         )}
         {!mobile &&
           modes.map((name, i) => (

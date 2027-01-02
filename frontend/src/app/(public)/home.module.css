@@ -427,64 +427,41 @@
 @media (max-width: 740px) {
   .switcher {
     box-sizing: border-box;
-    width: min(100%, 17rem);
-    margin-inline: auto;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(115deg, #44346b, #241b46 65%, #29274e);
-    border-color: #c7baff55;
+    width: min(100%, 12rem);
+    padding: 0.75rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(135deg, #392c62, #241b46) padding-box,
+      linear-gradient(115deg, #bea7ff, #7964b0 55%, #83dcd7) border-box;
     box-shadow:
       inset 0 1px #ffffff14,
       0 8px 20px #10092b40;
     touch-action: pan-y pinch-zoom;
   }
-  .switcher button[aria-pressed] {
+  .switcher button {
     display: none;
   }
-  .switcher button:not([aria-pressed]) {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    padding: 0;
-    color: white;
-    background: #ffffff12;
-    border: 1px solid #ffffff20;
-  }
-  .switcher button:active:not([aria-pressed]) {
-    background: #ffffff30;
-  }
-  .switcher button:focus-visible {
-    outline: 2px solid #92ebe4;
-  }
   .mobileName {
+    width: 100%;
     display: grid;
-    justify-items: center;
-    gap: 6px;
+    text-align: center;
+    gap: 9px;
     color: white;
     font-weight: 650;
     font-size: 1rem;
   }
-  .markers {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .markers > span {
+  .progressTrack {
     position: relative;
-    width: 5px;
     height: 5px;
     border-radius: 5px;
-    background: #cdbfff66;
+    background: #cdbfff38;
     overflow: hidden;
-  }
-  .markers > span[data-active="true"] {
-    width: 28px;
-    background: #977edc;
   }
   .mobileName .previewTimer {
     inset: 0;
     height: 100%;
-    background: linear-gradient(90deg, #e1d6ff, #92ebe4);
+    background: linear-gradient(90deg, #b39aff, #92ebe4);
   }
 }
 .switcher button:hover {
