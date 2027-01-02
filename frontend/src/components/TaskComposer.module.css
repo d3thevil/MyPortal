@@ -155,18 +155,8 @@
       transform: translateY(4px);
     }
   }
-  .form {
-    animation: open 0.25s ease-out;
-    transform-origin: top;
-  }
   .art b {
     animation: lift 2s ease-in-out infinite alternate;
-  }
-  @keyframes open {
-    from {
-      transform: perspective(900px) rotateX(-8deg);
-      opacity: 0.3;
-    }
   }
   @keyframes lift {
     to {

@@ -5,8 +5,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Collapse,
-  useMediaQuery,
   Dialog,
   DialogActions,
   DialogContent,
@@ -40,14 +38,10 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import TuneRounded from "@mui/icons-material/FilterAltOutlined";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ui from "./TaskTools.module.css";
-import dynamic from "next/dynamic";
+import { TaskComposer } from "./TaskComposer";
 import EventOutlined from "@mui/icons-material/EventOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
-const TaskComposer = dynamic(
-  () => import("./TaskComposer").then((mod) => mod.TaskComposer),
-  { loading: () => <Skeleton height={96} /> },
-);
 type Editor = { kind: "edit" | "delete"; task: Task };
 export function DashboardPanel({ name }: { name: string }) {
   const route = useSearchParams();
@@ -62,7 +56,6 @@ export function DashboardPanel({ name }: { name: string }) {
   });
   const filters = { ...localFilters, status };
   const [showFilters, setShowFilters] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [composing, setComposing] = useState(route.get("compose") === "1");
   const [changing, setChanging] = useState(false);
   const [failure, setFailure] = useState("");
@@ -82,7 +75,6 @@ export function DashboardPanel({ name }: { name: string }) {
       setChanging(false);
     }
   }
-  const duration = useMediaQuery("(prefers-reduced-motion: reduce)") ? 0 : 240;
   // Consume explicit Add a task shortcuts once, without reopening on reload.
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -195,23 +187,28 @@ export function DashboardPanel({ name }: { name: string }) {
               Task list{" "}
               {current && !current.error && <span>{current.total}</span>}
             </h2>
-            <button
-              type="button"
-              className={ui.toggle}
-              aria-controls="task-search"
-              aria-expanded={showSearch}
-              onClick={() => {
-                if (showSearch && filters.search) changeFilters({ search: "" });
-                setShowSearch(!showSearch);
-              }}
-            >
-              {showSearch ? (
-                <CloseRounded fontSize="small" />
-              ) : (
-                <SearchRounded fontSize="small" />
-              )}{" "}
-              Search
-            </button>
+            <div className={ui.search}>
+              <label className={ui.searchField}>
+                <SearchRounded />
+                <input
+                  inputMode="search"
+                  enterKeyHint="search"
+                  aria-label="Search tasks"
+                  placeholder="Search tasks…"
+                  maxLength={100}
+                  value={filters.search}
+                  onChange={(e) => changeFilters({ search: e.target.value })}
+                />
+              </label>
+              {filters.search && (
+                <IconButton
+                  aria-label="Clear search"
+                  onClick={() => changeFilters({ search: "" })}
+                >
+                  <CloseRounded />
+                </IconButton>
+              )}
+            </div>
             <button
               type="button"
               className={ui.toggle}
@@ -243,121 +240,80 @@ export function DashboardPanel({ name }: { name: string }) {
               New Task
             </button>
           </div>
-          <Collapse
-            id="task-search"
-            in={showSearch}
-            timeout={duration}
-            unmountOnExit
-            inert={!showSearch}
-          >
-            <div className={ui.search}>
-              <span className={ui.lens}>
-                <SearchRounded />
-              </span>
-              <input
-                autoFocus
-                aria-label="Search tasks"
-                placeholder="Search tasks…"
-                maxLength={100}
-                value={filters.search}
-                onChange={(e) => changeFilters({ search: e.target.value })}
-              />
-              {filters.search && (
-                <IconButton
-                  aria-label="Clear search"
-                  onClick={() => changeFilters({ search: "" })}
-                >
-                  <CloseRounded />
-                </IconButton>
-              )}
-            </div>
-          </Collapse>
-          <Collapse
-            id="new-task-panel"
-            in={composing}
-            timeout={duration}
-            unmountOnExit
-            inert={!composing}
-          >
-            <TaskComposer
-              initiallyOpen
-              onCancel={() => setComposing(false)}
-              onSaved={(again) => {
-                if (!again) setComposing(false);
+          {composing && (
+            <div id="new-task-panel">
+              <TaskComposer
+                initiallyOpen
+                onCancel={() => setComposing(false)}
+                onSaved={(again) => {
+                  if (!again) setComposing(false);
 
-                setNotice("Task added.");
-                changeFilters({
-                  search: "",
-                  status: "",
-                  priority: "",
-                  sort: "createdAt:desc",
-                });
-                setRevision((value) => value + 1);
-              }}
-            />
-          </Collapse>
-          <Collapse
-            id="task-filters"
-            in={showFilters}
-            timeout={duration}
-            unmountOnExit
-            inert={!showFilters}
-          >
-            <div className={ui.controls}>
-              {(["status", "priority"] as const).map((kind) => (
-                <label key={kind}>
-                  {kind === "priority" ? <Flag /> : <EventOutlined />}
-                  {kind === "status" ? "Status" : "Priority"}
-                  <select
-                    value={filters[kind]}
-                    onChange={(e) => changeFilters({ [kind]: e.target.value })}
-                  >
-                    <option value="">All</option>
-                    {Object.entries(
-                      kind === "status" ? statuses : priorities,
-                    ).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <label>
-                <Sort /> Sort by
-                <select
-                  value={filters.sort}
-                  onChange={(e) => changeFilters({ sort: e.target.value })}
-                >
-                  <option value="createdAt:desc">Newest first</option>
-                  <option value="createdAt:asc">Oldest first</option>
-                  <option value="dueDate:asc">Earliest due date</option>
-                  <option value="dueDate:desc">Latest due date</option>
-                  <option value="priority:desc">Highest priority</option>
-                  <option value="priority:asc">Lowest priority</option>
-                </select>
-              </label>
-              <Button
-                startIcon={<Restore />}
-                disabled={
-                  !filters.search &&
-                  !filters.priority &&
-                  !filters.status &&
-                  filters.sort === "createdAt:desc"
-                }
-                onClick={() =>
+                  setNotice("Task added.");
                   changeFilters({
                     search: "",
-                    priority: "",
                     status: "",
+                    priority: "",
                     sort: "createdAt:desc",
-                  })
-                }
-              >
-                Clear filters
-              </Button>
+                  });
+                  setRevision((value) => value + 1);
+                }}
+              />
             </div>
-          </Collapse>
+          )}
+          <div id="task-filters" hidden={!showFilters} className={ui.controls}>
+            {(["status", "priority"] as const).map((kind) => (
+              <label key={kind}>
+                {kind === "priority" ? <Flag /> : <EventOutlined />}
+                {kind === "status" ? "Status" : "Priority"}
+                <select
+                  value={filters[kind]}
+                  onChange={(e) => changeFilters({ [kind]: e.target.value })}
+                >
+                  <option value="">All</option>
+                  {Object.entries(
+                    kind === "status" ? statuses : priorities,
+                  ).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <label>
+              <Sort /> Sort by
+              <select
+                value={filters.sort}
+                onChange={(e) => changeFilters({ sort: e.target.value })}
+              >
+                <option value="createdAt:desc">Newest first</option>
+                <option value="createdAt:asc">Oldest first</option>
+                <option value="dueDate:asc">Earliest due date</option>
+                <option value="dueDate:desc">Latest due date</option>
+                <option value="priority:desc">Highest priority</option>
+                <option value="priority:asc">Lowest priority</option>
+              </select>
+            </label>
+            <Button
+              startIcon={<Restore />}
+              disabled={
+                !filters.search &&
+                !filters.priority &&
+                !filters.status &&
+                filters.sort === "createdAt:desc"
+              }
+              onClick={() =>
+                changeFilters({
+                  search: "",
+                  priority: "",
+                  status: "",
+                  sort: "createdAt:desc",
+                })
+              }
+            >
+              Clear filters
+            </Button>
+          </div>
         </section>
         {failure && (
           <Alert severity="error" onClose={() => setFailure("")}>
@@ -405,18 +361,7 @@ export function DashboardPanel({ name }: { name: string }) {
                 </Button>
               </>
             ) : (
-              <>
-                <p>Add a task to get started.</p>
-                {!composing && (
-                  <Button
-                    className={ui.create}
-                    startIcon={<AddRounded />}
-                    onClick={() => setComposing(true)}
-                  >
-                    Add Your First Task
-                  </Button>
-                )}
-              </>
+              <p>Use New Task to get started.</p>
             )}
           </section>
         ) : (
