@@ -406,50 +406,56 @@ export default function Hub({ slug }: { slug?: string }) {
               )}
             </div>
           </section>
-          <section className={s.hero}>
+          <section className={s.quickTools}>
             <div>
               <h2>Quick calculator</h2>
               <Widget t={tools[0]} />
             </div>
             <div>
               <h2>Convert units</h2>
-              <select
-                aria-label="Measurement"
-                value={unit}
-                onChange={(e) => U(e.target.value)}
-              >
-                {tools
-                  .filter((t) => t.units)
-                  .map((t) => (
-                    <option key={t.slug} value={t.slug}>
-                      {t.name}
-                    </option>
-                  ))}
-              </select>
-              <Widget key={unit} t={tools.find((t) => t.slug === unit)!} />
+              <Widget
+                t={tools.find((t) => t.slug === unit)!}
+                titleControl={
+                  <select
+                    aria-label="Measurement"
+                    value={unit}
+                    onChange={(e) => U(e.target.value)}
+                  >
+                    {tools
+                      .filter((t) => t.units)
+                      .map((t) => (
+                        <option key={t.slug} value={t.slug}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </select>
+                }
+              />
             </div>
           </section>
-          <h2>Questions</h2>
-          {[
-            ["Do I need an account?", "No. These tools are free and public."],
-            [
-              "What is saved?",
-              "Only favorite and recent tool IDs are saved locally. Inputs stay in memory.",
-            ],
-            [
-              "Can I work offline?",
-              "An already loaded calculation runs locally. Opening pages requires a connection.",
-            ],
-            [
-              "Are investment returns guaranteed?",
-              "No. Results model your assumptions, not future performance.",
-            ],
-          ].map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              {a}
-            </details>
-          ))}
+          <section className={s.questions}>
+            <h2>Frequently asked questions</h2>
+            {[
+              ["Do I need an account?", "No. These tools are free and public."],
+              [
+                "What is saved?",
+                "Only favorite and recent tool IDs are saved locally. Inputs stay in memory.",
+              ],
+              [
+                "Can I work offline?",
+                "An already loaded calculation runs locally. Opening pages requires a connection.",
+              ],
+              [
+                "Are investment returns guaranteed?",
+                "No. Results model your assumptions, not future performance.",
+              ],
+            ].map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </section>
         </>
       )}
       <footer>

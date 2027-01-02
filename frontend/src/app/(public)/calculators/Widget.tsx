@@ -433,18 +433,20 @@ function Fields({ t }: { t: Tool }) {
 export function Widget({
   t,
   standalone = false,
+  titleControl,
 }: {
   t: Tool;
   standalone?: boolean;
+  titleControl?: React.ReactNode;
 }) {
   const [version, R] = useState(0);
   return (
     <div className={s.panel}>
       <div className={s.toolbar}>
-        <span>{t.name}</span>
+        {titleControl ?? <span>{t.name}</span>}
         <button onClick={() => R(version + 1)}>↺ Reset</button>
       </div>
-      <div key={version}>
+      <div key={`${t.slug}-${version}`}>
         {t.units ? (
           <Converter units={t.units} />
         ) : t.run ? (
